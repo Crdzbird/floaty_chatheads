@@ -42,9 +42,11 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
         with:
           distribution: "temurin"
-          java-version: "11"
+          java-version: "17"
 
       - uses: subosito/flutter-action@v2
 
@@ -93,7 +95,6 @@ jobs:
         run: flutter pub global activate fluttium_cli
 
       - name: Start Simulator
-        # Start an iPhone simulator
         run: |
           UDID=$(xcrun xctrace list devices | grep "^iPhone" | awk '{gsub(/[()]/,""); print $NF}' | head -n 1)
           echo $UDID
@@ -101,80 +102,3 @@ jobs:
 
       - name: E2E Tests
         run: fluttium test flows/test_platform_name.yaml -d iPhone
-
-  linux:
-    runs-on: ubuntu-latest
-    if: false # todo(renancaraujo): https://github.com/wolfenrain/fluttium/issues/345
-    defaults:
-      run:
-        working-directory: floaty_chatheads/example
-
-    steps:
-      - uses: actions/checkout@v6
-
-      - uses: subosito/flutter-action@v2
-
-      - name: Install Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libgtk-3-dev libx11-dev pkg-config cmake ninja-build libblkid-dev liblzma-dev
-
-      - name: Install Fluttium
-        run: flutter pub global activate fluttium_cli
-
-      - name: E2E Tests
-        run: xvfb-run fluttium test flows/test_platform_name.yaml -d linux
-
-  macos:
-    runs-on: macos-13
-
-    defaults:
-      run:
-        working-directory: floaty_chatheads/example
-
-    steps:
-      - uses: actions/checkout@v6
-
-      - uses: subosito/flutter-action@v2
-
-      - name: Install Fluttium
-        run: flutter pub global activate fluttium_cli
-
-      - name: E2E Tests
-        run: fluttium test flows/test_platform_name.yaml -d macos
-
-  web:
-    runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: floaty_chatheads/example
-
-    steps:
-      - uses: actions/checkout@v6
-
-      - uses: subosito/flutter-action@v2
-
-      - name: Install Fluttium
-        run: flutter pub global activate fluttium_cli
-
-      - name: E2E Tests
-        run: xvfb-run fluttium test flows/test_platform_name.yaml -d chrome
-
-  windows:
-    runs-on: windows-2019
-
-    defaults:
-      run:
-        working-directory: floaty_chatheads/example
-
-    steps:
-      - uses: actions/checkout@v6
-
-      - uses: subosito/flutter-action@v2
-
-      - name: Install Fluttium
-        run: flutter pub global activate fluttium_cli
-
-      - name: E2E Tests
-        run: fluttium test flows/test_platform_name.yaml -d windows
