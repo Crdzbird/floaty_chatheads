@@ -136,6 +136,9 @@ iOS no permissions are needed at all.
   every option as a named parameter.
 - **`FloatyOverlayApp.run(child)`**: bootstraps the overlay isolate.
 - **`FloatySimplePanel`**: pre-built styled card for overlay content.
+  On iOS the collapsed bubble is your overlay widget at bubble size, so
+  below 120 points the panel draws a round bubble with the first letter
+  of its title instead of the card.
 
 Want to customize icons, theming, snap behavior, or wire up two-way
 messaging? Keep reading. Everything you just saw is the same
