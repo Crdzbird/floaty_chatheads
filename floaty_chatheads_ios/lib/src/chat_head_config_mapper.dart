@@ -38,6 +38,7 @@ extension ChatHeadConfigMapper on ChatHeadConfig {
       debugMode: debugMode,
       autoLaunchOnBackground: autoLaunchOnBackground,
       persistOnAppClose: persistOnAppClose,
+      keepEngineWarmMs: keepEngineWarm?.inMilliseconds,
     );
   }
 }

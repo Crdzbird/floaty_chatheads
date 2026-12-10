@@ -36,6 +36,8 @@ abstract final class FloatyToggleCommand {
     double iconPixelRatio = 3,
     Duration iconAnimationDuration = const Duration(seconds: 1),
     Duration readyTimeout = const Duration(seconds: 10),
+    bool iconAnimationLoop = false,
+    Duration? keepEngineWarm,
   }) async {
     if (await FloatyChatheads.isActive()) {
       await FloatyChatheads.closeChatHead();
@@ -69,6 +71,8 @@ abstract final class FloatyToggleCommand {
       iconPixelRatio: iconPixelRatio,
       iconAnimationDuration: iconAnimationDuration,
       readyTimeout: readyTimeout,
+      iconAnimationLoop: iconAnimationLoop,
+      keepEngineWarm: keepEngineWarm,
     );
   }
 }

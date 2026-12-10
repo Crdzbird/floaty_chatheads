@@ -26,6 +26,7 @@ import ni.devotion.floaty_chatheads.generated.FloatyOverlayHostApi
 import ni.devotion.floaty_chatheads.utils.Constants
 import ni.devotion.floaty_chatheads.utils.NotificationVisibility
 import ni.devotion.floaty_chatheads.utils.OverlayConfig
+import java.nio.ByteBuffer
 
 class FloatyContentJobService : Service(), FloatyOverlayHostApi {
 
@@ -81,10 +82,10 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
     }
 
     /**
-     * Forwards a main app message to the overlay; [reply] is answered
+     * Forwards a raw main app message to the overlay; [reply] is answered
      * exactly once, with null when there is no overlay engine.
      */
-    fun forwardToOverlay(message: Any?, reply: (Any?) -> Unit) {
+    fun forwardToOverlay(message: ByteBuffer?, reply: (ByteBuffer?) -> Unit) {
         engineManager.forwardToOverlay(message, reply)
     }
 
@@ -124,7 +125,8 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
      * intent was buried behind state checks.
      */
     private sealed interface OverlayStartMode {
-        /** A cached engine exists; just rewire Pigeon to it. */
+        /** A cached engine exists (started by show, prewarm or kept warm
+         *  after a close); rewire Pigeon and the relay to it. */
         data class ReuseExistingEngine(
             val engine: io.flutter.embedding.engine.FlutterEngine,
         ) : OverlayStartMode
@@ -179,7 +181,7 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
     }
 
     override fun onCreate() {
-        OverlayConfig.logD("onCreate() called. instance=$instance")
+        OverlayConfig.logD { "onCreate() called. instance=$instance" }
         instance = this
         configPersistence = ConfigPersistence(this)
         engineManager = OverlayEngineManager(this)
@@ -188,50 +190,51 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
 
         when (val mode = decideStartMode()) {
             is OverlayStartMode.ReuseExistingEngine -> {
-                OverlayConfig.logD("onCreate() reusing cached engine")
+                OverlayConfig.logD { "onCreate() reusing cached engine" }
                 attachPigeonTo(mode.engine)
-                engineManager.setupMessenger(mode.engine)
+                engineManager.adoptEngine(mode.engine)
+                connectReusedEngine()
             }
             is OverlayStartMode.StartForActivePlugin -> {
-                OverlayConfig.logD(
-                    "onCreate() plugin active, creating engine for '${mode.entryPoint}'",
-                )
+                OverlayConfig.logD {
+                    "onCreate() plugin active, creating engine for '${mode.entryPoint}'"
+                }
                 engineManager.ensureEngine(mode.entryPoint)
                 engineManager.cachedEngine()?.let(::attachPigeonTo)
                 engineManager.onMainAppConnected()
             }
             is OverlayStartMode.StartFromExistingConfig -> {
-                OverlayConfig.logD(
+                OverlayConfig.logD {
                     "onCreate() OverlayConfig already set " +
                         "(w=${OverlayConfig.contentWidth}, h=${OverlayConfig.contentHeight})" +
-                        ", skipping restore() for '${mode.entryPoint}'",
-                )
+                        ", skipping restore() for '${mode.entryPoint}'"
+                }
                 engineManager.ensureEngine(mode.entryPoint)
                 engineManager.cachedEngine()?.let(::attachPigeonTo)
             }
             is OverlayStartMode.RestoreAfterDeath -> {
-                OverlayConfig.logD(
-                    "onCreate() restoring engine for '${mode.entryPoint}'",
-                )
+                OverlayConfig.logD {
+                    "onCreate() restoring engine for '${mode.entryPoint}'"
+                }
                 engineManager.ensureEngine(mode.entryPoint)
                 engineManager.cachedEngine()?.let(::attachPigeonTo)
             }
             is OverlayStartMode.NoSavedConfig ->
-                OverlayConfig.logW(
-                    "onCreate() no saved config, cannot restore overlay",
-                )
+                OverlayConfig.logW {
+                    "onCreate() no saved config, cannot restore overlay"
+                }
         }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        OverlayConfig.logD(
+        OverlayConfig.logD {
             "onStartCommand() called. chatHeads=$chatHeads, instance=$instance, " +
-                "pluginSetupInProgress=${FloatyChatheadsPlugin.activeInstance?.pluginSetupInProgress}",
-        )
+                "pluginSetupInProgress=${FloatyChatheadsPlugin.activeInstance?.pluginSetupInProgress}"
+        }
         showNotification()
 
         if (!Settings.canDrawOverlays(this)) {
-            OverlayConfig.logW("onStartCommand() overlay permission missing, stopping")
+            OverlayConfig.logW { "onStartCommand() overlay permission missing, stopping" }
             stopSelf()
             return START_NOT_STICKY
         }
@@ -239,16 +242,16 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
         val pluginBusy =
             FloatyChatheadsPlugin.activeInstance?.pluginSetupInProgress == true
         if (chatHeads != null || pluginBusy) {
-            OverlayConfig.logD(
+            OverlayConfig.logD {
                 "onStartCommand() skipping createWindow(). " +
-                    "chatHeads=${chatHeads != null}, pluginBusy=$pluginBusy",
-            )
+                    "chatHeads=${chatHeads != null}, pluginBusy=$pluginBusy"
+            }
             return stickyMode()
         }
 
         if (engineManager.cachedEngine() == null) startEngineFromIntent(intent)
         if (engineManager.cachedEngine() == null) {
-            OverlayConfig.logW("onStartCommand() no saved config or entry point, stopping")
+            OverlayConfig.logW { "onStartCommand() no saved config or entry point, stopping" }
             stopSelf()
             return START_NOT_STICKY
         }
@@ -256,11 +259,25 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
         try {
             createWindow()
         } catch (e: Exception) {
-            OverlayConfig.logE("onStartCommand() createWindow failed: $e")
+            OverlayConfig.logE { "onStartCommand() createWindow failed: $e" }
             stopSelf()
             return START_NOT_STICKY
         }
         return stickyMode()
+    }
+
+    /**
+     * Connects the main app to a reused engine. While the plugin is still
+     * setting up the show it sends `connected:true` itself, so only the
+     * relay is marked connected here; otherwise the signal is sent now.
+     */
+    private fun connectReusedEngine() {
+        val plugin = FloatyChatheadsPlugin.activeInstance ?: return
+        if (plugin.pluginSetupInProgress) {
+            engineManager.onMainAppRelay()
+            return
+        }
+        engineManager.onMainAppConnected()
     }
 
     private fun stickyMode(): Int =
@@ -280,7 +297,7 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
         try {
             engineManager.ensureEngine(entryPoint)
         } catch (e: Exception) {
-            OverlayConfig.logE("startEngineFromIntent() failed: $e")
+            OverlayConfig.logE { "startEngineFromIntent() failed: $e" }
             return
         }
         engineManager.cachedEngine()?.let(::attachPigeonTo)
@@ -289,9 +306,9 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
     }
 
     fun createWindow() {
-        OverlayConfig.logD(
-            "createWindow() called. instance=$instance, chatHeads=$chatHeads",
-        )
+        OverlayConfig.logD {
+            "createWindow() called. instance=$instance, chatHeads=$chatHeads"
+        }
         instance = this
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         chatHeads = ChatHeads(this)
@@ -299,21 +316,21 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
 
         val engine = FlutterEngineCache.getInstance()
             .get(Constants.OVERLAY_ENGINE_CACHE_TAG)
-        OverlayConfig.logD(
+        OverlayConfig.logD {
             "createWindow() engine=$engine, " +
                 "contentW=${OverlayConfig.contentWidth}, " +
                 "contentH=${OverlayConfig.contentHeight}, " +
-                "entranceAnim=${OverlayConfig.entranceAnimation}",
-        )
+                "entranceAnim=${OverlayConfig.entranceAnimation}"
+        }
         if (engine != null) {
             FloatyOverlayHostApi.setUp(engine.dartExecutor, this)
             overlayFlutterApi = FloatyOverlayFlutterApi(engine.dartExecutor)
 
             chatHeads?.content?.attachEngine(engine)
         } else {
-            OverlayConfig.logE(
-                "createWindow() ENGINE IS NULL, overlay will not render!",
-            )
+            OverlayConfig.logE {
+                "createWindow() ENGINE IS NULL, overlay will not render!"
+            }
         }
 
         val cw = OverlayConfig.contentWidth
@@ -332,11 +349,11 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
             }
             chatHeads?.content?.setContentSize(w, h)
         }
-        OverlayConfig.logD(
+        OverlayConfig.logD {
             "createWindow() done. " +
                 "content.lp.w=${chatHeads?.content?.layoutParams?.width}, " +
-                "content.lp.h=${chatHeads?.content?.layoutParams?.height}",
-        )
+                "content.lp.h=${chatHeads?.content?.layoutParams?.height}"
+        }
     }
 
     fun addChatHead(id: String, icon: android.graphics.Bitmap?) {
@@ -351,20 +368,22 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
      * Removes the overlay window. When [stopService] is true the main app
      * is notified that the chathead was dismissed, the overlay gets
      * onChatHeadClosed, the foreground service is stopped and the overlay
-     * engine is destroyed once the overlay answered. The saved config is
+     * engine is destroyed once the overlay answered, or paused and kept
+     * for [OverlayConfig.keepEngineWarmMs] while the main app is attached.
+     * The saved config is
      * cleared unless [keepConfig] is true. When [stopService] is false
      * only the Pigeon bindings are released so the caller can recreate
      * the window, and no closed event is sent. Safe to call repeatedly.
      */
     fun closeWindow(stopService: Boolean, keepConfig: Boolean = false) {
-        OverlayConfig.logD(
-            "closeWindow(stopService=$stopService) called. chatHeads=$chatHeads",
-        )
+        OverlayConfig.logD {
+            "closeWindow(stopService=$stopService) called. chatHeads=$chatHeads"
+        }
         val closedId = removeWindows()
 
         if (!stopService) {
             engineManager.cachedEngine()?.let {
-                FloatyOverlayHostApi.setUp(it.dartExecutor, null)
+                FloatyOverlayHostApi.setUp(it.dartExecutor, IdleOverlayHostApi)
             }
             return
         }
@@ -379,7 +398,12 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
             )
         } catch (_: Exception) { }
 
-        stopAndRelease(closedId, keepConfig)
+        val keepWarmMs = if (FloatyChatheadsPlugin.activeInstance != null) {
+            OverlayConfig.keepEngineWarmMs
+        } else {
+            0L
+        }
+        stopAndRelease(closedId, keepConfig, keepWarmMs)
     }
 
     /**
@@ -389,7 +413,7 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
     fun abortShow() {
         val closedId = removeWindows()
         if (stopped) return
-        stopAndRelease(closedId, keepConfig = false)
+        stopAndRelease(closedId, keepConfig = false, keepWarmMs = 0L)
     }
 
     /** Removes the overlay windows, if any, and returns the id of the top bubble. */
@@ -410,7 +434,7 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
         return closedId
     }
 
-    private fun stopAndRelease(closedId: String, keepConfig: Boolean) {
+    private fun stopAndRelease(closedId: String, keepConfig: Boolean, keepWarmMs: Long) {
         stopped = true
         if (!keepConfig) configPersistence.clear()
 
@@ -426,18 +450,20 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
         stopSelf()
         if (instance === this) instance = null
 
-        releaseEngineAfterClose(closedId)
+        releaseEngineAfterClose(closedId, keepWarmMs)
     }
 
     /**
-     * Sends onChatHeadClosed to the overlay and destroys its engine when
+     * Sends onChatHeadClosed to the overlay and releases its engine when
      * the overlay answers or after [CLOSE_ACK_TIMEOUT_MS], whichever comes
-     * first, so the overlay's cleanup code gets a chance to run.
+     * first, so the overlay's cleanup code gets a chance to run. With a
+     * positive [keepWarmMs] the engine is paused and kept for that long
+     * instead of destroyed.
      */
-    private fun releaseEngineAfterClose(closedId: String) {
+    private fun releaseEngineAfterClose(closedId: String, keepWarmMs: Long) {
         val api = overlayFlutterApi
         overlayFlutterApi = null
-        val release = engineManager.detachEngine()
+        val release = engineManager.detachEngine(keepWarmMs)
         val handler = Handler(Looper.getMainLooper())
         val finish = Runnable {
             handler.removeCallbacksAndMessages(null)
@@ -634,7 +660,7 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
      * left alone when another service instance owns it.
      */
     override fun onDestroy() {
-        OverlayConfig.logD("onDestroy() called. instance=$instance")
+        OverlayConfig.logD { "onDestroy() called. instance=$instance" }
         removeWindows()
         if (instance === this) {
             instance = null

@@ -8,6 +8,7 @@ final class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+    unawaited(Floaty.prewarm());
     _sub = Floaty.onData.listen((data) {
       if (!mounted) return;
       setState(() {

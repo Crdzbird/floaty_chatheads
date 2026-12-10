@@ -345,6 +345,7 @@ class ChatHeadConfig {
     this.closeIconSource,
     this.closeBackgroundSource,
     this.notificationDescription,
+    this.keepEngineWarmMs,
   });
 
   String entryPoint;
@@ -413,6 +414,11 @@ class ChatHeadConfig {
   /// Body text for the foreground-service notification.
   String? notificationDescription;
 
+  /// How long, in milliseconds, to keep the overlay engine alive after the
+  /// chathead closes so the next show of the same entry point is instant.
+  /// Null or 0 destroys the engine on close.
+  int? keepEngineWarmMs;
+
   List<Object?> _toList() {
     return <Object?>[
       entryPoint,
@@ -440,6 +446,7 @@ class ChatHeadConfig {
       closeIconSource,
       closeBackgroundSource,
       notificationDescription,
+      keepEngineWarmMs,
     ];
   }
 
@@ -475,6 +482,7 @@ class ChatHeadConfig {
       closeIconSource: result[22] as IconSourceMessage?,
       closeBackgroundSource: result[23] as IconSourceMessage?,
       notificationDescription: result[24] as String?,
+      keepEngineWarmMs: result[25] as int?,
     );
   }
 
@@ -511,7 +519,8 @@ class ChatHeadConfig {
         _deepEquals(chatheadIconSource, other.chatheadIconSource) &&
         _deepEquals(closeIconSource, other.closeIconSource) &&
         _deepEquals(closeBackgroundSource, other.closeBackgroundSource) &&
-        _deepEquals(notificationDescription, other.notificationDescription);
+        _deepEquals(notificationDescription, other.notificationDescription) &&
+        _deepEquals(keepEngineWarmMs, other.keepEngineWarmMs);
   }
 
   @override
@@ -520,7 +529,7 @@ class ChatHeadConfig {
 
   @override
   String toString() {
-    return 'ChatHeadConfig(entryPoint: $entryPoint, entryPointLibrary: $entryPointLibrary, contentWidth: $contentWidth, contentHeight: $contentHeight, chatheadIconAsset: $chatheadIconAsset, closeIconAsset: $closeIconAsset, closeBackgroundAsset: $closeBackgroundAsset, notificationTitle: $notificationTitle, notificationIconAsset: $notificationIconAsset, flag: $flag, enableDrag: $enableDrag, notificationVisibility: $notificationVisibility, snapEdge: $snapEdge, snapMargin: $snapMargin, persistPosition: $persistPosition, entranceAnimation: $entranceAnimation, panelAnchor: $panelAnchor, theme: $theme, debugMode: $debugMode, autoLaunchOnBackground: $autoLaunchOnBackground, persistOnAppClose: $persistOnAppClose, chatheadIconSource: $chatheadIconSource, closeIconSource: $closeIconSource, closeBackgroundSource: $closeBackgroundSource, notificationDescription: $notificationDescription)';
+    return 'ChatHeadConfig(entryPoint: $entryPoint, entryPointLibrary: $entryPointLibrary, contentWidth: $contentWidth, contentHeight: $contentHeight, chatheadIconAsset: $chatheadIconAsset, closeIconAsset: $closeIconAsset, closeBackgroundAsset: $closeBackgroundAsset, notificationTitle: $notificationTitle, notificationIconAsset: $notificationIconAsset, flag: $flag, enableDrag: $enableDrag, notificationVisibility: $notificationVisibility, snapEdge: $snapEdge, snapMargin: $snapMargin, persistPosition: $persistPosition, entranceAnimation: $entranceAnimation, panelAnchor: $panelAnchor, theme: $theme, debugMode: $debugMode, autoLaunchOnBackground: $autoLaunchOnBackground, persistOnAppClose: $persistOnAppClose, chatheadIconSource: $chatheadIconSource, closeIconSource: $closeIconSource, closeBackgroundSource: $closeBackgroundSource, notificationDescription: $notificationDescription, keepEngineWarmMs: $keepEngineWarmMs)';
   }
 }
 
@@ -876,6 +885,59 @@ class FloatyHostApi {
     );
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
       <Object?>[id, rgbaBytes, width, height],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Starts an overlay engine for [entryPoint] ahead of `showChatHead`, so
+  /// the next show skips engine startup. Does nothing when an engine for
+  /// that entry point is already running.
+  Future<void> prewarmEngine(
+    String entryPoint,
+    String? entryPointLibrary,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.prewarmEngine$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[entryPoint, entryPointLibrary],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Replaces the chathead icon with a looping animation: [frames] are raw
+  /// RGBA images of [width] x [height], shown every [frameIntervalMs]
+  /// milliseconds until the icon changes or the chathead closes.
+  Future<void> setChatHeadIconLoop(
+    String id,
+    List<Uint8List> frames,
+    int width,
+    int height,
+    int frameIntervalMs,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.setChatHeadIconLoop$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[id, frames, width, height, frameIntervalMs],
     );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(

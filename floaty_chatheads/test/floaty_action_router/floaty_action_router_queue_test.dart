@@ -16,7 +16,7 @@ void main() {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   const channel = BasicMessageChannel<Object?>(
     FloatyChannels.messenger,
-    JSONMessageCodec(),
+    FloatyChannels.codec,
   );
 
   setUp(FloatyChannel.reset);

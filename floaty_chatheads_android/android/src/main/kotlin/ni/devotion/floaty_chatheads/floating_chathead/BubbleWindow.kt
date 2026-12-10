@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.os.Build
+import android.view.Choreographer
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
@@ -21,6 +22,10 @@ import ni.devotion.floaty_chatheads.services.FloatyContentJobService
  * which keeps it fully opaque. [ChatHeads] moves it with the top bubble.
  * Its bounds are excluded from system gestures, so dragging a bubble that
  * sits on a screen edge does not trigger Back.
+ *
+ * Window moves are coalesced to at most one window manager update per
+ * frame: [follow] only records the target, and the update is pushed by
+ * [flush] after the springs advanced, or by a frame callback otherwise.
  */
 @SuppressLint("ViewConstructor")
 internal class BubbleWindow(private val chatHeads: ChatHeads) : View(chatHeads.context) {
@@ -35,12 +40,24 @@ internal class BubbleWindow(private val chatHeads: ChatHeads) : View(chatHeads.c
         PixelFormat.TRANSLUCENT,
     ).apply { gravity = Gravity.START or Gravity.TOP }
 
+    private var layoutPending = false
+    private var drawnCount = -1
+    private var drawnOnRight = false
+    private val layoutFrame = Choreographer.FrameCallback {
+        layoutPending = false
+        apply()
+    }
+
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
-    /** Moves and resizes the window onto the stack led by [top] and redraws it. */
-    fun follow(top: ChatHead, count: Int, onRight: Boolean) {
+    /**
+     * Moves and resizes the window onto the stack led by [top]. The move
+     * is pushed at most once per frame. The window is redrawn only when
+     * [contentChanged] or the stack's size or side changed.
+     */
+    fun follow(top: ChatHead, count: Int, onRight: Boolean, contentChanged: Boolean) {
         val spread = (count - 1).coerceAtLeast(0) * ChatHeads.CHAT_HEAD_PADDING
         val x = top.x.toInt() - if (onRight) 0 else spread
         val y = top.y.toInt()
@@ -49,15 +66,42 @@ internal class BubbleWindow(private val chatHeads: ChatHeads) : View(chatHeads.c
             params.x = x
             params.y = y
             params.width = width
-            apply()
+            scheduleLayout()
         }
-        invalidate()
+        if (contentChanged || count != drawnCount || onRight != drawnOnRight) {
+            drawnCount = count
+            drawnOnRight = onRight
+            invalidate()
+        }
     }
 
-    /** Pushes [params] to the window manager. */
+    /** Pushes a pending move now. Called once per frame after the springs advanced. */
+    fun flush() {
+        if (layoutPending) apply()
+    }
+
+    private fun scheduleLayout() {
+        if (layoutPending) return
+        layoutPending = true
+        Choreographer.getInstance().postFrameCallback(layoutFrame)
+    }
+
+    /** Pushes [params] to the window manager now, replacing any pending move. */
     fun apply() {
+        cancelPendingLayout()
         if (parent == null) return
         FloatyContentJobService.instance?.windowManager?.updateViewLayout(this, params)
+    }
+
+    /** Drops a pending move; called before the window is removed. */
+    fun release() {
+        cancelPendingLayout()
+    }
+
+    private fun cancelPendingLayout() {
+        if (!layoutPending) return
+        layoutPending = false
+        Choreographer.getInstance().removeFrameCallback(layoutFrame)
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {

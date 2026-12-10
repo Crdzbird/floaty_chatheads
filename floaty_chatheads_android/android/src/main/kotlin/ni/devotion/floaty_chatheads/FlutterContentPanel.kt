@@ -12,16 +12,44 @@ import com.facebook.rebound.SpringSystem
 import io.flutter.embedding.android.FlutterTextureView
 import io.flutter.embedding.android.FlutterView
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.renderer.FlutterUiDisplayListener
 import ni.devotion.floaty_chatheads.floating_chathead.SpringConfigs
 import ni.devotion.floaty_chatheads.utils.OverlayConfig
 
-class FlutterContentPanel(context: Context) : FrameLayout(context) {
-    private val springSystem = SpringSystem.create()
-    private val scaleSpring = springSystem.createSpring()
+/**
+ * Hosts the overlay's [FlutterView] and animates it open and closed.
+ *
+ * [showContent] grows the panel at once when the Flutter UI is already on
+ * screen. Otherwise, for example right after a fresh engine started or
+ * after the window surface was released, the panel is laid out invisibly
+ * and grows as soon as Flutter displays its first frame, or after
+ * [FIRST_FRAME_TIMEOUT_MS] at the latest. The engine is resumed when the
+ * panel opens and paused once it has fully closed; platform messages keep
+ * flowing while it is paused.
+ */
+class FlutterContentPanel(
+    context: Context,
+    springSystem: SpringSystem = SpringSystem.create(),
+) : FrameLayout(context) {
+    companion object {
+        /** Longest wait for the first Flutter frame before the panel opens anyway. */
+        private const val FIRST_FRAME_TIMEOUT_MS = 800L
+        private const val HIDDEN_SCALE = 0.01
+    }
+
+    private val scaleSpring: Spring = springSystem.createSpring()
     private var flutterView: FlutterView? = null
+    private var engine: FlutterEngine? = null
+    private var engineActive = false
+    private var showing = false
+    private var firstFrameListener: FlutterUiDisplayListener? = null
+    private val firstFrameTimeout = Runnable { reveal() }
 
     private var targetWidthPx: Int? = null
     private var targetHeightPx: Int? = null
+
+    /** Called on the main thread each time the panel has fully closed. */
+    var onHidden: (() -> Unit)? = null
 
     init {
         visibility = View.GONE
@@ -35,9 +63,7 @@ class FlutterContentPanel(context: Context) : FrameLayout(context) {
             }
 
             override fun onSpringAtRest(spring: Spring) {
-                if (spring.currentValue < 0.01) {
-                    visibility = View.GONE
-                }
+                if (spring.currentValue < HIDDEN_SCALE) finishHide()
             }
         })
 
@@ -51,7 +77,7 @@ class FlutterContentPanel(context: Context) : FrameLayout(context) {
      * survive the GONE to VISIBLE layout transition.
      */
     fun setContentSize(widthPx: Int, heightPx: Int) {
-        OverlayConfig.logD("setContentSize() widthPx=$widthPx, heightPx=$heightPx")
+        OverlayConfig.logD { "setContentSize() widthPx=$widthPx, heightPx=$heightPx" }
         targetWidthPx = widthPx
         targetHeightPx = heightPx
         applyTargetSize()
@@ -63,7 +89,7 @@ class FlutterContentPanel(context: Context) : FrameLayout(context) {
         layoutParams = LayoutParams(w, h).apply {
             gravity = Gravity.CENTER
         }
-        OverlayConfig.logD("applyTargetSize() w=$w, h=$h")
+        OverlayConfig.logD { "applyTargetSize() w=$w, h=$h" }
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -72,7 +98,10 @@ class FlutterContentPanel(context: Context) : FrameLayout(context) {
         if (tw != null && tw > 0 && th != null && th > 0) {
             val wSpec = MeasureSpec.makeMeasureSpec(tw, MeasureSpec.EXACTLY)
             val hSpec = MeasureSpec.makeMeasureSpec(th, MeasureSpec.EXACTLY)
-            OverlayConfig.logD("onMeasure() FORCING tw=$tw, th=$th (incoming: ${MeasureSpec.getSize(widthMeasureSpec)}x${MeasureSpec.getSize(heightMeasureSpec)})")
+            OverlayConfig.logD {
+                "onMeasure() FORCING tw=$tw, th=$th (incoming: " +
+                    "${MeasureSpec.getSize(widthMeasureSpec)}x${MeasureSpec.getSize(heightMeasureSpec)})"
+            }
             super.onMeasure(wSpec, hSpec)
         } else {
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
@@ -81,11 +110,13 @@ class FlutterContentPanel(context: Context) : FrameLayout(context) {
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        OverlayConfig.logD("onSizeChanged() ${oldw}x${oldh} -> ${w}x${h} (target=${targetWidthPx}x${targetHeightPx})")
+        OverlayConfig.logD {
+            "onSizeChanged() ${oldw}x$oldh -> ${w}x$h (target=${targetWidthPx}x$targetHeightPx)"
+        }
     }
 
     fun attachEngine(engine: FlutterEngine) {
-        OverlayConfig.logD("attachEngine() called. visibility=$visibility, childCount=$childCount")
+        OverlayConfig.logD { "attachEngine() called. visibility=$visibility, childCount=$childCount" }
         val textureView = FlutterTextureView(context)
         flutterView = FlutterView(context, textureView).apply {
             attachToFlutterEngine(engine)
@@ -97,31 +128,58 @@ class FlutterContentPanel(context: Context) : FrameLayout(context) {
             flutterView,
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT),
         )
+        this.engine = engine
         engine.lifecycleChannel.appIsResumed()
-        OverlayConfig.logD("attachEngine() done. childCount=$childCount")
+        engineActive = true
+        OverlayConfig.logD { "attachEngine() done. childCount=$childCount" }
     }
 
     fun detachEngine() {
+        cancelFirstFrameWait()
         flutterView?.detachFromFlutterEngine()
         removeAllViews()
         flutterView = null
+        engine = null
+        engineActive = false
+    }
+
+    /** Destroys the scale spring and drops pending callbacks. */
+    fun release() {
+        cancelFirstFrameWait()
+        onHidden = null
+        scaleSpring.destroy()
     }
 
     fun showContent() {
         applyTargetSize()
-        OverlayConfig.logD("showContent() lp.w=${layoutParams?.width}, lp.h=${layoutParams?.height}, targetW=$targetWidthPx, targetH=$targetHeightPx")
+        setEngineActive(true)
+        OverlayConfig.logD {
+            "showContent() lp.w=${layoutParams?.width}, lp.h=${layoutParams?.height}, " +
+                "targetW=$targetWidthPx, targetH=$targetHeightPx"
+        }
+        showing = true
         visibility = View.VISIBLE
         forceLayout()
         requestLayout()
-        scaleSpring.endValue = 1.0
-        sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED)
+        val view = flutterView
+        if (view == null || view.hasRenderedFirstFrame()) {
+            reveal()
+        } else {
+            awaitFirstFrame(view)
+        }
         post {
-            OverlayConfig.logD("showContent() POST-LAYOUT: measuredW=$measuredWidth, measuredH=$measuredHeight, w=$width, h=$height, lp.w=${layoutParams?.width}, lp.h=${layoutParams?.height}")
+            OverlayConfig.logD {
+                "showContent() POST-LAYOUT: measuredW=$measuredWidth, measuredH=$measuredHeight, " +
+                    "w=$width, h=$height, lp.w=${layoutParams?.width}, lp.h=${layoutParams?.height}"
+            }
             val tw = targetWidthPx
             val th = targetHeightPx
             if (tw != null && tw > 0 && th != null && th > 0) {
                 if (measuredWidth != tw || measuredHeight != th) {
-                    OverlayConfig.logW("DIMENSION MISMATCH! Forcing re-measure: target=${tw}x${th}, actual=${measuredWidth}x${measuredHeight}")
+                    OverlayConfig.logW {
+                        "DIMENSION MISMATCH! Forcing re-measure: target=${tw}x$th, " +
+                            "actual=${measuredWidth}x$measuredHeight"
+                    }
                     val wSpec = MeasureSpec.makeMeasureSpec(tw, MeasureSpec.EXACTLY)
                     val hSpec = MeasureSpec.makeMeasureSpec(th, MeasureSpec.EXACTLY)
                     measure(wSpec, hSpec)
@@ -132,7 +190,57 @@ class FlutterContentPanel(context: Context) : FrameLayout(context) {
     }
 
     fun hideContent() {
+        showing = false
+        cancelFirstFrameWait()
         scaleSpring.endValue = 0.0
         announceForAccessibility("Content panel hidden")
+        if (scaleSpring.isAtRest && scaleSpring.currentValue < HIDDEN_SCALE) finishHide()
+    }
+
+    private fun reveal() {
+        cancelFirstFrameWait()
+        if (!showing) return
+        scaleSpring.endValue = 1.0
+        sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_FOCUSED)
+    }
+
+    private fun awaitFirstFrame(view: FlutterView) {
+        if (firstFrameListener != null) return
+        OverlayConfig.logD { "showContent() waiting for the first Flutter frame" }
+        val listener = object : FlutterUiDisplayListener {
+            override fun onFlutterUiDisplayed() {
+                post { if (firstFrameListener === this) reveal() }
+            }
+
+            override fun onFlutterUiNoLongerDisplayed() {}
+        }
+        firstFrameListener = listener
+        view.addOnFirstFrameRenderedListener(listener)
+        postDelayed(firstFrameTimeout, FIRST_FRAME_TIMEOUT_MS)
+    }
+
+    private fun cancelFirstFrameWait() {
+        removeCallbacks(firstFrameTimeout)
+        val listener = firstFrameListener ?: return
+        firstFrameListener = null
+        flutterView?.removeOnFirstFrameRenderedListener(listener)
+    }
+
+    private fun finishHide() {
+        if (showing) return
+        visibility = View.GONE
+        setEngineActive(false)
+        onHidden?.invoke()
+    }
+
+    private fun setEngineActive(active: Boolean) {
+        val target = engine ?: return
+        if (engineActive == active) return
+        engineActive = active
+        if (active) {
+            target.lifecycleChannel.appIsResumed()
+        } else {
+            target.lifecycleChannel.appIsPaused()
+        }
     }
 }

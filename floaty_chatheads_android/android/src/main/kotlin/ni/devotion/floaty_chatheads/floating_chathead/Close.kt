@@ -20,11 +20,10 @@ class Close(var chatHeads: ChatHeads): View(chatHeads.context) {
     )
 
     private var gradientParams = FrameLayout.LayoutParams(RelativeLayout.LayoutParams.MATCH_PARENT, WindowManagerHelper.dpToPx(150f))
-    var springSystem = SpringSystem.create()
-    var springY = springSystem.createSpring()
-    var springX = springSystem.createSpring()
-    var springAlpha = springSystem.createSpring()
-    var springScale = springSystem.createSpring()
+    var springY: Spring = chatHeads.springSystem.createSpring()
+    var springX: Spring = chatHeads.springSystem.createSpring()
+    var springAlpha: Spring = chatHeads.springSystem.createSpring()
+    var springScale: Spring = chatHeads.springSystem.createSpring()
     val paint = Paint()
     private val closePaint = Paint()
     private val nativeSize = BitmapFactory.Options().apply { inScaled = false }
@@ -59,6 +58,18 @@ class Close(var chatHeads: ChatHeads): View(chatHeads.context) {
         springY.endValue = metrics.heightPixels.toDouble() + height
         springX.endValue = metrics.widthPixels.toDouble() / 2 - width / 2
         springAlpha.endValue = 0.0
+    }
+
+    /** True when the target is faded out and no longer animating. */
+    val isSettledHidden: Boolean
+        get() = springAlpha.isAtRest && springY.isAtRest && springAlpha.currentValue < 0.01
+
+    /** Destroys every spring of the close target. */
+    fun destroySprings() {
+        springY.destroy()
+        springX.destroy()
+        springAlpha.destroy()
+        springScale.destroy()
     }
 
     fun show() {
@@ -102,6 +113,10 @@ class Close(var chatHeads: ChatHeads): View(chatHeads.context) {
                 }
                 onPositionUpdate()
             }
+
+            override fun onSpringAtRest(spring: Spring) {
+                chatHeads.sleepIfIdle()
+            }
         })
         springX.addListener(object : SimpleSpringListener() {
             override fun onSpringUpdate(spring: Spring) {
@@ -118,6 +133,10 @@ class Close(var chatHeads: ChatHeads): View(chatHeads.context) {
         springAlpha.addListener(object : SimpleSpringListener() {
             override fun onSpringUpdate(spring: Spring) {
                 gradient.alpha = spring.currentValue.toFloat()
+            }
+
+            override fun onSpringAtRest(spring: Spring) {
+                chatHeads.sleepIfIdle()
             }
         })
         springScale.springConfig = SpringConfigs.CLOSE_SCALE

@@ -40,6 +40,12 @@ mixin FakeFloatyCalls {
   /// The last chathead ID passed to `updateChatHeadIcon`.
   String? lastIconId;
 
+  /// Entry points passed to `prewarm`, in order.
+  final List<String> prewarmedEntryPoints = <String>[];
+
+  /// The last frames passed to `setChatHeadIconLoop`; empty stops it.
+  List<Uint8List>? lastIconLoopFrames;
+
   /// Resets all call tracking state.
   void reset() {
     checkPermissionCalled = false;
@@ -50,5 +56,7 @@ mixin FakeFloatyCalls {
     lastAddConfig = null;
     lastRemovedId = null;
     lastBadgeCount = null;
+    prewarmedEntryPoints.clear();
+    lastIconLoopFrames = null;
   }
 }

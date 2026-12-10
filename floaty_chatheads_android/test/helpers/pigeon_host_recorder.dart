@@ -34,6 +34,8 @@ final class PigeonHostRecorder {
     'FloatyHostApi.expandChatHead',
     'FloatyHostApi.collapseChatHead',
     'FloatyHostApi.updateChatHeadIcon',
+    'FloatyHostApi.prewarmEngine',
+    'FloatyHostApi.setChatHeadIconLoop',
     'FloatyOverlayHostApi.resizeContent',
     'FloatyOverlayHostApi.updateFlag',
     'FloatyOverlayHostApi.closeOverlay',
@@ -43,7 +45,7 @@ final class PigeonHostRecorder {
   static const BasicMessageChannel<Object?> _overlay =
       BasicMessageChannel<Object?>(
         FloatyChannels.messenger,
-        JSONMessageCodec(),
+        FloatyChannels.codec,
       );
 
   /// Reply returned by each host method, keyed by `Api.method`.

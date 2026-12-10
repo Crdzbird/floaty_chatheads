@@ -11,8 +11,9 @@ import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.embedding.engine.plugins.activity.ActivityAware
 import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.BasicMessageChannel
-import io.flutter.plugin.common.JSONMessageCodec
+import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.PluginRegistry
+import io.flutter.plugin.common.StandardMessageCodec
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,11 +30,14 @@ import ni.devotion.floaty_chatheads.generated.FlutterError
 import ni.devotion.floaty_chatheads.generated.IconSourceMessage
 import ni.devotion.floaty_chatheads.generated.NotificationVisibilityMessage
 import ni.devotion.floaty_chatheads.generated.IconSourceTypeMessage
+import ni.devotion.floaty_chatheads.floating_chathead.ChatHeads
 import ni.devotion.floaty_chatheads.services.AutoLaunchLifecycleCallbacks
+import ni.devotion.floaty_chatheads.services.ChatHeadIcons
 import ni.devotion.floaty_chatheads.services.ConfigPersistence
 import ni.devotion.floaty_chatheads.services.FloatyContentJobService
 import ni.devotion.floaty_chatheads.services.IconFrame
 import ni.devotion.floaty_chatheads.services.IconFrameRenderer
+import ni.devotion.floaty_chatheads.services.MessageBytes
 import ni.devotion.floaty_chatheads.services.OverlayEngineManager
 import ni.devotion.floaty_chatheads.services.OverlayIconLoader
 import ni.devotion.floaty_chatheads.services.OverlayPermissionHandler
@@ -44,6 +48,7 @@ import ni.devotion.floaty_chatheads.utils.NotificationVisibility
 import ni.devotion.floaty_chatheads.utils.OverlayConfig
 import ni.devotion.floaty_chatheads.utils.PanelAnchor
 import ni.devotion.floaty_chatheads.utils.SnapEdge
+import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicBoolean
 
 class FloatyChatheadsPlugin :
@@ -65,15 +70,26 @@ class FloatyChatheadsPlugin :
 
     private var activity: Activity? = null
     private var context: Context? = null
+
+    /**
+     * Sends natively created messages (for example the closed event) to
+     * the main Dart side with [StandardMessageCodec]. Incoming messages
+     * are handled by the raw relay on [mainBinaryMessenger].
+     */
     var mainMessenger: BasicMessageChannel<Any?>? = null
         private set
+
+    /** Main engine messenger the raw relay is installed on. */
+    private var mainBinaryMessenger: BinaryMessenger? = null
     private var flutterPluginBinding: FlutterPlugin.FlutterPluginBinding? = null
     private var lifecycleCallbacks: AutoLaunchLifecycleCallbacks? = null
 
     private val permissions = OverlayPermissionHandler()
-    private val iconRenderers = mutableMapOf<String, IconFrameRenderer>()
-    private val pendingIconFrames = LinkedHashMap<String, IconFrame>()
-    private var iconFrameInFlight = false
+
+    /** Renders Dart icon frames off the main thread and shows them on it. */
+    private val icons = ChatHeadIcons { id, bitmap ->
+        FloatyContentJobService.instance?.chatHeads?.updateChatHeadIcon(id, bitmap)
+    }
 
     /** Replies of overlay messages forwarded to the main engine. */
     private val mainReplies = PendingReplies()
@@ -132,18 +148,19 @@ class FloatyChatheadsPlugin :
         activeInstance = this
         FloatyHostApi.setUp(binding.binaryMessenger, this)
 
+        mainBinaryMessenger = binding.binaryMessenger
         mainMessenger = BasicMessageChannel(
             binding.binaryMessenger,
             Constants.MESSENGER_TAG,
-            JSONMessageCodec.INSTANCE,
+            StandardMessageCodec.INSTANCE,
         )
-        mainMessenger?.setMessageHandler { message, reply ->
+        binding.binaryMessenger.setMessageHandler(Constants.MESSENGER_TAG) { message, reply ->
             val service = FloatyContentJobService.instance
             if (service == null) {
                 reply.reply(null)
                 return@setMessageHandler
             }
-            service.forwardToOverlay(message) { reply.reply(it) }
+            service.forwardToOverlay(MessageBytes.copyForSend(message)) { reply.reply(it) }
         }
 
         val service = FloatyContentJobService.instance
@@ -158,8 +175,9 @@ class FloatyChatheadsPlugin :
         if (!isMainEnginePlugin) return
 
         FloatyHostApi.setUp(binding.binaryMessenger, null)
-        mainMessenger?.setMessageHandler(null)
+        binding.binaryMessenger.setMessageHandler(Constants.MESSENGER_TAG, null)
         mainMessenger = null
+        mainBinaryMessenger = null
         mainReplies.completeAll(null)
         activeInstance = null
         flutterPluginBinding = null
@@ -192,19 +210,23 @@ class FloatyChatheadsPlugin :
     }
 
     /**
-     * Forwards an overlay [message] to the main Dart side and answers
+     * Forwards the raw overlay [message] to the main Dart side and answers
      * [reply] exactly once: with the main side's reply, or with null when
-     * the main engine is missing or detaches before it answers.
+     * the main engine is missing or detaches before it answers. [message]
+     * must be a direct buffer ready to send; the reply is copied, since
+     * its buffer is only valid during the callback.
      */
-    internal fun forwardToMain(message: Any?, reply: (Any?) -> Unit) {
-        val messenger = mainMessenger
+    internal fun forwardToMain(message: ByteBuffer?, reply: (ByteBuffer?) -> Unit) {
+        val messenger = mainBinaryMessenger
         if (messenger == null) {
             reply(null)
             return
         }
-        val id = mainReplies.add(reply)
+        val id = mainReplies.add { reply(it as ByteBuffer?) }
         try {
-            messenger.send(message) { mainReplies.complete(id, it) }
+            messenger.send(Constants.MESSENGER_TAG, message) { answer ->
+                mainReplies.complete(id, MessageBytes.copyForSend(answer))
+            }
         } catch (_: Exception) {
             mainReplies.complete(id, null)
         }
@@ -267,10 +289,12 @@ class FloatyChatheadsPlugin :
 
             applyConfigToOverlayConfig(config)
             lastEntryPoint = config.entryPoint
+            startOverlayEngine(appContext, config.entryPoint)
 
             pluginSetupInProgress = true
             if (!startOverlayService(appContext, config.entryPoint)) {
                 pluginSetupInProgress = false
+                OverlayEngineManager.releaseIdleEngine(OverlayConfig.keepEngineWarmMs)
                 fail("The overlay service could not be started.")
                 return
             }
@@ -283,29 +307,43 @@ class FloatyChatheadsPlugin :
         val job = pluginScope.launch {
             try {
                 val chatheadIcon = async(Dispatchers.IO) {
-                    loadIconOrNull(appContext, config.chatheadIconSource, config.chatheadIconAsset)
+                    loadIconOrNull {
+                        OverlayIconLoader.loadFromSource(
+                            appContext, config.chatheadIconSource, config.chatheadIconAsset,
+                        )
+                    }
                 }
                 val closeIcon = async(Dispatchers.IO) {
-                    loadIconOrNull(appContext, config.closeIconSource, config.closeIconAsset)
+                    loadIconOrNull {
+                        OverlayIconLoader.loadFromSource(
+                            appContext, config.closeIconSource, config.closeIconAsset,
+                            ChatHeads.CLOSE_SIZE,
+                        )
+                    }
                 }
                 val closeBg = async(Dispatchers.IO) {
-                    loadIconOrNull(
-                        appContext, config.closeBackgroundSource, config.closeBackgroundAsset,
-                    )
+                    loadIconOrNull {
+                        OverlayIconLoader.loadFromSource(
+                            appContext, config.closeBackgroundSource, config.closeBackgroundAsset,
+                            ChatHeads.CLOSE_SIZE + ChatHeads.CLOSE_ADDITIONAL_SIZE,
+                        )
+                    }
+                }
+                val notificationIcon = async(Dispatchers.IO) {
+                    loadIconOrNull {
+                        config.notificationIconAsset?.let {
+                            OverlayIconLoader.loadAsset(appContext, it)
+                        }
+                    }
                 }
 
                 chatheadIcon.await()?.let { OverlayConfig.floatingIcon = it }
                 closeIcon.await()?.let { OverlayConfig.closeIcon = it }
                 closeBg.await()?.let { OverlayConfig.backgroundCloseIcon = it }
+                notificationIcon.await()?.let { OverlayConfig.notificationIcon = it }
 
                 OverlayConfig.closeIconIsWidget =
                     config.closeIconSource?.type == IconSourceTypeMessage.BYTES
-
-                withContext(Dispatchers.IO) {
-                    config.notificationIconAsset
-                        ?.let { OverlayIconLoader.loadAsset(appContext, it) }
-                        ?.let { OverlayConfig.notificationIcon = it }
-                }
 
                 val service = FloatyContentJobService.instance
                 if (service != null) {
@@ -327,7 +365,12 @@ class FloatyChatheadsPlugin :
             } catch (e: Exception) {
                 isServiceRunning = false
                 try {
-                    FloatyContentJobService.instance?.abortShow()
+                    val service = FloatyContentJobService.instance
+                    if (service != null) {
+                        service.abortShow()
+                    } else {
+                        OverlayEngineManager.releaseIdleEngine(OverlayConfig.keepEngineWarmMs)
+                    }
                 } catch (_: Exception) { }
                 fail(e.message ?: e.toString())
             } finally {
@@ -343,18 +386,27 @@ class FloatyChatheadsPlugin :
     }
 
     /**
-     * Loads an icon off the main thread, bounded by
+     * Starts or reuses the overlay engine for [entryPoint] right away, so
+     * the Dart isolate boots while the icons load. Goes through the
+     * running service when there is one, so its pending replies are
+     * answered if the engine is replaced.
+     */
+    private fun startOverlayEngine(appContext: Context, entryPoint: String) {
+        val service = FloatyContentJobService.instance
+        if (service != null) {
+            service.ensureOverlayEngine(entryPoint)
+            return
+        }
+        OverlayEngineManager.startEngine(appContext, entryPoint, OverlayConfig.entryPointLibrary)
+    }
+
+    /**
+     * Runs the blocking icon [load] bounded by
      * [OverlayIconLoader.ICON_LOAD_TIMEOUT_MS]. Returns null on timeout or
      * failure so a bad icon never fails the whole show.
      */
-    private suspend fun loadIconOrNull(
-        appContext: Context,
-        source: IconSourceMessage?,
-        legacyAsset: String?,
-    ): Bitmap? = try {
-        withTimeoutOrNull(OverlayIconLoader.ICON_LOAD_TIMEOUT_MS) {
-            OverlayIconLoader.loadFromSource(appContext, source, legacyAsset)
-        }
+    private suspend fun loadIconOrNull(load: () -> Bitmap?): Bitmap? = try {
+        withTimeoutOrNull(OverlayIconLoader.ICON_LOAD_TIMEOUT_MS) { load() }
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {
@@ -362,10 +414,11 @@ class FloatyChatheadsPlugin :
     }
 
     override fun closeChatHead() {
-        releaseIconRenderers()
+        icons.clear()
         removeAutoLaunchCallbacks()
         FloatyContentJobService.instance?.closeWindow(true)
         isServiceRunning = false
+        OverlayConfig.releaseIcons()
     }
 
     /**
@@ -399,7 +452,7 @@ class FloatyChatheadsPlugin :
     }
 
     override fun removeChatHead(id: String) {
-        releaseIconRenderers(id)
+        icons.remove(id)
         FloatyContentJobService.instance?.removeChatHead(id)
     }
 
@@ -415,6 +468,11 @@ class FloatyChatheadsPlugin :
         FloatyContentJobService.instance?.chatHeads?.collapse()
     }
 
+    /**
+     * Runs on the Pigeon background task queue: the bitmap is rendered
+     * here and only the view update is posted to the main thread. Stops
+     * any icon loop of [id].
+     */
     override fun updateChatHeadIcon(
         id: String,
         rgbaBytes: ByteArray,
@@ -423,46 +481,57 @@ class FloatyChatheadsPlugin :
     ) {
         if (!IconFrameRenderer.isValidFrame(width, height, rgbaBytes.size)) {
             android.util.Log.w(
-                "FloatyChatheads",
+                OverlayConfig.TAG,
                 "updateChatHeadIcon: invalid dimensions " +
                     "${width}x$height (size=${rgbaBytes.size})",
             )
             return
         }
-        pendingIconFrames[id] = IconFrame(rgbaBytes, width.toInt(), height.toInt())
-        drainIconFrames()
+        icons.showFrame(id, IconFrame(rgbaBytes, width.toInt(), height.toInt()))
     }
 
     /**
-     * Renders at most one icon frame at a time. Frames that arrive while a
-     * render is running replace the pending frame for their bubble, so a
-     * slow device drops intermediate frames instead of queueing them.
+     * Runs on the Pigeon background task queue: renders [frames] once and
+     * cycles them on the main thread every [frameIntervalMs] until the
+     * icon of [id] changes, [id] is removed or the chathead closes. An
+     * empty [frames] stops the current loop.
      */
-    private fun drainIconFrames() {
-        if (iconFrameInFlight) return
-        val id = pendingIconFrames.keys.firstOrNull() ?: return
-        val frame = pendingIconFrames.remove(id) ?: return
-        val renderer = iconRenderers.getOrPut(id) { IconFrameRenderer() }
-        iconFrameInFlight = true
-        pluginScope.launch {
-            try {
-                val bitmap = withContext(Dispatchers.Default) { renderer.render(frame) }
-                FloatyContentJobService.instance?.chatHeads?.updateChatHeadIcon(id, bitmap)
-            } finally {
-                iconFrameInFlight = false
-            }
-            drainIconFrames()
-        }
-    }
-
-    private fun releaseIconRenderers(id: String? = null) {
-        if (id == null) {
-            iconRenderers.clear()
-            pendingIconFrames.clear()
+    override fun setChatHeadIconLoop(
+        id: String,
+        frames: List<ByteArray>,
+        width: Long,
+        height: Long,
+        frameIntervalMs: Long,
+    ) {
+        val invalid = frames.any { !IconFrameRenderer.isValidFrame(width, height, it.size) }
+        if (invalid) {
+            android.util.Log.w(
+                OverlayConfig.TAG,
+                "setChatHeadIconLoop: invalid frames for ${width}x$height",
+            )
             return
         }
-        iconRenderers.remove(id)
-        pendingIconFrames.remove(id)
+        val decoded = frames.map { IconFrame(it, width.toInt(), height.toInt()) }
+        icons.startLoop(id, decoded, frameIntervalMs)
+    }
+
+    /**
+     * Starts the overlay engine for [entryPoint] ahead of [showChatHead].
+     * Does nothing when that engine already runs, or when an overlay is
+     * on screen, since replacing its engine would tear it down.
+     */
+    override fun prewarmEngine(entryPoint: String, entryPointLibrary: String?) {
+        val appContext = context ?: return
+        if (OverlayEngineManager.isRunning(entryPoint, entryPointLibrary)) return
+        if (FloatyContentJobService.instance != null || pluginSetupInProgress) {
+            OverlayConfig.logW { "prewarmEngine: an overlay is active, skipping" }
+            return
+        }
+        try {
+            OverlayEngineManager.startEngine(appContext, entryPoint, entryPointLibrary)
+        } catch (e: Exception) {
+            OverlayConfig.logE { "prewarmEngine failed: $e" }
+        }
     }
 
     /**
@@ -497,10 +566,10 @@ class FloatyChatheadsPlugin :
             } else {
                 e.toString()
             }
-            OverlayConfig.logW("startOverlayService() refused: $reason")
+            OverlayConfig.logW { "startOverlayService() refused: $reason" }
             false
         } catch (e: SecurityException) {
-            OverlayConfig.logW("startOverlayService() refused: $e")
+            OverlayConfig.logW { "startOverlayService() refused: $e" }
             false
         }
     }
@@ -550,6 +619,7 @@ class FloatyChatheadsPlugin :
                 PanelAnchor.AUTO
         }
         OverlayConfig.debugMode = config.debugMode
+        OverlayConfig.keepEngineWarmMs = config.keepEngineWarmMs ?: 0L
         OverlayConfig.autoLaunchOnBackground = config.autoLaunchOnBackground
         OverlayConfig.persistOnAppClose = config.persistOnAppClose
         config.theme?.let { theme ->
@@ -599,7 +669,16 @@ class FloatyChatheadsPlugin :
             ?: ConfigPersistence(appContext).readEntryPoint()
             ?: return
 
-        if (!startOverlayService(appContext, entryPoint)) return
+        try {
+            startOverlayEngine(appContext, entryPoint)
+        } catch (e: Exception) {
+            OverlayConfig.logE { "onAppBackgrounded() engine start failed: $e" }
+            return
+        }
+        if (!startOverlayService(appContext, entryPoint)) {
+            OverlayEngineManager.releaseIdleEngine(OverlayConfig.keepEngineWarmMs)
+            return
+        }
 
         val service = FloatyContentJobService.instance
         if (service != null) {
@@ -609,7 +688,7 @@ class FloatyChatheadsPlugin :
                 service.onMainAppConnected()
                 if (service.chatHeads == null) service.createWindow()
             } catch (e: Exception) {
-                OverlayConfig.logE("onAppBackgrounded() failed: $e")
+                OverlayConfig.logE { "onAppBackgrounded() failed: $e" }
                 service.abortShow()
                 return
             }

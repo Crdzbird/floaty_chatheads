@@ -7,14 +7,9 @@ import 'package:floaty_chatheads_ios/src/overlay_position_mapper.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 
 /// {@template floaty_chatheads_ios}
-/// The iOS implementation of [FloatyChatheadsPlatform].
-///
-/// Uses a `UIWindow`-based PiP overlay at `windowLevel = .alert + 1`, so no
-/// special permissions are required. Android-only fields are deliberately
-/// not forwarded: `ChatHeadAssets` and `AddChatHeadConfig.iconSource` (the
-/// bubble is a Flutter view that renders its own icons; only `iconAsset` is
-/// sent as a hint) and `NotificationConfig.description` (there is no
-/// foreground service notification on iOS).
+/// The iOS implementation of [FloatyChatheadsPlatform]: a `UIWindow` above
+/// the app, so no permission is needed. Icon sources and the notification
+/// description are Android-only and not forwarded.
 /// {@endtemplate}
 final class FloatyChatheadsIOS extends FloatyChatheadsPlatform {
   /// {@macro floaty_chatheads_ios}
@@ -39,13 +34,15 @@ final class FloatyChatheadsIOS extends FloatyChatheadsPlatform {
   Future<bool> requestPermission() => _hostApi.requestPermission();
 
   @override
-  Future<void> showChatHead(ChatHeadConfig config) async {
-    await _hostApi.showChatHead(config.toPigeonConfig());
-    await OverlayReadiness.ensureReady(
-      config,
-      closeOverlay: _hostApi.closeChatHead,
-    );
-  }
+  Future<void> showChatHead(ChatHeadConfig config) => OverlayReadiness.show(
+    config,
+    show: () => _hostApi.showChatHead(config.toPigeonConfig()),
+    closeOverlay: _hostApi.closeChatHead,
+  );
+
+  @override
+  Future<void> prewarm(String entryPoint, {String? entryPointLibrary}) =>
+      _hostApi.prewarmEngine(entryPoint, entryPointLibrary);
 
   @override
   Future<void> closeChatHead() => _hostApi.closeChatHead();

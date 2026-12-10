@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 const _channel = BasicMessageChannel<Object?>(
   FloatyChannels.messenger,
-  JSONMessageCodec(),
+  FloatyChannels.codec,
 );
 
 void _answerWith(Object? reply) {
@@ -50,6 +50,31 @@ void main() {
       ),
     );
     expect(closed, isTrue);
+  });
+
+  test('show returns as soon as the overlay announces itself', () async {
+    _answerWith(null);
+    var closed = false;
+    final watch = Stopwatch()..start();
+    await OverlayReadiness.show(
+      const ChatHeadConfig(readyTimeout: Duration(seconds: 5)),
+      show: () async => OverlayReadiness.markReady(),
+      closeOverlay: () async => closed = true,
+    );
+    expect(closed, isFalse);
+    expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+  });
+
+  test('an announcement outside a show is ignored', () async {
+    OverlayReadiness.markReady();
+    _answerWith(null);
+    await expectLater(
+      OverlayReadiness.ensureReady(
+        const ChatHeadConfig(readyTimeout: Duration(milliseconds: 150)),
+        closeOverlay: () async {},
+      ),
+      throwsA(isA<FloatyOverlayNotReadyException>()),
+    );
   });
 
   test('a zero timeout skips the check', () async {

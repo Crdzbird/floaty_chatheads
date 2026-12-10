@@ -2,7 +2,9 @@ import UIKit
 
 /// Owns the small numeric badge rendered at the top-right of the
 /// chathead window. Lives in its own file so badge sizing / theming
-/// is decoupled from window lifecycle.
+/// is decoupled from window lifecycle. The pill is the label layer's
+/// rounded background color, so no `masksToBounds` clip (and no
+/// offscreen pass) is needed.
 @MainActor
 final class BadgeView {
 
@@ -38,8 +40,9 @@ final class BadgeView {
         )
         label.adjustsFontForContentSizeCategory = true
         label.textColor = textColor
-        label.backgroundColor = backgroundColor
-        label.clipsToBounds = true
+        label.backgroundColor = nil
+        label.layer.backgroundColor = backgroundColor.cgColor
+        label.clipsToBounds = false
         label.isHidden = true
         label.autoresizingMask = [.flexibleLeftMargin, .flexibleBottomMargin]
 

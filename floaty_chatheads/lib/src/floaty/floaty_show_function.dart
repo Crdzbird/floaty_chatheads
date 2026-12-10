@@ -31,4 +31,6 @@ typedef FloatyShowFunction = Future<bool> Function({
   double iconPixelRatio,
   Duration iconAnimationDuration,
   Duration readyTimeout,
+  bool iconAnimationLoop,
+  Duration? keepEngineWarm,
 });

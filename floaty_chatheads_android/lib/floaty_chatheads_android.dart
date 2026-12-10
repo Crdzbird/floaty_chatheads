@@ -1,6 +1,5 @@
-import 'dart:typed_data';
-
 import 'package:floaty_chatheads_android/src/add_chat_head_config_mapper.dart';
+import 'package:floaty_chatheads_android/src/android_icon_calls.dart';
 import 'package:floaty_chatheads_android/src/chat_head_config_mapper.dart';
 import 'package:floaty_chatheads_android/src/generated/floaty_chatheads_api.g.dart'
     as pigeon;
@@ -13,7 +12,8 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 /// Uses Pigeon-generated APIs for type-safe communication with Kotlin.
 /// The overlay runs as a foreground service with `SYSTEM_ALERT_WINDOW`.
 /// {@endtemplate}
-final class FloatyChatheadsAndroid extends FloatyChatheadsPlatform {
+final class FloatyChatheadsAndroid extends FloatyChatheadsPlatform
+    with AndroidIconCalls {
   /// {@macro floaty_chatheads_android}
   factory FloatyChatheadsAndroid() = FloatyChatheadsAndroid._;
 
@@ -36,13 +36,15 @@ final class FloatyChatheadsAndroid extends FloatyChatheadsPlatform {
   Future<bool> requestPermission() => _hostApi.requestPermission();
 
   @override
-  Future<void> showChatHead(ChatHeadConfig config) async {
-    await _hostApi.showChatHead(config.toPigeonConfig());
-    await OverlayReadiness.ensureReady(
-      config,
-      closeOverlay: _hostApi.closeChatHead,
-    );
-  }
+  Future<void> showChatHead(ChatHeadConfig config) => OverlayReadiness.show(
+    config,
+    show: () => _hostApi.showChatHead(config.toPigeonConfig()),
+    closeOverlay: _hostApi.closeChatHead,
+  );
+
+  @override
+  Future<void> prewarm(String entryPoint, {String? entryPointLibrary}) =>
+      _hostApi.prewarmEngine(entryPoint, entryPointLibrary);
 
   @override
   Future<void> closeChatHead() => _hostApi.closeChatHead();
@@ -80,12 +82,4 @@ final class FloatyChatheadsAndroid extends FloatyChatheadsPlatform {
 
   @override
   Future<void> collapseChatHead() => _hostApi.collapseChatHead();
-
-  @override
-  Future<void> updateChatHeadIcon(
-    String id,
-    Uint8List rgbaBytes,
-    int width,
-    int height,
-  ) => _hostApi.updateChatHeadIcon(id, rgbaBytes, width, height);
 }

@@ -1,5 +1,7 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
 import 'package:floaty_chatheads/src/floaty_channel.dart';
+import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart'
+    show FloatyChannels;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,6 +10,9 @@ import '../helpers/messenger_delivery.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
   void reset() {
     FloatyConnectionState.dispose();
     FloatyOverlay.dispose();
@@ -15,9 +20,18 @@ void main() {
   }
 
   group('FloatyOverlayApp', () {
-    setUp(reset);
+    setUp(() {
+      reset();
+      messenger.setMockMessageHandler(
+        FloatyChannels.messenger,
+        (_) async => FloatyChannels.codec.encodeMessage(FloatyChannels.pong),
+      );
+    });
 
-    tearDown(reset);
+    tearDown(() {
+      messenger.setMockMessageHandler(FloatyChannels.messenger, null);
+      reset();
+    });
 
     testWidgets('run shows the child with banner and observers', (
       tester,

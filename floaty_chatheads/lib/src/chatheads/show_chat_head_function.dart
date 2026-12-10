@@ -30,4 +30,6 @@ typedef ShowChatHeadFunction = Future<void> Function({
   double iconPixelRatio,
   Duration iconAnimationDuration,
   Duration readyTimeout,
+  bool iconAnimationLoop,
+  Duration? keepEngineWarm,
 });

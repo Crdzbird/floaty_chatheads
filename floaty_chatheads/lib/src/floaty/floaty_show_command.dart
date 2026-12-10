@@ -42,6 +42,8 @@ abstract final class FloatyShowCommand {
     double iconPixelRatio = 3,
     Duration iconAnimationDuration = const Duration(seconds: 1),
     Duration readyTimeout = const Duration(seconds: 10),
+    bool iconAnimationLoop = false,
+    Duration? keepEngineWarm,
   }) async {
     if (!await ensurePermission()) return false;
     final explicitSize = contentWidth != null || contentHeight != null;
@@ -74,6 +76,8 @@ abstract final class FloatyShowCommand {
       iconPixelRatio: iconPixelRatio,
       iconAnimationDuration: iconAnimationDuration,
       readyTimeout: readyTimeout,
+      iconAnimationLoop: iconAnimationLoop,
+      keepEngineWarm: keepEngineWarm,
     );
     return true;
   }

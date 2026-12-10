@@ -1,5 +1,34 @@
 # Changelog
 
+## 3.1.0
+
+- The message relay forwards raw bytes between engines, and native
+  messages use `StandardMessageCodec`. Every message is still answered
+  exactly once.
+- One `FlutterEngineGroup` per process. `showChatHead` starts the engine
+  first, in parallel with icon loading, and the notification icon loads
+  in parallel with the others.
+- A new overlay engine relays its messages to the main app from the
+  moment it starts, so its ready announcement arrives while the service
+  is still starting. A show returns in about 28 ms instead of 42 to 46
+  ms. When a show adopts a prewarmed or kept-warm engine whose overlay
+  already listens, the plugin announces it at once (about 11 ms).
+- New `prewarmEngine` and `keepEngineWarmMs` support. An engine that runs
+  without a visible overlay answers overlay host calls with no-ops
+  instead of channel errors.
+- Expanding no longer waits a fixed 200 ms; a fresh engine is shown on its
+  first frame.
+- While collapsed and idle, the full-screen root view is removed from
+  layout and the overlay engine is paused.
+- Bubble window updates are coalesced to one per frame, the position is
+  saved when the spring rests, all springs share one `SpringSystem` and
+  are destroyed on removal.
+- `updateChatHeadIcon` runs on a background task queue. Icons are
+  downsampled to the bubble size, the frame renderer never overwrites a
+  frame on screen, and bitmaps are released on close.
+- New `setChatHeadIconLoop` repeats pre-rendered frames natively.
+- Debug log strings are only built when debug mode is on.
+
 ## 3.0.1
 
 Bug-fix release. No public API changes.

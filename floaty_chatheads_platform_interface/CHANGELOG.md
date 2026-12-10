@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.1.0
+
+- The messenger channel uses `FloatyChannels.codec`, a
+  `StandardMessageCodec` that decodes `String`-keyed maps as
+  `Map<String, dynamic>`.
+- `OverlayReadiness.show` returns as soon as the overlay sends
+  `FloatyChannels.ready`, with pings every 16 ms as a fallback. The main
+  app acknowledges the announcement with `FloatyChannels.pong`.
+- New `prewarm` and `setChatHeadIconLoop` platform methods and
+  `ChatHeadConfig.keepEngineWarm`.
+
 ## 3.0.1
 
 - Version aligned with the other floaty_chatheads packages.

@@ -39,6 +39,7 @@ extension ChatHeadConfigMapper on ChatHeadConfig {
       chatheadIconSource: assets?.icon.toPigeonIconSource(),
       closeIconSource: assets?.closeIcon.toPigeonIconSource(),
       closeBackgroundSource: assets?.closeBackground.toPigeonIconSource(),
+      keepEngineWarmMs: keepEngineWarm?.inMilliseconds,
     );
   }
 }

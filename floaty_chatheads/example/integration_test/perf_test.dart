@@ -6,6 +6,7 @@ import 'package:integration_test/integration_test.dart';
 
 import 'perf/perf_inbox.dart';
 import 'perf/perf_scenarios.dart';
+import 'perf/perf_warm_scenarios.dart';
 
 /// Latency benchmark. Run in profile mode on a device that already has
 /// the overlay permission:
@@ -23,6 +24,8 @@ void main() {
     final icon = await PerfScenarios.iconFrames();
     final coldShow = await PerfScenarios.reshow(20, cold: true);
     final warmShow = await PerfScenarios.reshow(20, cold: false);
+    final prewarmed = await PerfWarmScenarios.prewarmedShow(10);
+    final loopedIcon = await PerfWarmScenarios.loopedIconFrames();
     await PerfScenarios.show();
     final small = await PerfScenarios.roundTrip(1024, 20);
     final large = await PerfScenarios.roundTrip(100 * 1024, 20);
@@ -33,6 +36,8 @@ void main() {
       'platform': Platform.operatingSystem,
       'cold_show': coldShow.toJson(),
       'warm_show': warmShow.toJson(),
+      'prewarmed_show': prewarmed.toJson(),
+      'icon_frames_per_second_looped': loopedIcon,
       'round_trip_1kb': small.toJson(),
       'round_trip_100kb': large.toJson(),
       'expand': panel['expand']!.toJson(),

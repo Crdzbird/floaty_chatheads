@@ -153,7 +153,7 @@ parameters defaulted.
 
 ```yaml
 dependencies:
-  floaty_chatheads: ^3.0.0
+  floaty_chatheads: ^3.1.0
   material_ui: ^1.13.0
 ```
 
@@ -345,6 +345,40 @@ when you need it. Here is a roadmap:
 All levels use the same underlying plugin; the helpers just reduce boilerplate.
 
 ---
+
+## Faster Shows
+
+Three opt-in options cut the time to a visible, responsive chathead:
+
+```dart
+// Start the overlay engine early, for example when the screen that can
+// show the chathead opens. The next show with this entry point skips
+// engine startup.
+await Floaty.prewarm();
+
+await Floaty.show(
+  // Keep the engine for 30 s after close, so showing again is instant.
+  keepEngineWarm: const Duration(seconds: 30),
+  iconBuilder: (t) => Transform.rotate(
+    angle: t * 6.28,
+    child: const Icon(Icons.sync),
+  ),
+  animateIcon: true,
+  // Render one cycle once and let native code repeat it, so no frames
+  // cross the channel while it spins. Use it when the icon depends only
+  // on `t`.
+  iconAnimationLoop: true,
+);
+```
+
+`showChatHead` also prewarms on its own while widget icons render, and
+returns as soon as the overlay announces it is listening.
+
+Messages between the app and the overlay use `StandardMessageCodec` and
+are forwarded natively as raw bytes. Besides being faster, this means
+doubles stay doubles (`2.0` no longer arrives as `2`) and `Uint8List`
+values can be sent directly. Maps with `String` keys still arrive as
+`Map<String, dynamic>`.
 
 ## Platform Comparison
 
@@ -1373,7 +1407,7 @@ It is a **complete rewrite**, not a drop-in upgrade.
 
 ### How to migrate
 
-1. Replace `floaty_chathead` with `floaty_chatheads: ^3.0.0` in your `pubspec.yaml`.
+1. Replace `floaty_chathead` with `floaty_chatheads: ^3.1.0` in your `pubspec.yaml`.
 2. Update imports from `package:floaty_chathead/...` to `package:floaty_chatheads/floaty_chatheads.dart`.
 3. Replace method calls with the new static API on `FloatyChatheads` and `FloatyOverlay`.
 4. Add Android manifest permissions if not already present (see [Quick Start](#2-platform-setup)).

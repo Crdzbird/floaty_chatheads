@@ -13,7 +13,7 @@ void main() {
 
   const channel = BasicMessageChannel<Object?>(
     FloatyChannels.messenger,
-    JSONMessageCodec(),
+    FloatyChannels.codec,
   );
 
   group('Floaty delegation', () {

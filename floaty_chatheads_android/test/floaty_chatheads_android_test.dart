@@ -34,7 +34,7 @@ void main() {
       );
       const overlay = BasicMessageChannel<Object?>(
         FloatyChannels.messenger,
-        JSONMessageCodec(),
+        FloatyChannels.codec,
       );
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockDecodedMessageHandler<Object?>(

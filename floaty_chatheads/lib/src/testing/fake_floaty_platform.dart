@@ -77,4 +77,17 @@ class FakeFloatyPlatform extends FloatyChatheadsPlatform with FakeFloatyCalls {
     lastIconId = id;
     lastIconBytes = rgbaBytes;
   }
+
+  @override
+  Future<void> prewarm(String entryPoint, {String? entryPointLibrary}) async =>
+      prewarmedEntryPoints.add(entryPoint);
+
+  @override
+  Future<void> setChatHeadIconLoop(
+    String id,
+    List<Uint8List> frames,
+    int width,
+    int height,
+    Duration frameInterval,
+  ) async => lastIconLoopFrames = frames;
 }

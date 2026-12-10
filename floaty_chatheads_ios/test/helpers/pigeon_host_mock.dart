@@ -21,6 +21,7 @@ final class PigeonHostMock {
     'updateBadge',
     'expandChatHead',
     'collapseChatHead',
+    'prewarmEngine',
   ];
 
   static const List<String> _overlayMethods = <String>[

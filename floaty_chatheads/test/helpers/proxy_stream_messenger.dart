@@ -1,5 +1,5 @@
 import 'package:floaty_chatheads/src/floaty_channel.dart';
-import 'package:flutter/services.dart';
+import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _channel = 'ni.devotion.floaty_head/messenger';
@@ -11,10 +11,10 @@ List<Object?> installProxyStreamMessenger() {
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMessageHandler(_channel, (message) async {
         if (message != null) {
-          final decoded = const JSONMessageCodec().decodeMessage(message);
+          final decoded = FloatyChannels.codec.decodeMessage(message);
           sentMessages.add(decoded);
         }
-        return const JSONMessageCodec().encodeMessage(null);
+        return FloatyChannels.codec.encodeMessage(null);
       });
   return sentMessages;
 }
@@ -28,7 +28,7 @@ void removeProxyStreamMessenger() {
 
 /// Simulates an incoming message on the platform channel.
 Future<void> proxyStreamSimulateIncoming(Object? message) async {
-  final encoded = const JSONMessageCodec().encodeMessage(message);
+  final encoded = FloatyChannels.codec.encodeMessage(message);
   await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .handlePlatformMessage(_channel, encoded, (reply) {});
 }

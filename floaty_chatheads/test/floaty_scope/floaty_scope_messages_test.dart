@@ -1,5 +1,6 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/services.dart';
+import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart'
+    show FloatyChannels;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,7 +31,7 @@ void main() {
         ),
       );
 
-      final encoded = const JSONMessageCodec().encodeMessage('hello');
+      final encoded = FloatyChannels.codec.encodeMessage('hello');
       await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .handlePlatformMessage(
             'ni.devotion.floaty_head/messenger',
@@ -63,7 +64,7 @@ void main() {
         '__floaty__': '_floaty_theme',
         '_floaty_theme': {'primary': 0xFF6200EE},
       };
-      final encoded = const JSONMessageCodec().encodeMessage(paletteMessage);
+      final encoded = FloatyChannels.codec.encodeMessage(paletteMessage);
       await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .handlePlatformMessage(
             'ni.devotion.floaty_head/messenger',

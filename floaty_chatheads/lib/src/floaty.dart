@@ -51,6 +51,15 @@ abstract final class Floaty {
   /// {@endtemplate}
   static const FloatyShowFunction toggle = FloatyToggleCommand.toggle;
 
+  /// {@macro floaty_chatheads_platform.prewarm}
+  static Future<void> prewarm({
+    String entryPoint = 'overlayMain',
+    String? entryPointLibrary,
+  }) => FloatyChatheads.prewarm(
+    entryPoint: entryPoint,
+    entryPointLibrary: entryPointLibrary,
+  );
+
   /// Closes the chathead. No-op if already closed.
   static Future<void> close() => FloatyChatheads.closeChatHead();
 

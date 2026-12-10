@@ -4,7 +4,7 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-const _codec = JSONMessageCodec();
+const MessageCodec<Object?> _codec = FloatyChannels.codec;
 
 Future<Object?> _deliver(Object? data) async {
   Object? reply;

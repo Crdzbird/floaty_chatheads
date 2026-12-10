@@ -12,7 +12,7 @@ void main() {
 
   const overlay = BasicMessageChannel<Object?>(
     FloatyChannels.messenger,
-    JSONMessageCodec(),
+    FloatyChannels.codec,
   );
 
   void answerPings(Object? reply) {

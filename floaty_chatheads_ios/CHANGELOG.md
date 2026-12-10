@@ -1,5 +1,22 @@
 # Changelog
 
+## 3.1.0
+
+- The message relay forwards raw bytes between engines, and native
+  messages use `FlutterStandardMessageCodec`. Every message is still
+  answered exactly once.
+- New `prewarmEngine` and `keepEngineWarmMs` support. An engine that is
+  not on screen cannot change the visible overlay.
+- `onChatHeadExpanded` and `onChatHeadCollapsed` fire when the state
+  changes instead of after the animation, and the panel animation is
+  shorter.
+- Bubble motion uses one interruptible spring animator seeded with the
+  release velocity; a fling coasts before snapping to an edge. Reduce
+  Motion is respected.
+- `.slideFromEdge` enters from the bubble's own side.
+- The bubble shadow uses a `shadowPath`, and the badge color is drawn on
+  its layer, avoiding offscreen rendering passes.
+
 ## 3.0.1
 
 Bug-fix release. No public API changes.

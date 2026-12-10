@@ -48,6 +48,20 @@ void main() {
       );
     });
 
+    test('engine controls throw UnimplementedError', () {
+      expect(() => platform.prewarm('overlayMain'), throwsUnimplementedError);
+      expect(
+        () => platform.setChatHeadIconLoop(
+          'test',
+          <Uint8List>[Uint8List(4)],
+          1,
+          1,
+          const Duration(milliseconds: 40),
+        ),
+        throwsUnimplementedError,
+      );
+    });
+
     test('the error names the missing method', () {
       expect(
         () => platform.updateBadge(1),
