@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../utils.dart';
 import 'multi_chathead/multi_chathead_bubble_chips.dart';
@@ -18,9 +18,9 @@ part 'multi_chathead/multi_chathead_example_state.dart';
 /// based on which bubble is active.
 final class MultiChatheadExample extends StatefulWidget {
   /// Creates the multi-chathead example page.
-  const factory MultiChatheadExample({Key? key}) = MultiChatheadExample._;
+  const factory({Key? key}) = MultiChatheadExample._;
 
-  const MultiChatheadExample._({super.key});
+  const new _({super.key});
 
   @override
   State<MultiChatheadExample> createState() => _MultiChatheadExampleState();

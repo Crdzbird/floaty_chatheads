@@ -6,9 +6,9 @@ part of '../floaty_overlay.dart';
 /// overlay engine starts, so the overlay UI can match the app's theme:
 /// `FloatyOverlay.palette?.primary` or `FloatyOverlay.palette?['custom']`.
 final class OverlayColorPalette {
-  OverlayColorPalette._({required this._colors});
+  new _({required this._colors});
 
-  factory OverlayColorPalette._fromMap(Map<String, int> map) =>
+  factory _fromMap(Map<String, int> map) =>
       OverlayColorPalette._(colors: Map.unmodifiable(map));
 
   final Map<String, int> _colors;

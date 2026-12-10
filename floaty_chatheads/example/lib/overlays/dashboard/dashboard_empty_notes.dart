@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'dashboard_colors.dart';
 
 /// Empty state shown when the dashboard has no notes.
 final class DashboardEmptyNotes extends StatelessWidget {
   /// Creates the empty state.
-  const factory DashboardEmptyNotes({Key? key}) = DashboardEmptyNotes._;
+  const factory({Key? key}) = DashboardEmptyNotes._;
 
-  const DashboardEmptyNotes._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

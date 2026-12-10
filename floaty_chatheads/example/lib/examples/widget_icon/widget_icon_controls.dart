@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The "Animation Controls" section: pause or resume, and close.
 final class WidgetIconControls extends StatelessWidget {
   /// Creates the controls; [animating] picks the toggle button label.
-  const factory WidgetIconControls({
+  const factory({
     required bool animating,
     required VoidCallback onToggle,
     required VoidCallback onClose,
     Key? key,
   }) = WidgetIconControls._;
 
-  const WidgetIconControls._({
+  const new _({
     required this.animating,
     required this.onToggle,
     required this.onClose,

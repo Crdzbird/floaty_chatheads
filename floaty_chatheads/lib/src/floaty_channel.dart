@@ -18,9 +18,7 @@ import 'package:flutter/services.dart';
 /// the first listener are buffered the same way.
 ///
 /// This class is internal and not exported from the public barrel file.
-final class FloatyChannel {
-  FloatyChannel._();
-
+abstract final class FloatyChannel {
   static const BasicMessageChannel<Object?> _messenger =
       BasicMessageChannel<Object?>(
         FloatyChannels.messenger,

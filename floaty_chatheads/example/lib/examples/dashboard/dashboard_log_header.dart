@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Title row above a log with an entry count and a clear button.
 final class DashboardLogHeader extends StatelessWidget {
   /// Creates a header reading "[label] ([count])".
-  const factory DashboardLogHeader({
+  const factory({
     required String label,
     required int count,
     required VoidCallback onClear,
     Key? key,
   }) = DashboardLogHeader._;
 
-  const DashboardLogHeader._({
+  const new _({
     required this.label,
     required this.count,
     required this.onClear,

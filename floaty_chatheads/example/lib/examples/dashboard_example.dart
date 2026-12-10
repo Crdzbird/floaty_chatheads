@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../utils.dart';
 import 'dashboard/dashboard_info_banner.dart';
@@ -19,9 +19,9 @@ part 'dashboard/dashboard_example_state.dart';
 /// [FloatyChatheads.shareData].
 final class DashboardExample extends StatefulWidget {
   /// Creates the dashboard example page.
-  const factory DashboardExample({Key? key}) = DashboardExample._;
+  const factory({Key? key}) = DashboardExample._;
 
-  const DashboardExample._({super.key});
+  const new _({super.key});
 
   @override
   State<DashboardExample> createState() => _DashboardExampleState();

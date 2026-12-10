@@ -7,7 +7,7 @@ final class AnimatedIconMockPlatform extends Mock
     with MockPlatformInterfaceMixin
     implements FloatyChatheadsPlatform {
   /// Creates a fresh mock platform.
-  factory AnimatedIconMockPlatform() = AnimatedIconMockPlatform._;
+  factory() = AnimatedIconMockPlatform._;
 
-  AnimatedIconMockPlatform._();
+  new _();
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/todo_actions.dart';
 import 'todo_survival_overlay_task_row.dart';
@@ -6,14 +6,14 @@ import 'todo_survival_overlay_task_row.dart';
 /// Task list of the todo survival overlay, or a hint while it is empty.
 final class TodoSurvivalOverlayTaskList extends StatelessWidget {
   /// Creates the list for [items].
-  const factory TodoSurvivalOverlayTaskList({
+  const factory({
     required List<TodoItem> items,
     required void Function(TodoItem item) onToggle,
     required void Function(TodoItem item) onRemove,
     Key? key,
   }) = TodoSurvivalOverlayTaskList._;
 
-  const TodoSurvivalOverlayTaskList._({
+  const new _({
     required this.items,
     required this.onToggle,
     required this.onRemove,

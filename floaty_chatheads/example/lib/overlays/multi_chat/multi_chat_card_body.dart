@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'multi_chat_send_button.dart';
 
@@ -6,14 +6,14 @@ import 'multi_chat_send_button.dart';
 /// button and close link.
 final class MultiChatCardBody extends StatelessWidget {
   /// Creates the card body for the bubble [activeId].
-  const factory MultiChatCardBody({
+  const factory({
     required String activeId,
     required VoidCallback onSend,
     required VoidCallback onClose,
     Key? key,
   }) = MultiChatCardBody._;
 
-  const MultiChatCardBody._({
+  const new _({
     required this.activeId,
     required this.onSend,
     required this.onClose,

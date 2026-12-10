@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../examples/messenger/messenger_message.dart';
 import 'messenger_overlay_bubble.dart';
@@ -7,17 +7,13 @@ import 'messenger_overlay_bubble.dart';
 /// there are no messages yet.
 final class MessengerOverlayMessageList extends StatelessWidget {
   /// Creates the list for [messages], scrolled by [controller].
-  const factory MessengerOverlayMessageList({
+  const factory({
     required List<MessengerMessage> messages,
     required ScrollController controller,
     Key? key,
   }) = MessengerOverlayMessageList._;
 
-  const MessengerOverlayMessageList._({
-    required this.messages,
-    required this.controller,
-    super.key,
-  });
+  const new _({required this.messages, required this.controller, super.key});
 
   /// Messages to show, oldest first.
   final List<MessengerMessage> messages;

@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Large play state icon with the current track title and artist.
 final class MiniPlayerNowPlaying extends StatelessWidget {
   /// Creates the now playing block.
-  const factory MiniPlayerNowPlaying({
+  const factory({
     required String title,
     required String artist,
     required bool isPlaying,
     Key? key,
   }) = MiniPlayerNowPlaying._;
 
-  const MiniPlayerNowPlaying._({
+  const new _({
     required this.title,
     required this.artist,
     required this.isPlaying,
@@ -39,9 +39,8 @@ final class MiniPlayerNowPlaying extends StatelessWidget {
         Text(title, style: Theme.of(context).textTheme.headlineSmall),
         Text(
           artist,
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: Colors.grey),
+          style: Theme.of(context).textTheme.bodyMedium
+              ?.copyWith(color: Colors.grey),
         ),
       ],
     );

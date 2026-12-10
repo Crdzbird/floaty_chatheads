@@ -23,7 +23,7 @@ part 'builders/floaty_overlay_builder_state.dart';
 /// `FloatyOverlayScope` instead.
 final class FloatyOverlayBuilder<T> extends StatefulWidget {
   /// Creates a builder starting from [initialState].
-  const factory FloatyOverlayBuilder({
+  const factory({
     required T initialState,
     required T Function(T current, Object? data) onData,
     required Widget Function(BuildContext context, T state) builder,
@@ -32,7 +32,7 @@ final class FloatyOverlayBuilder<T> extends StatefulWidget {
     Key? key,
   }) = FloatyOverlayBuilder<T>._;
 
-  const FloatyOverlayBuilder._({
+  const new _({
     required this.initialState,
     required this.onData,
     required this.builder,

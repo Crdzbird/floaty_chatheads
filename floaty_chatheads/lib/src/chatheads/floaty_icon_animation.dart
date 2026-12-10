@@ -1,9 +1,7 @@
 import 'package:floaty_chatheads/src/animated_widget_icon.dart';
 
 /// Holds the animated chathead icon configured by the last show call.
-final class FloatyIconAnimation {
-  FloatyIconAnimation._();
-
+abstract final class FloatyIconAnimation {
   /// The active animation controller, if any.
   static AnimatedWidgetIcon? active;
 

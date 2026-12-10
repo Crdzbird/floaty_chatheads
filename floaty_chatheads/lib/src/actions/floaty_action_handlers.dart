@@ -7,9 +7,9 @@ import 'package:floaty_chatheads/src/actions/floaty_action_handler.dart';
 /// Action handlers keyed by action type.
 final class FloatyActionHandlers {
   /// Creates an empty handler table.
-  factory FloatyActionHandlers() = FloatyActionHandlers._;
+  factory() = FloatyActionHandlers._;
 
-  FloatyActionHandlers._();
+  new _();
 
   final Map<String, FloatyActionHandler<dynamic>> _handlers = {};
 

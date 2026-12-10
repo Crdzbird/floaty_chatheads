@@ -1,21 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'fullscreen_colors.dart';
 
 /// Blue pill that sends its text as a reply when tapped.
 final class FullscreenQuickReplyChip extends StatelessWidget {
   /// Creates a chip labelled [text].
-  const factory FullscreenQuickReplyChip({
-    required String text,
-    required VoidCallback onTap,
-    Key? key,
-  }) = FullscreenQuickReplyChip._;
+  const factory({required String text, required VoidCallback onTap, Key? key}) =
+      FullscreenQuickReplyChip._;
 
-  const FullscreenQuickReplyChip._({
-    required this.text,
-    required this.onTap,
-    super.key,
-  });
+  const new _({required this.text, required this.onTap, super.key});
 
   /// Reply text.
   final String text;

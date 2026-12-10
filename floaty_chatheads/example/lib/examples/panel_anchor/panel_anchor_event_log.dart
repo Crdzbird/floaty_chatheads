@@ -1,20 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Event header with a clear button followed by the reported events, or a
 /// hint when nothing has been reported yet.
 final class PanelAnchorEventLog extends StatelessWidget {
   /// Creates the log for [events], newest first.
-  const factory PanelAnchorEventLog({
+  const factory({
     required List<String> events,
     required VoidCallback onClear,
     Key? key,
   }) = PanelAnchorEventLog._;
 
-  const PanelAnchorEventLog._({
-    required this.events,
-    required this.onClear,
-    super.key,
-  });
+  const new _({required this.events, required this.onClear, super.key});
 
   /// Events to list, newest first.
   final List<String> events;

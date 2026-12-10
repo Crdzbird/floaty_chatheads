@@ -17,9 +17,7 @@ part 'overlay/floaty_overlay_palette_store.dart';
 part 'overlay/overlay_color_palette.dart';
 
 /// Overlay-side API. Call [setUp] once, or use `FloatyOverlayApp.run`.
-final class FloatyOverlay {
-  FloatyOverlay._();
-
+abstract final class FloatyOverlay {
   static final FloatyOverlayEvents _events = FloatyOverlayEvents.instance;
   static final FloatyOverlayHostApi _hostApi = FloatyOverlayHost.api;
   static bool _isSetUp = false;
@@ -92,9 +90,11 @@ final class FloatyOverlay {
   /// [StandardMessageCodec], including `Uint8List` and exact doubles.
   static Future<void> shareData(Object? data) => FloatyChannel.send(data);
 
-  /// Detaches the palette handler; [setUp] can attach everything again.
+  /// Detaches the palette handler and stops announcing readiness; [setUp]
+  /// can attach everything again.
   static void dispose() {
     _PaletteStore._detach();
+    OverlayReadyAnnouncer.stop();
     _isSetUp = false;
   }
 }

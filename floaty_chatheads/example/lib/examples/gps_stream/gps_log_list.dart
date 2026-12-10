@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Monospace list of pushed GPS updates, or a hint when it is empty.
 final class GpsLogList extends StatelessWidget {
   /// Creates the list for [entries], newest first.
-  const factory GpsLogList({required List<String> entries, Key? key}) =
-      GpsLogList._;
+  const factory({required List<String> entries, Key? key}) = GpsLogList._;
 
-  const GpsLogList._({required this.entries, super.key});
+  const new _({required this.entries, super.key});
 
   /// Log lines, newest first.
   final List<String> entries;

@@ -1,14 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'sensor_card_header.dart';
 
 /// Card showing the simulated ambient light level as a bar.
 final class SensorLightCard extends StatelessWidget {
   /// Creates the card for [lux].
-  const factory SensorLightCard({required double lux, Key? key}) =
-      SensorLightCard._;
+  const factory({required double lux, Key? key}) = SensorLightCard._;
 
-  const SensorLightCard._({required this.lux, super.key});
+  const new _({required this.lux, super.key});
 
   /// Current illuminance in lux.
   final double lux;

@@ -4,7 +4,7 @@ import 'package:floaty_chatheads/floaty_chatheads.dart';
 
 /// Waits for the benchmark replies the perf overlay sends back.
 final class PerfInbox {
-  PerfInbox._();
+  new _();
 
   static final Map<String, Completer<void>> _waiters = {};
   static StreamSubscription<Object?>? _subscription;

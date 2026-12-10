@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Purple title bar of the sensor overlay with a close icon.
 final class SensorOverlayHeader extends StatelessWidget {
   /// Creates the header.
-  const factory SensorOverlayHeader({Key? key}) = SensorOverlayHeader._;
+  const factory({Key? key}) = SensorOverlayHeader._;
 
-  const SensorOverlayHeader._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -4,7 +4,7 @@ import 'package:floaty_chatheads/src/floaty_overlay.dart';
 /// snapshot is built whenever one of the overlay streams emits.
 final class FloatyScopeData {
   /// Creates a snapshot; every field defaults to its empty value.
-  const factory FloatyScopeData({
+  const factory({
     Object? lastMessage,
     String? lastTappedId,
     String? lastClosedId,
@@ -17,7 +17,7 @@ final class FloatyScopeData {
     bool isMainAppConnected,
   }) = FloatyScopeData._;
 
-  const FloatyScopeData._({
+  const new _({
     this.lastMessage,
     this.lastTappedId,
     this.lastClosedId,

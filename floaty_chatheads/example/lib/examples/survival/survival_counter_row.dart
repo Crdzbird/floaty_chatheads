@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Row showing the current shared counter value.
 final class SurvivalCounterRow extends StatelessWidget {
   /// Creates the row for [counter].
-  const factory SurvivalCounterRow({required int counter, Key? key}) =
-      SurvivalCounterRow._;
+  const factory({required int counter, Key? key}) = SurvivalCounterRow._;
 
-  const SurvivalCounterRow._({required this.counter, super.key});
+  const new _({required this.counter, super.key});
 
   /// The counter value to show.
   final int counter;

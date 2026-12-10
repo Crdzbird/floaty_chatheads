@@ -1,0 +1,9 @@
+# Points the sibling packages at this checkout for local work and CI.
+# Kept out of the published package by .pubignore.
+dependency_overrides:
+  floaty_chatheads_android:
+    path: ../floaty_chatheads_android
+  floaty_chatheads_ios:
+    path: ../floaty_chatheads_ios
+  floaty_chatheads_platform_interface:
+    path: ../floaty_chatheads_platform_interface

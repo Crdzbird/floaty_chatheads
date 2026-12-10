@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Overlay content for the auto-launch example.
 ///
@@ -9,9 +9,9 @@ import 'package:flutter/material.dart';
 /// user left the app, with a close button.
 final class AutoLaunchOverlay extends StatelessWidget {
   /// Creates the auto-launch overlay.
-  const factory AutoLaunchOverlay({Key? key}) = AutoLaunchOverlay._;
+  const factory({Key? key}) = AutoLaunchOverlay._;
 
-  const AutoLaunchOverlay._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../examples/messenger/messenger_auto_scroll.dart';
 import '../examples/messenger/messenger_message.dart';
@@ -17,9 +17,9 @@ part 'messenger/messenger_overlay_state.dart';
 /// Android overlays is unreliable).
 final class MessengerOverlay extends StatefulWidget {
   /// Creates the messenger overlay.
-  const factory MessengerOverlay({Key? key}) = MessengerOverlay._;
+  const factory({Key? key}) = MessengerOverlay._;
 
-  const MessengerOverlay._({super.key});
+  const new _({super.key});
 
   @override
   State<MessengerOverlay> createState() => _MessengerOverlayState();

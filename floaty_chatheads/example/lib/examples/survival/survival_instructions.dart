@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Banner with the steps for testing overlay survival.
 final class SurvivalInstructions extends StatelessWidget {
   /// Creates the instructions banner.
-  const factory SurvivalInstructions({Key? key}) = SurvivalInstructions._;
+  const factory({Key? key}) = SurvivalInstructions._;
 
-  const SurvivalInstructions._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

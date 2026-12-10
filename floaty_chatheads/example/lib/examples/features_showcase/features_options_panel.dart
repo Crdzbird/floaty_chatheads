@@ -1,5 +1,5 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'features_entrance_picker.dart';
 import 'features_panel_anchor_picker.dart';
@@ -10,7 +10,7 @@ import 'features_snap_edge_picker.dart';
 /// options applied the next time the chathead is shown.
 final class FeaturesOptionsPanel extends StatelessWidget {
   /// Creates the options panel with the current values and change hooks.
-  const factory FeaturesOptionsPanel({
+  const factory({
     required SnapEdge snapEdge,
     required PanelAnchor panelAnchor,
     required EntranceAnimation entranceAnimation,
@@ -22,7 +22,7 @@ final class FeaturesOptionsPanel extends StatelessWidget {
     Key? key,
   }) = FeaturesOptionsPanel._;
 
-  const FeaturesOptionsPanel._({
+  const new _({
     required this.snapEdge,
     required this.panelAnchor,
     required this.entranceAnimation,

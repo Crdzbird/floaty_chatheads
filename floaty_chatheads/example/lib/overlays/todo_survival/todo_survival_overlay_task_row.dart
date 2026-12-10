@@ -1,18 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/todo_actions.dart';
 
 /// One task in the overlay list with toggle and remove controls.
 final class TodoSurvivalOverlayTaskRow extends StatelessWidget {
   /// Creates the row for [item].
-  const factory TodoSurvivalOverlayTaskRow({
+  const factory({
     required TodoItem item,
     required VoidCallback onToggle,
     required VoidCallback onRemove,
     Key? key,
   }) = TodoSurvivalOverlayTaskRow._;
 
-  const TodoSurvivalOverlayTaskRow._({
+  const new _({
     required this.item,
     required this.onToggle,
     required this.onRemove,

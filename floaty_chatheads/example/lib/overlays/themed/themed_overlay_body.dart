@@ -1,5 +1,5 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'themed_overlay_message_box.dart';
 import 'themed_overlay_send_button.dart';
@@ -10,7 +10,7 @@ import 'themed_palette_colors.dart';
 /// send and close actions.
 final class ThemedOverlayBody extends StatelessWidget {
   /// Creates the body colored from [palette].
-  const factory ThemedOverlayBody({
+  const factory({
     required OverlayColorPalette? palette,
     required String lastMessage,
     required VoidCallback onSend,
@@ -18,7 +18,7 @@ final class ThemedOverlayBody extends StatelessWidget {
     Key? key,
   }) = ThemedOverlayBody._;
 
-  const ThemedOverlayBody._({
+  const new _({
     required this.palette,
     required this.lastMessage,
     required this.onSend,

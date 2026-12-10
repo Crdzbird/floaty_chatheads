@@ -1,20 +1,16 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Segmented picker for the chathead snap edge.
 final class FeaturesSnapEdgePicker extends StatelessWidget {
   /// Creates the picker showing [value].
-  const factory FeaturesSnapEdgePicker({
+  const factory({
     required SnapEdge value,
     required ValueChanged<SnapEdge> onChanged,
     Key? key,
   }) = FeaturesSnapEdgePicker._;
 
-  const FeaturesSnapEdgePicker._({
-    required this.value,
-    required this.onChanged,
-    super.key,
-  });
+  const new _({required this.value, required this.onChanged, super.key});
 
   /// The selected snap edge.
   final SnapEdge value;

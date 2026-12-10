@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../utils.dart';
 import 'panel_anchor/panel_anchor_anchor_picker.dart';
@@ -19,9 +19,9 @@ part 'panel_anchor/panel_anchor_example_state.dart';
 /// report back the resolved window position.
 final class PanelAnchorExample extends StatefulWidget {
   /// Creates the panel anchor playground page.
-  const factory PanelAnchorExample({Key? key}) = PanelAnchorExample._;
+  const factory({Key? key}) = PanelAnchorExample._;
 
-  const PanelAnchorExample._({super.key});
+  const new _({super.key});
 
   @override
   State<PanelAnchorExample> createState() => _PanelAnchorExampleState();

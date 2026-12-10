@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'todo_survival_overlay_add_button.dart';
 
@@ -6,7 +6,7 @@ import 'todo_survival_overlay_add_button.dart';
 /// button.
 final class TodoSurvivalOverlayHeader extends StatelessWidget {
   /// Creates the header for [taskCount] tasks, [doneCount] of them done.
-  const factory TodoSurvivalOverlayHeader({
+  const factory({
     required int taskCount,
     required int doneCount,
     required bool connected,
@@ -14,7 +14,7 @@ final class TodoSurvivalOverlayHeader extends StatelessWidget {
     Key? key,
   }) = TodoSurvivalOverlayHeader._;
 
-  const TodoSurvivalOverlayHeader._({
+  const new _({
     required this.taskCount,
     required this.doneCount,
     required this.connected,

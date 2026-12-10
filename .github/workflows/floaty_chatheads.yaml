@@ -31,10 +31,11 @@ jobs:
     with:
       flutter_version: 3.50.1
       working_directory: floaty_chatheads
+      coverage_excludes: "**/*.g.dart"
 
 
   android:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
 
     defaults:
       run:
@@ -50,8 +51,11 @@ jobs:
 
       - uses: subosito/flutter-action@v2
 
-      - name: Install Fluttium
-        run: flutter pub global activate fluttium_cli
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
 
       - name: AVD Cache
         uses: actions/cache@v5
@@ -76,7 +80,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 29
-          script: fluttium test flows/test_platform_name.yaml -d android
+          script: flutter test integration_test/app_test.dart -d emulator-5554
           working-directory: floaty_chatheads/example
 
   ios:
@@ -91,14 +95,12 @@ jobs:
 
       - uses: subosito/flutter-action@v2
 
-      - name: Install Fluttium
-        run: flutter pub global activate fluttium_cli
-
       - name: Start Simulator
         run: |
           UDID=$(xcrun xctrace list devices | grep "^iPhone" | awk '{gsub(/[()]/,""); print $NF}' | head -n 1)
           echo $UDID
           xcrun simctl boot "${UDID:?No Simulator with this name found}"
+          echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
 
       - name: E2E Tests
-        run: fluttium test flows/test_platform_name.yaml -d iPhone
+        run: flutter test integration_test/app_test.dart -d "$SIMULATOR_UDID"

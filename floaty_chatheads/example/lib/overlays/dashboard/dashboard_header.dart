@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'dashboard_action_chip.dart';
 import 'dashboard_colors.dart';
@@ -9,10 +9,9 @@ import 'dashboard_colors.dart';
 /// Header bar of the dashboard overlay with title, "New" chip and close.
 final class DashboardHeader extends StatelessWidget {
   /// Creates the header; [onAdd] runs when "New" is tapped.
-  const factory DashboardHeader({required VoidCallback onAdd, Key? key}) =
-      DashboardHeader._;
+  const factory({required VoidCallback onAdd, Key? key}) = DashboardHeader._;
 
-  const DashboardHeader._({required this.onAdd, super.key});
+  const new _({required this.onAdd, super.key});
 
   /// Called when the "New" chip is tapped.
   final VoidCallback onAdd;

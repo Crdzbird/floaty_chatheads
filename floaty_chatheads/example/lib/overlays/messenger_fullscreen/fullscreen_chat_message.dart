@@ -1,17 +1,13 @@
 /// A chat message in the fullscreen messenger overlay.
 final class FullscreenChatMessage {
   /// Creates a message; [isMe] marks messages sent from the overlay.
-  const factory FullscreenChatMessage({
+  const factory({
     required String text,
     required bool isMe,
     required String time,
   }) = FullscreenChatMessage._;
 
-  const FullscreenChatMessage._({
-    required this.text,
-    required this.isMe,
-    required this.time,
-  });
+  const new _({required this.text, required this.isMe, required this.time});
 
   /// Message text.
   final String text;

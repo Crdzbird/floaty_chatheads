@@ -1,20 +1,16 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Segmented picker for where the panel opens relative to the bubble.
 final class FeaturesPanelAnchorPicker extends StatelessWidget {
   /// Creates the picker showing [value].
-  const factory FeaturesPanelAnchorPicker({
+  const factory({
     required PanelAnchor value,
     required ValueChanged<PanelAnchor> onChanged,
     Key? key,
   }) = FeaturesPanelAnchorPicker._;
 
-  const FeaturesPanelAnchorPicker._({
-    required this.value,
-    required this.onChanged,
-    super.key,
-  });
+  const new _({required this.value, required this.onChanged, super.key});
 
   /// The selected panel anchor.
   final PanelAnchor value;

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'mini_player/mini_player_overlay_controls.dart';
 
@@ -13,9 +13,9 @@ part 'mini_player/mini_player_overlay_state.dart';
 /// and sends play/pause/next/prev actions back.
 final class MiniPlayerOverlay extends StatefulWidget {
   /// Creates the mini player overlay.
-  const factory MiniPlayerOverlay({Key? key}) = MiniPlayerOverlay._;
+  const factory({Key? key}) = MiniPlayerOverlay._;
 
-  const MiniPlayerOverlay._({super.key});
+  const new _({super.key});
 
   @override
   State<MiniPlayerOverlay> createState() => _MiniPlayerOverlayState();

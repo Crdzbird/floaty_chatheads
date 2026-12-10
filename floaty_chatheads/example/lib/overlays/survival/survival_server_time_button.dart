@@ -1,19 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tappable box that requests the server time and shows the result.
 final class SurvivalServerTimeButton extends StatelessWidget {
   /// Creates the box showing the last proxy [result].
-  const factory SurvivalServerTimeButton({
+  const factory({
     required String result,
     required VoidCallback onTap,
     Key? key,
   }) = SurvivalServerTimeButton._;
 
-  const SurvivalServerTimeButton._({
-    required this.result,
-    required this.onTap,
-    super.key,
-  });
+  const new _({required this.result, required this.onTap, super.key});
 
   /// The last proxy result, empty before the first call.
   final String result;

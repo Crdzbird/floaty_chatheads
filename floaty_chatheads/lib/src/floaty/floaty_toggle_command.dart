@@ -5,9 +5,7 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 import 'package:flutter/widgets.dart';
 
 /// Implementation of `Floaty.toggle`.
-final class FloatyToggleCommand {
-  FloatyToggleCommand._();
-
+abstract final class FloatyToggleCommand {
   /// Closes the chathead when it is visible, otherwise shows it with the
   /// same options as [FloatyShowCommand.show].
   static Future<bool> toggle({

@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Small orange "SIM" badge shown while the location is simulated.
 final class MapExampleSimBadge extends StatelessWidget {
   /// Creates the badge.
-  const factory MapExampleSimBadge({Key? key}) = MapExampleSimBadge._;
+  const factory({Key? key}) = MapExampleSimBadge._;
 
-  const MapExampleSimBadge._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {
