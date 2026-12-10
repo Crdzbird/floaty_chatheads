@@ -13,9 +13,7 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 /// Main app API for controlling the floating chathead without the
 /// permission flow of `Floaty`. All members are static.
 /// {@endtemplate}
-final class FloatyChatheads {
-  FloatyChatheads._();
-
+abstract final class FloatyChatheads {
   static FloatyChatheadsPlatform get _platform =>
       FloatyChatheadsPlatform.instance;
 

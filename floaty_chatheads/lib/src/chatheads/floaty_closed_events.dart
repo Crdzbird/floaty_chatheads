@@ -4,9 +4,7 @@ import 'package:floaty_chatheads/src/chatheads/floaty_icon_animation.dart';
 import 'package:floaty_chatheads/src/floaty_channel.dart';
 
 /// Main-app-side stream of chathead IDs closed by the user or overlay.
-final class FloatyClosedEvents {
-  FloatyClosedEvents._();
-
+abstract final class FloatyClosedEvents {
   static const _prefix = '_floaty_closed';
 
   static final StreamController<String> _controller =

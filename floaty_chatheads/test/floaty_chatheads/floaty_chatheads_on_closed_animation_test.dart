@@ -1,4 +1,5 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
+import 'package:floaty_chatheads/src/floaty_channel.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -15,7 +16,11 @@ void main() {
   group('FloatyChatheads', () {
     late MockFloatyChatheadsPlatform platform;
 
-    setUp(() => platform = installMockChatheadsPlatform());
+    setUp(() {
+      FloatyChatheads.dispose();
+      FloatyChannel.reset();
+      platform = installMockChatheadsPlatform();
+    });
 
     setUpAll(registerChatheadsFallbacks);
 

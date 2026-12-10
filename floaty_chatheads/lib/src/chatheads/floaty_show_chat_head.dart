@@ -6,9 +6,7 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 import 'package:flutter/widgets.dart';
 
 /// Implementation of `FloatyChatheads.showChatHead`.
-final class FloatyShowChatHead {
-  FloatyShowChatHead._();
-
+abstract final class FloatyShowChatHead {
   /// Resolves widget icons, shows the chathead, then starts the icon
   /// animation when [animateIcon] is set.
   static Future<void> show({

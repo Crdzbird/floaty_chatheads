@@ -11,9 +11,7 @@ import 'package:flutter/material.dart';
 ///
 /// This replaces `WidgetsFlutterBinding.ensureInitialized()`,
 /// `FloatyOverlay.setUp()` and `runApp(MaterialApp(home: child))`.
-final class FloatyOverlayApp {
-  FloatyOverlayApp._();
-
+abstract final class FloatyOverlayApp {
   /// {@template floaty_overlay_app.run}
   /// Initializes the overlay engine, sets up the message handlers, and
   /// runs a [MaterialApp] whose home is [child].

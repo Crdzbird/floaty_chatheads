@@ -8,9 +8,7 @@ import 'package:flutter/services.dart';
 /// Confirms the overlay isolate is listening before `showChatHead`
 /// returns, so data sent right after showing is not lost and a broken
 /// entry point fails loudly instead of leaving a blank overlay.
-final class OverlayReadiness {
-  const OverlayReadiness._();
-
+abstract final class OverlayReadiness {
   static const BasicMessageChannel<Object?> _channel =
       BasicMessageChannel<Object?>(
         FloatyChannels.messenger,

@@ -24,9 +24,7 @@ import 'package:floaty_chatheads/src/floaty/floaty_toggle_command.dart';
 /// messaging see [FloatyHostKit] and [FloatyOverlayKit]; for raw data,
 /// [send] and [onData].
 /// {@endtemplate}
-final class Floaty {
-  Floaty._();
-
+abstract final class Floaty {
   /// {@template floaty.ensure_permission}
   /// Returns `true` when the overlay permission is granted, requesting
   /// it from the user first if needed. Always `true` on iOS.

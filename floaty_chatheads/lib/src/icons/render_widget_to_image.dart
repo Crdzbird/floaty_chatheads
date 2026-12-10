@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:floaty_chatheads/src/icons/require_implicit_view.dart';
 import 'package:flutter/material.dart' show Theme, ThemeData;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -15,13 +16,7 @@ Future<ui.Image> renderWidgetToImage(
   required double size,
   double pixelRatio = 3.0,
 }) async {
-  final view = WidgetsBinding.instance.platformDispatcher.implicitView;
-  if (view == null) {
-    throw StateError(
-      'widgetToIconSource requires an implicit FlutterView. '
-      'Ensure WidgetsFlutterBinding is initialised.',
-    );
-  }
+  final view = requireImplicitView(WidgetsBinding.instance.platformDispatcher);
   final box = BoxConstraints.tight(Size(size, size));
   final repaintBoundary = RenderRepaintBoundary();
   final renderView =

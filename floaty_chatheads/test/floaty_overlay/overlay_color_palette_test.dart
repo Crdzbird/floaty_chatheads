@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:floaty_chatheads/floaty_chatheads.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,8 +12,7 @@ void main() {
       FloatyOverlay.dispose();
       FloatyOverlay.setUp();
 
-      final completer = Completer<OverlayColorPalette>();
-      FloatyOverlay.onPaletteChanged.listen(completer.complete);
+      final next = FloatyOverlay.onPaletteChanged.first;
 
       final paletteMessage = {
         '__floaty__': '_floaty_theme',
@@ -42,7 +39,7 @@ void main() {
 
       await Future<void>.delayed(Duration.zero);
 
-      final palette = await completer.future;
+      final palette = await next;
       expect(palette.primary, isNotNull);
       expect(palette.secondary, isNotNull);
       expect(palette.surface, isNotNull);

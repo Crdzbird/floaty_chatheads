@@ -1,4 +1,5 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
+import 'package:floaty_chatheads/src/floaty_channel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/chatheads_harness.dart';
@@ -10,7 +11,11 @@ void main() {
   useSyntheticImageEncoder();
 
   group('FloatyChatheads', () {
-    setUp(installMockChatheadsPlatform);
+    setUp(() {
+      FloatyChatheads.dispose();
+      FloatyChannel.reset();
+      installMockChatheadsPlatform();
+    });
 
     setUpAll(registerChatheadsFallbacks);
 

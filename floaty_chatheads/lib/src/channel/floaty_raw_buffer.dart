@@ -14,8 +14,7 @@ final class FloatyRawBuffer {
   /// Maximum number of messages kept before the first listener.
   static const maxPending = 200;
 
-  late final StreamController<Object?> _controller =
-      StreamController<Object?>.broadcast(onListen: _flush);
+  late StreamController<Object?> _controller = _newController();
 
   final List<Object?> _pending = [];
 
@@ -33,11 +32,16 @@ final class FloatyRawBuffer {
     if (_pending.length < maxPending) _pending.add(message);
   }
 
-  /// Drops buffered messages and waits for a first listener again.
+  /// Drops buffered messages, detaches existing listeners from future
+  /// messages and waits for a first listener again.
   void reset() {
     _pending.clear();
     _everListened = false;
+    _controller = _newController();
   }
+
+  StreamController<Object?> _newController() =>
+      StreamController<Object?>.broadcast(onListen: _flush);
 
   void _flush() {
     _everListened = true;

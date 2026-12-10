@@ -23,13 +23,14 @@ extension ChatHeadConfigMapper on ChatHeadConfig {
       notificationIconAsset: notification?.iconAsset,
       flag: pigeon.OverlayFlagMessage.values.byName(flag.name),
       enableDrag: enableDrag,
-      notificationVisibility:
-          pigeon.NotificationVisibilityMessage.values.byName(visibility.name),
+      notificationVisibility: pigeon.NotificationVisibilityMessage.values
+          .byName(visibility.name),
       snapEdge: pigeon.SnapEdgeMessage.values.byName(edge.name),
       snapMargin: ChatHeadConfigResolver.snapMargin(snap),
       persistPosition: ChatHeadConfigResolver.persistPosition(snap),
-      entranceAnimation:
-          pigeon.EntranceAnimationMessage.values.byName(entranceAnimation.name),
+      entranceAnimation: pigeon.EntranceAnimationMessage.values.byName(
+        entranceAnimation.name,
+      ),
       panelAnchor: pigeon.PanelAnchorMessage.values.byName(panelAnchor.name),
       theme: theme?.toPigeonTheme(),
       debugMode: debugMode,

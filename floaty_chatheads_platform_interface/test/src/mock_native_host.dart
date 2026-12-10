@@ -19,3 +19,10 @@ void mockNativeHost(
         };
       });
 }
+
+/// Removes the handler installed by [mockNativeHost] so later tests start
+/// from a channel with no native host.
+void resetNativeHost(MethodChannelFloatyChatheads platform) {
+  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+      .setMockMethodCallHandler(platform.methodChannel, null);
+}
