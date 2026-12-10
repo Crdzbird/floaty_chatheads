@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Title row of a sensor card: icon, title and a stream name tag.
 final class SensorCardHeader extends StatelessWidget {
   /// Creates the header for the stream called [tag].
-  const factory SensorCardHeader({
+  const factory({
     required IconData icon,
     required Color iconColor,
     required String title,
@@ -13,7 +13,7 @@ final class SensorCardHeader extends StatelessWidget {
     Key? key,
   }) = SensorCardHeader._;
 
-  const SensorCardHeader._({
+  const new _({
     required this.icon,
     required this.iconColor,
     required this.title,

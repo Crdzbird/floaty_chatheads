@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../examples/sensor_stream/accel_data.dart';
 import 'sensor_mini_axis_bar.dart';
@@ -8,17 +8,10 @@ import 'sensor_waiting_text.dart';
 /// Accelerometer section of the sensor overlay.
 final class SensorOverlayAccelSection extends StatelessWidget {
   /// Creates the section for the latest [data], if any.
-  const factory SensorOverlayAccelSection({
-    required AccelData? data,
-    required int count,
-    Key? key,
-  }) = SensorOverlayAccelSection._;
+  const factory({required AccelData? data, required int count, Key? key}) =
+      SensorOverlayAccelSection._;
 
-  const SensorOverlayAccelSection._({
-    required this.data,
-    required this.count,
-    super.key,
-  });
+  const new _({required this.data, required this.count, super.key});
 
   /// Latest reading, or null before the first one arrives.
   final AccelData? data;

@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One frame of the pulsing red alert icon for an animation [value].
 final class WidgetIconPulse extends StatelessWidget {
   /// Creates the frame for [value], which runs from 0 to 1.
-  const factory WidgetIconPulse({required double value, Key? key}) =
-      WidgetIconPulse._;
+  const factory({required double value, Key? key}) = WidgetIconPulse._;
 
-  const WidgetIconPulse._({required this.value, super.key});
+  const new _({required this.value, super.key});
 
   /// Animation progress from 0 to 1.
   final double value;

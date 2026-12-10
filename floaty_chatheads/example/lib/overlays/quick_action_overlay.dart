@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'quick_action/quick_action_strip.dart';
 
@@ -12,9 +12,9 @@ import 'quick_action/quick_action_strip.dart';
 /// [FloatyOverlayBuilder] for the overlay lifecycle.
 final class QuickActionOverlay extends StatelessWidget {
   /// Creates the quick-action overlay.
-  const factory QuickActionOverlay({Key? key}) = QuickActionOverlay._;
+  const factory({Key? key}) = QuickActionOverlay._;
 
-  const QuickActionOverlay._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

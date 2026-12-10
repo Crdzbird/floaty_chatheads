@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../widgets/pulsing_location_marker.dart';
 
 /// The interactive mini map of the map overlay with live dot and pin.
 final class MapOverlayMapView extends StatelessWidget {
   /// Creates the map driven by [controller].
-  const factory MapOverlayMapView({
+  const factory({
     required MapController controller,
     required TapCallback onTap,
     required VoidCallback onMarkerTap,
@@ -16,7 +16,7 @@ final class MapOverlayMapView extends StatelessWidget {
     Key? key,
   }) = MapOverlayMapView._;
 
-  const MapOverlayMapView._({
+  const new _({
     required this.controller,
     required this.onTap,
     required this.onMarkerTap,

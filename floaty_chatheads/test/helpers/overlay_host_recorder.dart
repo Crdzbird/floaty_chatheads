@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 /// each call with its decoded arguments.
 final class OverlayHostRecorder {
   /// Creates a recorder that answers with `null` until [reply] is set.
-  factory OverlayHostRecorder() = OverlayHostRecorder._;
+  factory() = OverlayHostRecorder._;
 
-  OverlayHostRecorder._();
+  new _();
 
   static const _methods = <String>[
     'resizeContent',

@@ -1,6 +1,6 @@
 import 'package:floaty_chatheads/src/floaty_overlay.dart';
 import 'package:floaty_chatheads/src/floaty_scope.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Convenience wrapper that removes overlay entry-point boilerplate:
 ///

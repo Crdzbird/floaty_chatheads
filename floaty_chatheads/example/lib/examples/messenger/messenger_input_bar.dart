@@ -1,19 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Text input and send button at the bottom of the messenger page.
 final class MessengerInputBar extends StatelessWidget {
   /// Creates the input bar editing [controller]; [onSend] sends the text.
-  const factory MessengerInputBar({
+  const factory({
     required TextEditingController controller,
     required VoidCallback onSend,
     Key? key,
   }) = MessengerInputBar._;
 
-  const MessengerInputBar._({
-    required this.controller,
-    required this.onSend,
-    super.key,
-  });
+  const new _({required this.controller, required this.onSend, super.key});
 
   /// Controller holding the message being typed.
   final TextEditingController controller;

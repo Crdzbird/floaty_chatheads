@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Rounded pill showing whether the overlay stopwatch is running.
 final class TimerStatusPill extends StatelessWidget {
   /// Creates the pill for the given [isRunning] state.
-  const factory TimerStatusPill({required bool isRunning, Key? key}) =
-      TimerStatusPill._;
+  const factory({required bool isRunning, Key? key}) = TimerStatusPill._;
 
-  const TimerStatusPill._({required this.isRunning, super.key});
+  const new _({required this.isRunning, super.key});
 
   /// Whether the stopwatch is running.
   final bool isRunning;

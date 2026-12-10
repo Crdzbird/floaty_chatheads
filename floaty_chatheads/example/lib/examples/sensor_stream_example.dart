@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../utils.dart';
 import 'sensor_stream/accel_data.dart';
@@ -22,9 +22,9 @@ part 'sensor_stream/sensor_stream_example_state.dart';
 /// independently; the overlay subscribes to both streams.
 final class SensorStreamExample extends StatefulWidget {
   /// Creates the sensor proxy streams example page.
-  const factory SensorStreamExample({Key? key}) = SensorStreamExample._;
+  const factory({Key? key}) = SensorStreamExample._;
 
-  const SensorStreamExample._({super.key});
+  const new _({super.key});
 
   @override
   State<SensorStreamExample> createState() => _SensorStreamExampleState();

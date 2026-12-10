@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Small white pill with a colored label, used for Clear and Close.
 final class CounterPillButton extends StatelessWidget {
   /// Creates a pill labeled [label] in [color].
-  const factory CounterPillButton({
+  const factory({
     required String label,
     required Color color,
     required VoidCallback onTap,
     Key? key,
   }) = CounterPillButton._;
 
-  const CounterPillButton._({
+  const new _({
     required this.label,
     required this.color,
     required this.onTap,

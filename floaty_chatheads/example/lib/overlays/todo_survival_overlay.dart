@@ -1,5 +1,5 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/todo_actions.dart';
 import 'todo_survival/todo_survival_overlay_content.dart';
@@ -13,9 +13,9 @@ import 'todo_survival/todo_survival_overlay_content.dart';
 /// full task list from the main app.
 final class TodoSurvivalOverlay extends StatelessWidget {
   /// Creates the todo survival overlay.
-  const factory TodoSurvivalOverlay({Key? key}) = TodoSurvivalOverlay._;
+  const factory({Key? key}) = TodoSurvivalOverlay._;
 
-  const TodoSurvivalOverlay._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

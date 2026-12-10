@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Banner telling the user how to launch the messenger chathead.
 final class MessengerHintBanner extends StatelessWidget {
   /// Creates the hint banner.
-  const factory MessengerHintBanner({Key? key}) = MessengerHintBanner._;
+  const factory({Key? key}) = MessengerHintBanner._;
 
-  const MessengerHintBanner._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -1,14 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Messages received from the overlay bubbles, or a hint when empty.
 final class MultiChatheadMessageList extends StatelessWidget {
   /// Creates the list for [messages], newest first.
-  const factory MultiChatheadMessageList({
-    required List<String> messages,
-    Key? key,
-  }) = MultiChatheadMessageList._;
+  const factory({required List<String> messages, Key? key}) =
+      MultiChatheadMessageList._;
 
-  const MultiChatheadMessageList._({required this.messages, super.key});
+  const new _({required this.messages, super.key});
 
   /// Messages to show, newest first.
   final List<String> messages;

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'quick_action_button.dart';
 import 'quick_action_item.dart';
@@ -9,9 +9,9 @@ import 'quick_action_item.dart';
 /// The expanded column of action buttons plus a close button.
 final class QuickActionStrip extends StatelessWidget {
   /// Creates the action strip.
-  const factory QuickActionStrip({Key? key}) = QuickActionStrip._;
+  const factory({Key? key}) = QuickActionStrip._;
 
-  const QuickActionStrip._({super.key});
+  const new _({super.key});
 
   static const _actions = [
     QuickActionItem(Icons.camera_alt, 'screenshot', Colors.blue),

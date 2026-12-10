@@ -12,9 +12,9 @@ import 'package:floaty_chatheads/src/proxy/proxy_request_ids.dart';
 /// [FloatyProxyErrorException]; see [call].
 final class FloatyProxyClient {
   /// Creates a client whose calls time out after [timeout].
-  factory FloatyProxyClient({Duration timeout}) = FloatyProxyClient._;
+  factory({Duration timeout}) = FloatyProxyClient._;
 
-  FloatyProxyClient._({this.timeout = const Duration(seconds: 10)}) {
+  new _({this.timeout = const Duration(seconds: 10)}) {
     FloatyChannel.registerHandler(_prefix, _onMessage);
     FloatyChannel.ensureListening();
   }

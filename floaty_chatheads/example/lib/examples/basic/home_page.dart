@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'basic_controls.dart';
 import 'received_header.dart';
@@ -13,9 +13,9 @@ part 'home_page_state.dart';
 /// lists the messages received from the overlay.
 final class HomePage extends StatefulWidget {
   /// Creates the basic example page.
-  const factory HomePage({Key? key}) = HomePage._;
+  const factory({Key? key}) = HomePage._;
 
-  const HomePage._({super.key});
+  const new _({super.key});
 
   @override
   State<HomePage> createState() => _HomePageState();

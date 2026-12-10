@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'quickstart_home_state.dart';
 
@@ -9,9 +9,9 @@ part 'quickstart_home_state.dart';
 /// shows the latest status.
 final class QuickstartHome extends StatefulWidget {
   /// Creates the quickstart home screen.
-  const factory QuickstartHome({Key? key}) = QuickstartHome._;
+  const factory({Key? key}) = QuickstartHome._;
 
-  const QuickstartHome._({super.key});
+  const new _({super.key});
 
   @override
   State<QuickstartHome> createState() => _QuickstartHomeState();

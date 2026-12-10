@@ -1,19 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Header above the received messages with a count and a clear button.
 final class ReceivedHeader extends StatelessWidget {
   /// Creates the header for [count] received messages.
-  const factory ReceivedHeader({
-    required int count,
-    required VoidCallback onClear,
-    Key? key,
-  }) = ReceivedHeader._;
+  const factory({required int count, required VoidCallback onClear, Key? key}) =
+      ReceivedHeader._;
 
-  const ReceivedHeader._({
-    required this.count,
-    required this.onClear,
-    super.key,
-  });
+  const new _({required this.count, required this.onClear, super.key});
 
   /// Number of messages received so far.
   final int count;

@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 /// Animated icon builder that counts the frames the plugin renders.
 final class PerfIconCounter {
-  PerfIconCounter._();
+  new _();
 
   /// Frames built since the last [reset].
   static int count = 0;

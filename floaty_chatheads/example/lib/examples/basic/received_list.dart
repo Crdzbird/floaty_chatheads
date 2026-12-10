@@ -1,13 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Scrollable list of messages received from the overlay, or a hint when
 /// nothing has arrived yet.
 final class ReceivedList extends StatelessWidget {
   /// Creates the list for [messages], newest first.
-  const factory ReceivedList({required List<String> messages, Key? key}) =
-      ReceivedList._;
+  const factory({required List<String> messages, Key? key}) = ReceivedList._;
 
-  const ReceivedList._({required this.messages, super.key});
+  const new _({required this.messages, super.key});
 
   /// Messages to show, newest first.
   final List<String> messages;

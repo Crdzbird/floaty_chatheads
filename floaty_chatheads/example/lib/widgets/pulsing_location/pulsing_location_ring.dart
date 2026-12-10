@@ -1,20 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The fading outer ring of the location marker, scaled from 1.0 to 1.8
 /// as [animation] runs from 0 to 1.
 final class PulsingLocationRing extends StatelessWidget {
   /// Creates a ring [size] wide driven by [animation].
-  const factory PulsingLocationRing({
+  const factory({
     required Animation<double> animation,
     required double size,
     Key? key,
   }) = PulsingLocationRing._;
 
-  const PulsingLocationRing._({
-    required this.animation,
-    required this.size,
-    super.key,
-  });
+  const new _({required this.animation, required this.size, super.key});
 
   /// Pulse progress from 0 to 1.
   final Animation<double> animation;

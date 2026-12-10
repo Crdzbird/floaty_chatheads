@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Expanded tinted button used for the counter increments.
 final class SurvivalActionButton extends StatelessWidget {
   /// Creates a button showing [label] in [color].
-  const factory SurvivalActionButton({
+  const factory({
     required String label,
     required VoidCallback onTap,
     required Color color,
     Key? key,
   }) = SurvivalActionButton._;
 
-  const SurvivalActionButton._({
+  const new _({
     required this.label,
     required this.onTap,
     required this.color,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'dashboard_note_field.dart';
 
@@ -6,14 +6,14 @@ import 'dashboard_note_field.dart';
 /// to the overlay.
 final class DashboardNoteForm extends StatelessWidget {
   /// Creates the form bound to the given controllers.
-  const factory DashboardNoteForm({
+  const factory({
     required TextEditingController titleController,
     required TextEditingController bodyController,
     required VoidCallback onPush,
     Key? key,
   }) = DashboardNoteForm._;
 
-  const DashboardNoteForm._({
+  const new _({
     required this.titleController,
     required this.bodyController,
     required this.onPush,

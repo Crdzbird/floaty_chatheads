@@ -14,7 +14,7 @@ export 'package:floaty_chatheads/src/icons/animated_icon_builder.dart';
 /// pass [initialFrame] to `showChatHead`, then [start]; [dispose] when done.
 final class AnimatedWidgetIcon {
   /// Creates the controller; [fps] and [duration] must be positive.
-  factory AnimatedWidgetIcon({
+  factory({
     required String id,
     required AnimatedIconBuilder builder,
     int fps,
@@ -23,7 +23,7 @@ final class AnimatedWidgetIcon {
     Duration duration,
   }) = AnimatedWidgetIcon._;
 
-  AnimatedWidgetIcon._({
+  new _({
     required this.id,
     required this.builder,
     this.fps = 24,

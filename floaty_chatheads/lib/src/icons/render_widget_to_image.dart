@@ -1,9 +1,9 @@
 import 'dart:ui' as ui;
 
 import 'package:floaty_chatheads/src/icons/require_implicit_view.dart';
-import 'package:flutter/material.dart' show Theme, ThemeData;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show Theme, ThemeData;
 
 /// Renders [widget] into a [ui.Image] via an offscreen pipeline.
 ///

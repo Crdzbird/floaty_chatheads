@@ -24,14 +24,14 @@ part 'builders/floaty_data_builder_state.dart';
 /// not disposed.
 final class FloatyDataBuilder<T> extends StatefulWidget {
   /// Creates a builder starting from [initialData].
-  const factory FloatyDataBuilder({
+  const factory({
     required T initialData,
     required T Function(T current, Object? raw) onData,
     required Widget Function(BuildContext context, T data) builder,
     Key? key,
   }) = FloatyDataBuilder<T>._;
 
-  const FloatyDataBuilder._({
+  const new _({
     required this.initialData,
     required this.onData,
     required this.builder,

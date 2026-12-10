@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Start or pause and reset buttons that remote control the overlay timer.
 final class TimerRemoteControls extends StatelessWidget {
   /// Creates the controls for the given [isRunning] state.
-  const factory TimerRemoteControls({
+  const factory({
     required bool isRunning,
     required VoidCallback onToggle,
     required VoidCallback onReset,
     Key? key,
   }) = TimerRemoteControls._;
 
-  const TimerRemoteControls._({
+  const new _({
     required this.isRunning,
     required this.onToggle,
     required this.onReset,

@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Grey footer summarizing the number of streams and total updates.
 final class SensorOverlayFooter extends StatelessWidget {
   /// Creates the footer for [totalUpdates] received values.
-  const factory SensorOverlayFooter({required int totalUpdates, Key? key}) =
-      SensorOverlayFooter._;
+  const factory({required int totalUpdates, Key? key}) = SensorOverlayFooter._;
 
-  const SensorOverlayFooter._({required this.totalUpdates, super.key});
+  const new _({required this.totalUpdates, super.key});
 
   /// Updates received across both streams.
   final int totalUpdates;

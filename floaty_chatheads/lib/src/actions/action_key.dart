@@ -16,12 +16,10 @@ import 'package:flutter/foundation.dart' show immutable;
 @immutable
 final class ActionKey<A extends FloatyAction> {
   /// Creates a key for actions of [type], decoded with [fromJson].
-  const factory ActionKey(
-    String type,
-    A Function(Map<String, dynamic> json) fromJson,
-  ) = ActionKey<A>._;
+  const factory(String type, A Function(Map<String, dynamic> json) fromJson) =
+      ActionKey<A>._;
 
-  const ActionKey._(this.type, this.fromJson);
+  const new _(this.type, this.fromJson);
 
   /// Unique type string carried in the wire envelope.
   final String type;

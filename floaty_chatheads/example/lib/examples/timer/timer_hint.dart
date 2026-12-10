@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Grey hint explaining that the timer runs inside the overlay.
 final class TimerHint extends StatelessWidget {
   /// Creates the hint text.
-  const factory TimerHint({Key? key}) = TimerHint._;
+  const factory({Key? key}) = TimerHint._;
 
-  const TimerHint._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

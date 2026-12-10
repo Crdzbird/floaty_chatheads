@@ -9,12 +9,10 @@ import 'package:floaty_chatheads/src/floaty_connection_state.dart';
 /// flushed through a send callback when the connection comes back.
 final class FloatyActionQueue {
   /// Creates a queue holding at most [maxSize] actions.
-  factory FloatyActionQueue({
-    required int maxSize,
-    required QueueOverflowStrategy strategy,
-  }) = FloatyActionQueue._;
+  factory({required int maxSize, required QueueOverflowStrategy strategy}) =
+      FloatyActionQueue._;
 
-  FloatyActionQueue._({required this.maxSize, required this.strategy});
+  new _({required this.maxSize, required this.strategy});
 
   /// Maximum number of queued actions.
   final int maxSize;

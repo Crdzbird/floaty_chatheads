@@ -1,5 +1,5 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Palette colors with the themed overlay's fallbacks for when no palette
 /// has been received yet.

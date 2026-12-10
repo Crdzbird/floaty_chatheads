@@ -23,7 +23,7 @@
 /// ```
 abstract class FloatyAction {
   /// Base constructor for subclasses.
-  const FloatyAction();
+  const new();
 
   /// Unique type string used for routing (e.g. `'pin'`, `'navigate'`).
   String get type;

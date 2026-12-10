@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/todo_actions.dart';
 import 'todo_survival_stat_chip.dart';
@@ -6,12 +6,10 @@ import 'todo_survival_stat_chip.dart';
 /// Row of total, pending and done counters for the todo list.
 final class TodoSurvivalStatsBar extends StatelessWidget {
   /// Creates the stats row for [items].
-  const factory TodoSurvivalStatsBar({
-    required List<TodoItem> items,
-    Key? key,
-  }) = TodoSurvivalStatsBar._;
+  const factory({required List<TodoItem> items, Key? key}) =
+      TodoSurvivalStatsBar._;
 
-  const TodoSurvivalStatsBar._({required this.items, super.key});
+  const new _({required this.items, super.key});
 
   /// Tasks to count.
   final List<TodoItem> items;

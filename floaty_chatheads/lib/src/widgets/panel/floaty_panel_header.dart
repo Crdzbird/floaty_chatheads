@@ -1,7 +1,7 @@
 part of '../floaty_simple_panel.dart';
 
 final class _PanelHeader extends StatelessWidget {
-  const _PanelHeader({
+  const new({
     required this.title,
     required this.showCloseButton,
     required this.onClose,

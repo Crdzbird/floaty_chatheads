@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Expanded tinted tile showing one counter value and its label.
 final class TodoSurvivalStatChip extends StatelessWidget {
   /// Creates a chip showing [value] above [label] in [color].
-  const factory TodoSurvivalStatChip({
+  const factory({
     required String label,
     required String value,
     required Color color,
     Key? key,
   }) = TodoSurvivalStatChip._;
 
-  const TodoSurvivalStatChip._({
+  const new _({
     required this.label,
     required this.value,
     required this.color,

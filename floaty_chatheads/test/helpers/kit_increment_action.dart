@@ -3,13 +3,13 @@ import 'package:floaty_chatheads/floaty_chatheads.dart';
 /// Action that increments a counter by [amount].
 final class KitIncrementAction extends FloatyAction {
   /// Creates an action that increments by [amount].
-  factory KitIncrementAction({required int amount}) = KitIncrementAction._;
+  factory({required int amount}) = KitIncrementAction._;
 
   /// Restores an action from its JSON payload.
-  factory KitIncrementAction.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       KitIncrementAction(amount: json['amount'] as int);
 
-  KitIncrementAction._({required this.amount});
+  new _({required this.amount});
 
   /// Routing key for this action.
   static const key = ActionKey<KitIncrementAction>(

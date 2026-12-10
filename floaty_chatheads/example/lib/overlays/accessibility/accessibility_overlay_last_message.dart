@@ -1,14 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Labeled grey text showing the last message from the main app.
 final class AccessibilityOverlayLastMessage extends StatelessWidget {
   /// Creates the line showing [message].
-  const factory AccessibilityOverlayLastMessage({
-    required String message,
-    Key? key,
-  }) = AccessibilityOverlayLastMessage._;
+  const factory({required String message, Key? key}) =
+      AccessibilityOverlayLastMessage._;
 
-  const AccessibilityOverlayLastMessage._({required this.message, super.key});
+  const new _({required this.message, super.key});
 
   /// The last message received from the main app.
   final String message;

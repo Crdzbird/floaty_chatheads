@@ -97,7 +97,7 @@ no `ChatHeadConfig`, just a top-level entry point and one method call:
 
 ```dart
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const MaterialApp(home: Home()));
 
@@ -154,13 +154,14 @@ parameters defaulted.
 ```yaml
 dependencies:
   floaty_chatheads: ^3.0.0
+  material_ui: ^1.13.0
 ```
 
 ```bash
 flutter pub get
 ```
 
-**Requirements:** Flutter `>=3.44.0` / Dart `^3.12.0`, Android 7.0+
+**Requirements:** Flutter `>=3.47.0` / Dart `^3.13.0`, Android 7.0+
 (API 24), iOS 15.0+. Android builds use Flutter's built-in Kotlin
 (AGP 9+); no Kotlin Gradle Plugin is applied by this plugin. If you are
 upgrading from 2.x, see the [3.0 migration notes](#migrating-from-2x-to-30).
@@ -1237,12 +1238,12 @@ relay for data messages between the main app and overlay.
 
 | | 2.x | 3.0 |
 |---|---|---|
-| Flutter / Dart | `>=3.27.0` / `^3.6.0` | **`>=3.44.0` / `^3.12.0`** |
+| Flutter / Dart | `>=3.27.0` / `^3.6.0` | **`>=3.47.0` / `^3.13.0`** |
 | iOS deployment target | 14.0 | **15.0** (Flutter 3.47 minimum) |
 | Android Kotlin | Kotlin Gradle Plugin (dual-compat) | **Built-in Kotlin** (AGP 9+) |
 | Launcher | `FloatyLauncher.show(sizePreset: x)` | **`Floaty.show(size: x)`** |
 
-1. Bump your app to Flutter 3.44+ and set the iOS deployment target to 15.0.
+1. Bump your app to Flutter 3.47+ and set the iOS deployment target to 15.0.
 2. `FloatyLauncher.show(...)` becomes `Floaty.show(...)`; rename
    `sizePreset:` to `size:`. Every other parameter keeps its name.
    `FloatyLauncher.toggle` becomes `Floaty.toggle`.

@@ -27,9 +27,8 @@ void main() {
 
   test('a native close stops the icon animation with no listener', () async {
     when(() => platform.showChatHead(any())).thenAnswer((_) async {});
-    when(
-      () => platform.updateChatHeadIcon(any(), any(), any(), any()),
-    ).thenAnswer((_) async {});
+    when(() => platform.updateChatHeadIcon(any(), any(), any(), any()))
+        .thenAnswer((_) async {});
 
     await FloatyChatheads.showChatHead(
       iconBuilder: (_) => const SizedBox(width: 10, height: 10),

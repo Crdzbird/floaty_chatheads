@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 final class ViewlessPlatformDispatcher extends Fake
     implements ui.PlatformDispatcher {
   /// Creates a dispatcher without an implicit view.
-  factory ViewlessPlatformDispatcher() = ViewlessPlatformDispatcher._;
+  factory() = ViewlessPlatformDispatcher._;
 
-  ViewlessPlatformDispatcher._();
+  new _();
 
   @override
   ui.FlutterView? get implicitView => null;

@@ -7,9 +7,9 @@ import 'dart:async';
 /// any broadcast stream.
 final class FloatyRawBuffer {
   /// Creates an empty buffer.
-  factory FloatyRawBuffer() = FloatyRawBuffer._;
+  factory() = FloatyRawBuffer._;
 
-  FloatyRawBuffer._();
+  new _();
 
   /// Maximum number of messages kept before the first listener.
   static const maxPending = 200;
