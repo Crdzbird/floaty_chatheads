@@ -1,9 +1,15 @@
 import 'package:floaty_chatheads/src/widgets/floaty_bubble.dart';
 import 'package:flutter/widgets.dart';
 
+part 'compact_switch_state.dart';
+
 /// Shows [compact] while laid out smaller than [FloatyBubble.compactSize]
 /// on either axis, and [child] otherwise.
-final class CompactSwitch extends StatelessWidget {
+///
+/// [child] stays mounted while [compact] shows, so its state and its
+/// listeners survive a collapse. It is laid out at the last panel size,
+/// hidden, kept out of hit testing and has its tickers paused.
+final class CompactSwitch extends StatefulWidget {
   /// Creates a switch between [compact] and [child].
   const factory CompactSwitch({
     required Widget compact,
@@ -23,12 +29,9 @@ final class CompactSwitch extends StatelessWidget {
   /// Drawn at panel size.
   final Widget child;
 
+  /// Size [child] is laid out at before the first panel-sized layout.
+  static const Size fallbackPanelSize = Size(300, 400);
+
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) =>
-        constraints.maxWidth < FloatyBubble.compactSize ||
-            constraints.maxHeight < FloatyBubble.compactSize
-        ? compact
-        : child,
-  );
+  State<CompactSwitch> createState() => _CompactSwitchState();
 }
