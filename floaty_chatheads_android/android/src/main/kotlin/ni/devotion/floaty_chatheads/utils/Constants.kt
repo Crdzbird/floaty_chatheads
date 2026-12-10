@@ -1,6 +1,6 @@
 package ni.devotion.floaty_chatheads.utils
 
-object Constants {
+internal object Constants {
     const val OVERLAY_ENGINE_CACHE_TAG = "floaty_chathead_overlay_engine"
     const val MESSENGER_TAG = "ni.devotion.floaty_head/messenger"
     const val NOTIFICATION_CHANNEL_ID = "FloatyChatheadServiceChannel"
@@ -8,6 +8,11 @@ object Constants {
 
     /** SharedPreferences file used to restore the overlay after app death. */
     const val PREFS_NAME = "floaty_chatheads_prefs"
+
+    /** The saved entry point and settings, as one JSON object. */
+    const val PREF_OVERLAY_SETTINGS = "overlay_settings"
+
+    /** Keys written field by field by 3.2.0 and earlier; only read now. */
     const val PREF_ENTRY_POINT = "entry_point"
     const val PREF_ENTRY_POINT_LIBRARY = "entry_point_library"
     const val PREF_NOTIFICATION_VISIBILITY = "notification_visibility"

@@ -8,8 +8,7 @@ import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Shader
-import ni.devotion.floaty_chatheads.floating_chathead.ChatHeads
-import ni.devotion.floaty_chatheads.utils.OverlayConfig
+import ni.devotion.floaty_chatheads.floating_chathead.ChatHeadMetrics
 import java.nio.ByteBuffer
 
 /** One raw RGBA icon frame received from Dart. */
@@ -27,7 +26,7 @@ internal class IconFrame(val rgba: ByteArray, val width: Int, val height: Int)
  * time; [takeQueued] runs on the main thread. May be built off the main
  * thread.
  */
-internal class IconFrameRenderer {
+internal class IconFrameRenderer(shadowColor: Int) {
     companion object {
         private const val BUFFER_COUNT = 3
         private const val SHADOW_RADIUS = 6f
@@ -43,7 +42,7 @@ internal class IconFrameRenderer {
                 byteCount.toLong() == width * height * 4L
     }
 
-    private val size = ChatHeads.CHAT_HEAD_SIZE
+    private val size = ChatHeadMetrics.CHAT_HEAD_SIZE
     private val left = ((size + PAD_X) / 2 - size / 2).toFloat()
     private val top = ((size + PAD_Y) / 2 - size / 2).toFloat()
     private val radius = size / 2f
@@ -52,7 +51,7 @@ internal class IconFrameRenderer {
     private val matrix = Matrix()
     private val shadowOffset = IntArray(2)
     private val shadow = buildShadow()
-    private val shadowPaint = Paint().apply { color = OverlayConfig.bubbleShadowColor }
+    private val shadowPaint = Paint().apply { color = shadowColor }
     private val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private var input: Bitmap? = null
 

@@ -12,7 +12,10 @@ import android.os.Looper
  * Every call for an id stops that id's loop, and a loop still being
  * prepared when its id is updated, removed or cleared is dropped.
  */
-internal class ChatHeadIcons(private val show: (String, Bitmap) -> Unit) {
+internal class ChatHeadIcons(
+    private val shadowColor: () -> Int,
+    private val show: (String, Bitmap) -> Unit,
+) {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val lock = Any()
     private val renderers = HashMap<String, IconFrameRenderer>()
@@ -24,7 +27,7 @@ internal class ChatHeadIcons(private val show: (String, Bitmap) -> Unit) {
     fun showFrame(id: String, frame: IconFrame) {
         synchronized(lock) { claim(id) }
         val renderer = synchronized(lock) { renderers[id] }
-            ?: IconFrameRenderer().also { created ->
+            ?: IconFrameRenderer(shadowColor()).also { created ->
                 synchronized(lock) { renderers[id] = created }
             }
         renderer.render(frame)
@@ -38,7 +41,7 @@ internal class ChatHeadIcons(private val show: (String, Bitmap) -> Unit) {
     fun startLoop(id: String, frames: List<IconFrame>, intervalMs: Long) {
         val token = synchronized(lock) { claim(id) }
         if (frames.isEmpty()) return
-        val renderer = IconFrameRenderer()
+        val renderer = IconFrameRenderer(shadowColor())
         val bitmaps = frames.map { renderer.renderStandalone(it) }
         val loop = IconLoop(bitmaps, IconLoopTiming.intervalMs(intervalMs)) { show(id, it) }
         synchronized(lock) {

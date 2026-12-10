@@ -1,20 +1,36 @@
 package ni.devotion.floaty_chatheads.floating_chathead
 
-import android.graphics.*
-import android.os.Build
-import android.view.*
+import android.annotation.SuppressLint
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
+import android.graphics.Rect
+import android.graphics.RectF
+import android.view.Gravity
+import android.view.View
+import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.RelativeLayout
 import androidx.core.content.ContextCompat
 import ni.devotion.floaty_chatheads.floating_chathead.spring.SimpleSpringListener
 import ni.devotion.floaty_chatheads.floating_chathead.spring.Spring
 import ni.devotion.floaty_chatheads.R
-import ni.devotion.floaty_chatheads.utils.OverlayConfig
+import ni.devotion.floaty_chatheads.floating_chathead.ChatHeadMetrics.CLOSE_ADDITIONAL_SIZE
+import ni.devotion.floaty_chatheads.floating_chathead.ChatHeadMetrics.CLOSE_SIZE
 
-class Close(var chatHeads: ChatHeads): View(chatHeads.context) {
+/**
+ * The close target at the bottom of the overlay and its gradient. It
+ * fades in while a bubble is dragged and pulls a captured bubble along.
+ */
+@SuppressLint("ViewConstructor")
+internal class CloseTarget(private val chatHeads: ChatHeads) : View(chatHeads.context) {
     private var params = WindowManager.LayoutParams(
-        ChatHeads.CLOSE_SIZE + ChatHeads.CLOSE_ADDITIONAL_SIZE,
-        ChatHeads.CLOSE_SIZE + ChatHeads.CLOSE_ADDITIONAL_SIZE,
+        CLOSE_SIZE + CLOSE_ADDITIONAL_SIZE,
+        CLOSE_SIZE + CLOSE_ADDITIONAL_SIZE,
             WindowManagerHelper.getLayoutFlag(),
         WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
         PixelFormat.TRANSLUCENT
@@ -31,7 +47,7 @@ class Close(var chatHeads: ChatHeads): View(chatHeads.context) {
     val gradient = FrameLayout(context)
 
     /** Unscaled source bitmap for the close background (decoded once). */
-    private val bgSourceBitmap: Bitmap = OverlayConfig.backgroundCloseIcon
+    private val bgSourceBitmap: Bitmap = chatHeads.host.icons.closeBackground
         ?: BitmapFactory.decodeResource(context.resources, R.drawable.close_bg, nativeSize)
 
     /**
@@ -45,7 +61,7 @@ class Close(var chatHeads: ChatHeads): View(chatHeads.context) {
     private val bgDstRect = RectF()
 
     /** Current animated size in px (driven by [springScale]). */
-    private var bgCurrentSize: Float = ChatHeads.CLOSE_SIZE.toFloat()
+    private var bgCurrentSize: Float = CLOSE_SIZE.toFloat()
 
     /** Paint dedicated to the scaled bg; a bilinear filter keeps the
      *  upscaled gradient smooth. Kept separate from [paint] so the
@@ -55,7 +71,7 @@ class Close(var chatHeads: ChatHeads): View(chatHeads.context) {
     private var bitmapClose: Bitmap? = null
 
     fun hide() {
-        val metrics = WindowManagerHelper.getScreenSize()
+        val metrics = chatHeads.screenSize()
         springY.endValue = metrics.heightPixels.toDouble() + height
         springX.endValue = metrics.widthPixels.toDouble() / 2 - width / 2
         springAlpha.endValue = 0.0
@@ -80,26 +96,26 @@ class Close(var chatHeads: ChatHeads): View(chatHeads.context) {
     }
 
     private fun onPositionUpdate() {
-        if (chatHeads.captured) {
+        if (chatHeads.state.captured) {
             chatHeads.topChatHead!!.springX.endValue = springX.currentValue + width / 2 - chatHeads.topChatHead!!.width / 2 + 2
             chatHeads.topChatHead!!.springY.endValue = springY.currentValue + height / 2 - chatHeads.topChatHead!!.height / 2 + 2
         }
     }
 
     init {
-        val closeIconSize = if (OverlayConfig.closeIconIsWidget) {
-            ChatHeads.CLOSE_SIZE
+        val closeIconSize = if (chatHeads.host.icons.closeIsWidget) {
+            CLOSE_SIZE
         } else {
             WindowManagerHelper.dpToPx(28f)
         }
-        val closeSource = OverlayConfig.closeIcon
+        val closeSource = chatHeads.host.icons.close
         bitmapClose = if (closeSource != null) {
             Bitmap.createScaledBitmap(closeSource, closeIconSize, closeIconSize, false)
         } else {
             Bitmap.createScaledBitmap(BitmapFactory.decodeResource(context.resources, R.drawable.close, nativeSize), WindowManagerHelper.dpToPx(28f), WindowManagerHelper.dpToPx(28f), false)
         }
 
-        OverlayConfig.closeTintColor?.let { tint ->
+        chatHeads.host.settings.theme.closeTintColor?.let { tint ->
             closePaint.colorFilter = PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_IN)
         }
 
@@ -109,14 +125,14 @@ class Close(var chatHeads: ChatHeads): View(chatHeads.context) {
         springY.addListener(object : SimpleSpringListener() {
             override fun onSpringUpdate(spring: Spring) {
                 y = spring.currentValue.toFloat()
-                if (chatHeads.captured && chatHeads.wasMoving) {
+                if (chatHeads.state.captured && chatHeads.state.wasMoving) {
                     chatHeads.topChatHead!!.springY.currentValue = spring.currentValue
                 }
                 onPositionUpdate()
             }
 
             override fun onSpringAtRest(spring: Spring) {
-                chatHeads.sleepIfIdle()
+                chatHeads.idle.sleepIfIdle()
             }
         })
         springX.addListener(object : SimpleSpringListener() {
@@ -127,7 +143,7 @@ class Close(var chatHeads: ChatHeads): View(chatHeads.context) {
         })
         springScale.addListener(object : SimpleSpringListener() {
             override fun onSpringUpdate(spring: Spring) {
-                bgCurrentSize = (spring.currentValue + ChatHeads.CLOSE_SIZE).toFloat()
+                bgCurrentSize = (spring.currentValue + CLOSE_SIZE).toFloat()
                 invalidate()
             }
         })
@@ -137,7 +153,7 @@ class Close(var chatHeads: ChatHeads): View(chatHeads.context) {
             }
 
             override fun onSpringAtRest(spring: Spring) {
-                chatHeads.sleepIfIdle()
+                chatHeads.idle.sleepIfIdle()
             }
         })
         springScale.springConfig = SpringConfigs.CLOSE_SCALE
@@ -146,13 +162,11 @@ class Close(var chatHeads: ChatHeads): View(chatHeads.context) {
         gradientParams.gravity = Gravity.BOTTOM
         gradient.background = ContextCompat.getDrawable(context, R.drawable.gradient_bg)
         springAlpha.currentValue = 0.0
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) z = 100f
+        z = 100f
 
         contentDescription = "Close target. Drop here to dismiss."
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN) {
-            accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
-        }
+        accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
 
         chatHeads.addView(this, params)
         chatHeads.addView(gradient, gradientParams)
@@ -166,7 +180,7 @@ class Close(var chatHeads: ChatHeads): View(chatHeads.context) {
         canvas.drawBitmap(bgSourceBitmap, bgSrcRect, bgDstRect, bgPaint)
 
         bitmapClose?.let {
-            val drawPaint = if (OverlayConfig.closeTintColor != null) closePaint else paint
+            val drawPaint = if (chatHeads.host.settings.theme.closeTintColor != null) closePaint else paint
             canvas.drawBitmap(it, cx - it.width.toFloat() / 2, cy - it.height.toFloat() / 2, drawPaint)
         }
     }

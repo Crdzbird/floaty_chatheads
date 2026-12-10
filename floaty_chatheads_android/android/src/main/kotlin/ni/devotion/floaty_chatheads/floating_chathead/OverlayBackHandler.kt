@@ -7,7 +7,7 @@ import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import io.flutter.plugin.common.JSONMethodCodec
 import io.flutter.plugin.common.MethodChannel
-import ni.devotion.floaty_chatheads.services.OverlayEngineManager
+import ni.devotion.floaty_chatheads.services.OverlayEngineCache
 
 /**
  * Handles Back while the panel is expanded: the overlay's navigator pops
@@ -47,7 +47,7 @@ internal class OverlayBackHandler(
 
     /** Asks the overlay to pop a route and collapses when it did not. */
     fun onBack() {
-        val engine = OverlayEngineManager.cachedEngine() ?: return collapse()
+        val engine = OverlayEngineCache.cachedEngine() ?: return collapse()
         val navigation = MethodChannel(
             engine.dartExecutor.binaryMessenger,
             NAVIGATION_CHANNEL,

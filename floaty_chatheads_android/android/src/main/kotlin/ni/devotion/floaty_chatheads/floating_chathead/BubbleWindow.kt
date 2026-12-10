@@ -9,7 +9,6 @@ import android.view.Choreographer
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
-import ni.devotion.floaty_chatheads.services.FloatyContentJobService
 
 /**
  * Small touchable window that draws the collapsed bubble stack and
@@ -58,7 +57,7 @@ internal class BubbleWindow(private val chatHeads: ChatHeads) : View(chatHeads.c
      * [contentChanged] or the stack's size or side changed.
      */
     fun follow(top: ChatHead, count: Int, onRight: Boolean, contentChanged: Boolean) {
-        val spread = (count - 1).coerceAtLeast(0) * ChatHeads.CHAT_HEAD_PADDING
+        val spread = (count - 1).coerceAtLeast(0) * ChatHeadMetrics.CHAT_HEAD_PADDING
         val x = top.x.toInt() - if (onRight) 0 else spread
         val y = top.y.toInt()
         val width = ChatHead.WIDTH + spread
@@ -90,7 +89,7 @@ internal class BubbleWindow(private val chatHeads: ChatHeads) : View(chatHeads.c
     fun apply() {
         cancelPendingLayout()
         if (parent == null) return
-        FloatyContentJobService.instance?.windowManager?.updateViewLayout(this, params)
+        chatHeads.host.windowManager?.updateViewLayout(this, params)
     }
 
     /** Drops a pending move; called before the window is removed. */
@@ -111,11 +110,11 @@ internal class BubbleWindow(private val chatHeads: ChatHeads) : View(chatHeads.c
     }
 
     override fun onDraw(canvas: Canvas) {
-        if (chatHeads.toggled) return
-        val heads = chatHeads.chatHeads
+        if (chatHeads.expanded) return
+        val heads = chatHeads.heads
         val count = heads.size
         val top = chatHeads.topChatHead ?: return
-        val padding = ChatHeads.CHAT_HEAD_PADDING
+        val padding = ChatHeadMetrics.CHAT_HEAD_PADDING
         heads.forEachIndexed { index, head ->
             if (head !== top) drawHead(canvas, head, stackX(index, count, padding))
         }
@@ -124,7 +123,7 @@ internal class BubbleWindow(private val chatHeads: ChatHeads) : View(chatHeads.c
 
     private fun stackX(index: Int, count: Int, padding: Int): Float {
         val depth = count - 1 - index
-        if (chatHeads.isOnRight) return (depth * padding).toFloat()
+        if (chatHeads.state.onRight) return (depth * padding).toFloat()
         return ((count - 1 - depth) * padding).toFloat()
     }
 

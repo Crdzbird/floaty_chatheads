@@ -1,8 +1,17 @@
 package ni.devotion.floaty_chatheads.floating_chathead
 
-import android.graphics.*
-import android.graphics.BitmapFactory.*
-import android.view.*
+import android.annotation.SuppressLint
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory.Options
+import android.graphics.BitmapFactory.decodeResource
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PixelFormat
+import android.graphics.Typeface
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import ni.devotion.floaty_chatheads.floating_chathead.spring.SimpleSpringListener
@@ -10,9 +19,10 @@ import ni.devotion.floaty_chatheads.floating_chathead.spring.Spring
 import ni.devotion.floaty_chatheads.floating_chathead.spring.SpringListener
 import ni.devotion.floaty_chatheads.R
 import ni.devotion.floaty_chatheads.utils.ImageHelper
-import ni.devotion.floaty_chatheads.utils.OverlayConfig
+import ni.devotion.floaty_chatheads.floating_chathead.ChatHeadMetrics.CHAT_HEAD_DRAG_TOLERANCE
+import ni.devotion.floaty_chatheads.floating_chathead.ChatHeadMetrics.CHAT_HEAD_SIZE
+import ni.devotion.floaty_chatheads.floating_chathead.ChatHeadMetrics.distanceSquared
 import kotlin.math.hypot
-import kotlin.math.pow
 
 /**
  * A single chathead bubble.
@@ -22,7 +32,7 @@ import kotlin.math.pow
  * Touch handling for the overlay is **split deliberately** between two
  * classes; they are complementary, not duplicates:
  *
- * - [ChatHeads.onTouch] is wired through the [BubbleWindow] and
+ * - [CollapsedDragController] is wired through the [BubbleWindow] and
  *   handles the **collapsed** state: dragging the single bubble around
  *   the screen, velocity throwing, drag-to-close capture, and
  *   snap-to-edge resolution.
@@ -38,13 +48,18 @@ import kotlin.math.pow
  * While collapsed this view stays laid out for its springs and
  * accessibility but draws nothing: [BubbleWindow] draws it at full opacity.
  */
-class ChatHead(var chatHeads: ChatHeads, val id: String = "default", var iconBitmap: android.graphics.Bitmap? = null): View(chatHeads.context), View.OnTouchListener, SpringListener {
+@SuppressLint("ViewConstructor")
+internal class ChatHead(
+    private val chatHeads: ChatHeads,
+    val id: String = "default",
+    private var iconBitmap: Bitmap? = null,
+) : View(chatHeads.context), View.OnTouchListener, SpringListener {
     companion object {
         /** Width of a bubble view in px, including its shadow. */
-        val WIDTH: Int = ChatHeads.CHAT_HEAD_SIZE + 15
+        val WIDTH: Int = CHAT_HEAD_SIZE + 15
 
         /** Height of a bubble view in px, including its shadow and badge. */
-        val HEIGHT: Int = ChatHeads.CHAT_HEAD_SIZE + 30
+        val HEIGHT: Int = CHAT_HEAD_SIZE + 30
     }
 
     /** False until construction finishes, so early View callbacks are ignored. */
@@ -62,12 +77,12 @@ class ChatHead(var chatHeads: ChatHeads, val id: String = "default", var iconBit
         }
 
     private val badgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = OverlayConfig.badgeColor
+        color = chatHeads.host.settings.theme.badgeColor
         style = Paint.Style.FILL
     }
 
     private val badgeTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = OverlayConfig.badgeTextColor
+        color = chatHeads.host.settings.theme.badgeTextColor
         textSize = WindowManagerHelper.dpToPx(10f).toFloat()
         typeface = Typeface.DEFAULT_BOLD
         textAlign = Paint.Align.CENTER
@@ -144,7 +159,7 @@ class ChatHead(var chatHeads: ChatHeads, val id: String = "default", var iconBit
                 info.addAction(
                     AccessibilityNodeInfoCompat.AccessibilityActionCompat(
                         AccessibilityNodeInfoCompat.ACTION_CLICK,
-                        if (chatHeads.toggled) "Collapse chat" else "Expand chat"
+                        if (chatHeads.expanded) "Collapse chat" else "Expand chat"
                     )
                 )
                 info.addAction(
@@ -232,10 +247,11 @@ class ChatHead(var chatHeads: ChatHeads, val id: String = "default", var iconBit
 
     /** Returns a circular+shadow bitmap, cached to avoid allocations in onDraw. */
     private fun getProcessedIcon(): Bitmap {
-        val source = iconBitmap ?: OverlayConfig.floatingIcon ?: defaultIcon
+        val source = iconBitmap ?: chatHeads.host.icons.bubble ?: defaultIcon
         val cached = processedIcon
         if (cached != null && source === processedIconSource) return cached
-        val built = ImageHelper.addShadow(ImageHelper.getCircularBitmap(source))
+        val shadow = chatHeads.host.settings.theme.bubbleShadowColor
+        val built = ImageHelper.addShadow(ImageHelper.getCircularBitmap(source), shadow)
         if (processedIconOwned) cached?.takeIf { !it.isRecycled }?.recycle()
         processedIcon = built
         processedIconSource = source
@@ -244,7 +260,7 @@ class ChatHead(var chatHeads: ChatHeads, val id: String = "default", var iconBit
     }
 
     override fun onDraw(canvas: Canvas) {
-        if (chatHeads.toggled) drawBubble(canvas)
+        if (chatHeads.expanded) drawBubble(canvas)
     }
 
     /** Draws the icon, border and badge with the bubble's top left at the origin. */
@@ -252,20 +268,21 @@ class ChatHead(var chatHeads: ChatHeads, val id: String = "default", var iconBit
         val processed = getProcessedIcon()
         canvas.drawBitmap(processed, 0f, 0f, paint)
 
-        val borderColor = OverlayConfig.bubbleBorderColor
-        val borderWidth = OverlayConfig.bubbleBorderWidth
+        val theme = chatHeads.host.settings.theme
+        val borderColor = theme.bubbleBorderColor
+        val borderWidth = theme.bubbleBorderWidth
         if (borderColor != null && borderWidth > 0f) {
             borderPaint.color = borderColor
             borderPaint.strokeWidth = WindowManagerHelper.dpToPx(borderWidth).toFloat()
             val cx = processed.width / 2f
             val cy = processed.height / 2f
-            val radius = ChatHeads.CHAT_HEAD_SIZE / 2f
+            val radius = CHAT_HEAD_SIZE / 2f
             canvas.drawCircle(cx, cy, radius, borderPaint)
         }
 
         if (badgeCount > 0) {
-            badgePaint.color = OverlayConfig.badgeColor
-            badgeTextPaint.color = OverlayConfig.badgeTextColor
+            badgePaint.color = theme.badgeColor
+            badgeTextPaint.color = theme.badgeTextColor
 
             val badgeRadius = WindowManagerHelper.dpToPx(9f).toFloat()
             val badgeText = if (badgeCount > 99) "99+" else badgeCount.toString()
@@ -285,7 +302,7 @@ class ChatHead(var chatHeads: ChatHeads, val id: String = "default", var iconBit
 
     /** Sends a bubble pulled out of the expanded row back to its slot. */
     private fun returnToRow() {
-        springX.endValue = chatHeads.expandedRowX(chatHeads.chatHeads.indexOf(this), width)
+        springX.endValue = chatHeads.expandedRowX(chatHeads.heads.indexOf(this), width)
         springY.endValue = chatHeads.expandedRowY()
         if (isActive) {
             chatHeads.content.showContent()
@@ -293,7 +310,7 @@ class ChatHead(var chatHeads: ChatHeads, val id: String = "default", var iconBit
     }
 
     override fun onTouch(v: View?, event: MotionEvent?): Boolean {
-        val currentChatHead = chatHeads.chatHeads.find { it == v }!!
+        val currentChatHead = chatHeads.heads.find { it == v }!!
         when (event!!.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 initialX = x
@@ -308,7 +325,7 @@ class ChatHead(var chatHeads: ChatHeads, val id: String = "default", var iconBit
                     if (currentChatHead.isActive) {
                         chatHeads.collapse()
                     } else {
-                        val selectedChatHead = chatHeads.chatHeads.find { it.isActive }
+                        val selectedChatHead = chatHeads.heads.find { it.isActive }
                         selectedChatHead?.isActive = false
                         currentChatHead.isActive = true
                         chatHeads.changeContent()
@@ -327,7 +344,7 @@ class ChatHead(var chatHeads: ChatHeads, val id: String = "default", var iconBit
                 moving = false
             }
             MotionEvent.ACTION_MOVE -> {
-                if (ChatHeads.distance(initialTouchX, event.rawX, initialTouchY, event.rawY) > ChatHeads.CHAT_HEAD_DRAG_TOLERANCE.pow(2) && !moving) {
+                if (distanceSquared(initialTouchX, event.rawX, initialTouchY, event.rawY) > CHAT_HEAD_DRAG_TOLERANCE * CHAT_HEAD_DRAG_TOLERANCE && !moving) {
                     moving = true
                     if (isActive) {
                         chatHeads.content.hideContent()

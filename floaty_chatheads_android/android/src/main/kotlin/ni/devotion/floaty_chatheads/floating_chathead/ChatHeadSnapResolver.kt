@@ -1,16 +1,11 @@
 package ni.devotion.floaty_chatheads.floating_chathead
 
-import ni.devotion.floaty_chatheads.utils.OverlayConfig
 import ni.devotion.floaty_chatheads.utils.SnapEdge
 import kotlin.math.abs
 
 /**
- * Pure-math helpers for resolving where the chathead snaps after a
- * drag, based on [OverlayConfig.snapEdge] and
- * [OverlayConfig.snapMargin].
- *
- * No state, no side effects, so it is safe to call from any thread, though in
- * practice it is invoked from the UI thread inside ChatHeads.kt.
+ * Pure rules for where a bubble snaps: after a drag, after a collapse and
+ * after the screen size changed. No state and no side effects.
  */
 internal object ChatHeadSnapResolver {
 
@@ -20,45 +15,33 @@ internal object ChatHeadSnapResolver {
      */
     data class Snap(val endX: Double, val onRight: Boolean)
 
+    /** A bubble position and the side it rests on. */
+    data class Snap2D(val x: Double, val y: Double, val onRight: Boolean)
+
     /**
-     * Pixel offset from the screen edge when snapped.
-     *
-     * Negative margins mean "partially hidden" (the bubble overlaps the
-     * edge, matching the historical [ChatHeads.CHAT_HEAD_OUT_OF_SCREEN_X]
-     * look). Positive margins are converted to a gap from the edge;
-     * the math in [resolve] expects an inward push, so the returned
-     * value is negated for positive inputs.
+     * Pixel offset from the screen edge for a snap [margin] in dp, using
+     * [toPx] to convert dp. A negative margin hides part of the bubble
+     * behind the edge; a positive one leaves a gap, so it is negated.
      */
-    fun snapOffsetPx(): Int {
-        val margin = OverlayConfig.snapMargin
-        return if (margin < 0) {
-            WindowManagerHelper.dpToPx(abs(margin))
-        } else {
-            -WindowManagerHelper.dpToPx(margin)
-        }
+    fun snapOffsetPx(margin: Float, toPx: (Float) -> Int): Int {
+        if (margin < 0) return toPx(abs(margin))
+        return -toPx(margin)
+    }
+
+    /** X of a bubble of [width] resting on the right or left edge of a [screenWidth] screen. */
+    fun sideX(onRight: Boolean, width: Int, screenWidth: Int, offset: Int): Double {
+        if (onRight) return screenWidth - width + offset.toDouble()
+        return -offset.toDouble()
     }
 
     /**
-     * Picks the X position the chathead should snap to.
-     *
-     * @param currentX  current horizontal position of the chathead (px)
-     * @param width     chathead width in px
-     */
-    fun resolve(currentX: Double, width: Int): Snap = resolve(
-        currentX,
-        width,
-        WindowManagerHelper.getScreenSize().widthPixels,
-        snapOffsetPx(),
-        OverlayConfig.snapEdge,
-    )
-
-    /**
-     * Pure form of [resolve] that takes the screen width, the edge offset
-     * from [snapOffsetPx] and the snap edge explicitly.
+     * Picks where a bubble of [width] at [currentX] snaps on a
+     * [screenWidth] screen, given the edge [offset] from [snapOffsetPx]
+     * and the configured [edge].
      */
     fun resolve(currentX: Double, width: Int, screenWidth: Int, offset: Int, edge: SnapEdge): Snap {
-        val right = Snap(screenWidth - width + offset.toDouble(), onRight = true)
-        val left = Snap(-offset.toDouble(), onRight = false)
+        val right = Snap(sideX(true, width, screenWidth, offset), onRight = true)
+        val left = Snap(sideX(false, width, screenWidth, offset), onRight = false)
         return when (edge) {
             SnapEdge.LEFT -> left
             SnapEdge.RIGHT -> right
@@ -85,16 +68,11 @@ internal object ChatHeadSnapResolver {
     ): Snap2D {
         val maxY = (screen.heightPixels - height).coerceAtLeast(0).toDouble()
         val newY = y.coerceIn(0.0, maxY)
-        val sideEdge = if (onRight) SnapEdge.RIGHT else SnapEdge.LEFT
         if (edge != SnapEdge.NONE) {
-            val snap = resolve(x, width, screen.widthPixels, offset, sideEdge)
-            return Snap2D(snap.endX, newY, snap.onRight)
+            return Snap2D(sideX(onRight, width, screen.widthPixels, offset), newY, onRight)
         }
         val maxX = (screen.widthPixels - width).coerceAtLeast(0).toDouble()
         val newX = x.coerceIn(0.0, maxX)
         return Snap2D(newX, newY, newX + width / 2 >= screen.widthPixels / 2)
     }
-
-    /** A bubble position and the side it rests on. */
-    data class Snap2D(val x: Double, val y: Double, val onRight: Boolean)
 }

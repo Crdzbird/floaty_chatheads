@@ -2,18 +2,16 @@ package ni.devotion.floaty_chatheads.floating_chathead
 
 import android.content.Context
 import android.content.SharedPreferences
-import ni.devotion.floaty_chatheads.utils.OverlayConfig
 
 /**
  * Persists and restores the chathead's last (x, y, onRight) so the
  * bubble can come back to where the user last left it across app
  * sessions.
  *
- * Only writes when [OverlayConfig.persistPosition] is `true`; same for
- * reads. Stored in a dedicated SharedPreferences file so the keys
+ * Only reads and writes while [enabled] returns true. Stored in a dedicated SharedPreferences file so the keys
  * cannot collide with consumer-app preferences.
  */
-internal class ChatHeadPositionStore(context: Context) {
+internal class ChatHeadPositionStore(context: Context, private val enabled: () -> Boolean) {
 
     private companion object {
         const val PREFS_NAME = "floaty_chatheads_position"
@@ -30,7 +28,7 @@ internal class ChatHeadPositionStore(context: Context) {
 
     /** Persists [x], [y], and [onRight]. No-op when persistence is off. */
     fun save(x: Double, y: Double, onRight: Boolean) {
-        if (!OverlayConfig.persistPosition) return
+        if (!enabled()) return
         prefs.edit()
             .putFloat(KEY_X, x.toFloat())
             .putFloat(KEY_Y, y.toFloat())
@@ -43,7 +41,7 @@ internal class ChatHeadPositionStore(context: Context) {
      * is off or nothing has been saved yet.
      */
     fun load(): SavedPosition? {
-        if (!OverlayConfig.persistPosition) return null
+        if (!enabled()) return null
         if (!prefs.contains(KEY_X)) return null
         return SavedPosition(
             x = prefs.getFloat(KEY_X, 0f),

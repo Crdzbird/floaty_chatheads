@@ -4,10 +4,10 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import io.flutter.FlutterInjector
-import ni.devotion.floaty_chatheads.floating_chathead.ChatHeads
+import ni.devotion.floaty_chatheads.floating_chathead.ChatHeadMetrics
 import ni.devotion.floaty_chatheads.generated.IconSourceMessage
 import ni.devotion.floaty_chatheads.generated.IconSourceTypeMessage
-import ni.devotion.floaty_chatheads.utils.OverlayConfig
+import ni.devotion.floaty_chatheads.utils.FloatyLog
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
@@ -30,40 +30,28 @@ internal object OverlayIconLoader {
 
     /** Default decode target: the size of a chathead bubble in px. */
     val BUBBLE_TARGET_PX: Int
-        get() = ChatHeads.CHAT_HEAD_SIZE
+        get() = ChatHeadMetrics.CHAT_HEAD_SIZE
 
     /**
-     * Resolves an icon from the new [IconSourceMessage], falling back to
-     * a legacy asset-path string when the new field is null. Decodes at
-     * roughly [targetPx] per side.
-     *
-     * Returns null when both inputs are null or when decoding fails.
+     * Loads the icon of [source], decoded at roughly [targetPx] per side.
+     * Returns null when [source] is null or when decoding fails.
      */
     fun loadFromSource(
         context: Context,
         source: IconSourceMessage?,
-        legacyAsset: String?,
         targetPx: Int = BUBBLE_TARGET_PX,
     ): Bitmap? {
-        if (source != null) {
-            val bitmap = when (source.type) {
-                IconSourceTypeMessage.ASSET ->
-                    source.path?.let { loadAsset(context, it, targetPx) }
-                IconSourceTypeMessage.NETWORK ->
-                    source.path?.let { loadNetwork(it, targetPx) }
-                IconSourceTypeMessage.BYTES ->
-                    source.bytes?.let { decodeBytes(it, targetPx) }
-            }
-            if (bitmap == null) {
-                OverlayConfig.logW {
-                    "Failed to load icon from ${source.type}: ${source.path ?: "bytes"}"
-                }
-            }
-            return bitmap
+        if (source == null) return null
+        val bitmap = when (source.type) {
+            IconSourceTypeMessage.ASSET ->
+                source.path?.let { loadAsset(context, it, targetPx) }
+            IconSourceTypeMessage.NETWORK ->
+                source.path?.let { loadNetwork(it, targetPx) }
+            IconSourceTypeMessage.BYTES ->
+                source.bytes?.let { decodeBytes(it, targetPx) }
         }
-        val bitmap = legacyAsset?.let { loadAsset(context, it, targetPx) }
-        if (legacyAsset != null && bitmap == null) {
-            OverlayConfig.logW { "Failed to load asset icon: $legacyAsset" }
+        if (bitmap == null) {
+            FloatyLog.w { "Failed to load icon from ${source.type}: ${source.path ?: "bytes"}" }
         }
         return bitmap
     }
