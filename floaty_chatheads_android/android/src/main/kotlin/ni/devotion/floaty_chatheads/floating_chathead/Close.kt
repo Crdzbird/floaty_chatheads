@@ -6,7 +6,8 @@ import android.view.*
 import android.widget.FrameLayout
 import android.widget.RelativeLayout
 import androidx.core.content.ContextCompat
-import com.facebook.rebound.*
+import ni.devotion.floaty_chatheads.floating_chathead.spring.SimpleSpringListener
+import ni.devotion.floaty_chatheads.floating_chathead.spring.Spring
 import ni.devotion.floaty_chatheads.R
 import ni.devotion.floaty_chatheads.utils.OverlayConfig
 

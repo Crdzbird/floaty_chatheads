@@ -985,8 +985,10 @@ It is a **complete rewrite**, not a drop-in upgrade.
   This project draws significant inspiration from `flutter_overlay_window` for the
   approach to hosting Flutter widgets inside system overlay windows.
 
-- **[Facebook Rebound](https://github.com/facebookarchive/rebound)**: spring physics
-  library used for chathead snapping and drag animations on Android.
+- **[Facebook Rebound](https://github.com/facebookarchive/rebound)**: the Android
+  bubble springs keep Rebound's Origami tension, friction, bounciness and speed
+  tuning. The plugin used the library until 3.2.0 and now runs its own small
+  spring solver with the same tuning.
 
 - **[Very Good CLI](https://github.com/VeryGoodOpenSource/very_good_cli)**: project
   scaffolding and federated plugin structure generated with Very Good CLI.

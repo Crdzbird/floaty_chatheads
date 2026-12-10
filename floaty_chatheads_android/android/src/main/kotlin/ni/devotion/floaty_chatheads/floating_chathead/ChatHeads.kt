@@ -9,12 +9,11 @@ import android.view.*
 import android.widget.FrameLayout
 import android.view.VelocityTracker
 import android.view.accessibility.AccessibilityManager
-import com.facebook.rebound.BaseSpringSystem
-import com.facebook.rebound.Spring
-import com.facebook.rebound.SimpleSpringListener
-import com.facebook.rebound.SpringChain
-import com.facebook.rebound.SpringSystem
-import com.facebook.rebound.SpringSystemListener
+import ni.devotion.floaty_chatheads.floating_chathead.spring.SimpleSpringListener
+import ni.devotion.floaty_chatheads.floating_chathead.spring.Spring
+import ni.devotion.floaty_chatheads.floating_chathead.spring.SpringChain
+import ni.devotion.floaty_chatheads.floating_chathead.spring.SpringSystem
+import ni.devotion.floaty_chatheads.floating_chathead.spring.SpringSystemListener
 import java.util.*
 import kotlin.math.*
 import ni.devotion.floaty_chatheads.FlutterContentPanel
@@ -130,9 +129,9 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
 
     /** Pushes the bubble window move once per frame, after the springs advanced. */
     private val frameListener = object : SpringSystemListener {
-        override fun onBeforeIntegrate(springSystem: BaseSpringSystem) {}
+        override fun onBeforeIntegrate(springSystem: SpringSystem) {}
 
-        override fun onAfterIntegrate(springSystem: BaseSpringSystem) {
+        override fun onAfterIntegrate(springSystem: SpringSystem) {
             bubbleWindow.flush()
         }
     }
@@ -292,20 +291,20 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
                 verticalSpringChain!!.setControlSpringIndex(index)
             } else {
                 horizontalSpringChain!!.addSpring(object : SimpleSpringListener() {
-                    override fun onSpringUpdate(spring: Spring?) {
+                    override fun onSpringUpdate(spring: Spring) {
                         if (!toggled && !blockAnim) {
                             if (collapsing) {
-                                element.springX.endValue = spring!!.endValue + (chatHeads.size - 1 - index) * CHAT_HEAD_PADDING * if (isOnRight) 1 else -1
+                                element.springX.endValue = spring.endValue + (chatHeads.size - 1 - index) * CHAT_HEAD_PADDING * if (isOnRight) 1 else -1
                             } else {
-                                element.springX.currentValue = spring!!.currentValue + (chatHeads.size - 1 - index) * CHAT_HEAD_PADDING * if (isOnRight) 1 else -1
+                                element.springX.currentValue = spring.currentValue + (chatHeads.size - 1 - index) * CHAT_HEAD_PADDING * if (isOnRight) 1 else -1
                             }
                         }
                     }
                 })
                 verticalSpringChain!!.addSpring(object : SimpleSpringListener() {
-                    override fun onSpringUpdate(spring: Spring?) {
+                    override fun onSpringUpdate(spring: Spring) {
                         if (!toggled && !blockAnim) {
-                            element.springY.currentValue = spring!!.currentValue
+                            element.springY.currentValue = spring.currentValue
                         }
                     }
                 })

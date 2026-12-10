@@ -5,7 +5,9 @@ import android.graphics.BitmapFactory.*
 import android.view.*
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
-import com.facebook.rebound.*
+import ni.devotion.floaty_chatheads.floating_chathead.spring.SimpleSpringListener
+import ni.devotion.floaty_chatheads.floating_chathead.spring.Spring
+import ni.devotion.floaty_chatheads.floating_chathead.spring.SpringListener
 import ni.devotion.floaty_chatheads.R
 import ni.devotion.floaty_chatheads.utils.ImageHelper
 import ni.devotion.floaty_chatheads.utils.OverlayConfig
@@ -102,13 +104,13 @@ class ChatHead(var chatHeads: ChatHeads, val id: String = "default", var iconBit
     private var initialTouchX = 0.0f
     private var initialTouchY = 0.0f
     private var moving = false
-    override fun onSpringEndStateChange(spring: Spring?) {}
+    override fun onSpringEndStateChange(spring: Spring) {}
 
-    override fun onSpringAtRest(spring: Spring?) {
+    override fun onSpringAtRest(spring: Spring) {
         if (ready) chatHeads.onHeadAtRest(this)
     }
 
-    override fun onSpringActivate(spring: Spring?) {}
+    override fun onSpringActivate(spring: Spring) {}
 
     init {
         params.gravity = Gravity.TOP or Gravity.START

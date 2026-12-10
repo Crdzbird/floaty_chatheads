@@ -1,6 +1,6 @@
 package ni.devotion.floaty_chatheads.floating_chathead
 
-import com.facebook.rebound.SpringConfig
+import ni.devotion.floaty_chatheads.floating_chathead.spring.SpringConfig
 
 object SpringConfigs {
     val NOT_DRAGGING = SpringConfig.fromOrigamiTensionAndFriction(60.0, 7.5)

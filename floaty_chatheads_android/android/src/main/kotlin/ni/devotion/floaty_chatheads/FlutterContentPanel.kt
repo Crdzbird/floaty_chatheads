@@ -6,15 +6,15 @@ import android.view.Gravity
 import android.view.View
 import android.view.accessibility.AccessibilityEvent
 import android.widget.FrameLayout
-import com.facebook.rebound.SimpleSpringListener
-import com.facebook.rebound.Spring
-import com.facebook.rebound.SpringSystem
 import io.flutter.embedding.android.FlutterTextureView
 import io.flutter.embedding.android.FlutterView
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.renderer.FlutterUiDisplayListener
 import ni.devotion.floaty_chatheads.floating_chathead.ChatHeads
 import ni.devotion.floaty_chatheads.floating_chathead.SpringConfigs
+import ni.devotion.floaty_chatheads.floating_chathead.spring.SimpleSpringListener
+import ni.devotion.floaty_chatheads.floating_chathead.spring.Spring
+import ni.devotion.floaty_chatheads.floating_chathead.spring.SpringSystem
 import ni.devotion.floaty_chatheads.utils.OverlayConfig
 
 /**

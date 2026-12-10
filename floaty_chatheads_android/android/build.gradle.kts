@@ -55,7 +55,6 @@ kotlin {
 }
 
 dependencies {
-    "implementation"("com.facebook.rebound:rebound:0.3.8")
     "implementation"("androidx.core:core-ktx:1.18.0")
     "implementation"("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     "testImplementation"(platform("org.junit:junit-bom:6.1.3"))
