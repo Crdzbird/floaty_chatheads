@@ -41,7 +41,6 @@ void main() {
         const Directionality(
           textDirection: TextDirection.ltr,
           child: FloatyPermissionGate(
-            checkInterval: Duration(milliseconds: 100),
             fallback: Text('Denied'),
             child: Text('Granted'),
           ),
@@ -53,7 +52,7 @@ void main() {
 
       fake.permissionGranted = true;
 
-      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pump(const Duration(milliseconds: 1100));
       await tester.pumpAndSettle();
 
       expect(find.text('Granted'), findsOneWidget);
@@ -66,7 +65,6 @@ void main() {
         const Directionality(
           textDirection: TextDirection.ltr,
           child: FloatyPermissionGate(
-            checkInterval: Duration(milliseconds: 50),
             fallback: Text('Denied'),
             child: Text('Granted'),
           ),
@@ -76,13 +74,13 @@ void main() {
       await tester.pumpAndSettle();
 
       fake.permissionGranted = true;
-      await tester.pump(const Duration(milliseconds: 60));
+      await tester.pump(const Duration(milliseconds: 1100));
       await tester.pumpAndSettle();
 
       expect(find.text('Granted'), findsOneWidget);
 
       fake.checkPermissionCalled = false;
-      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(seconds: 3));
     });
   });
 }

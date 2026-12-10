@@ -14,17 +14,19 @@ void main() {
       FloatyChatheadsPlatform.instance = fake;
     });
 
-    test('show passes the full option surface', () async {
+    test('showWith passes the full option surface', () async {
       const theme = ChatHeadTheme(badgeColor: 0xFFFF0000);
-      await Floaty.show(
-        theme: theme,
-        panelAnchor: PanelAnchor.auto,
-        autoLaunchOnBackground: true,
-        persistOnAppClose: true,
-        debugMode: true,
-        enableDrag: false,
-        flag: OverlayFlag.clickThrough,
-        snap: const SnapConfig(edge: SnapEdge.left),
+      await Floaty.showWith(
+        const FloatyOptions(
+          theme: theme,
+          panelAnchor: PanelAnchor.auto,
+          autoLaunchOnBackground: true,
+          persistOnAppClose: true,
+          debugMode: true,
+          enableDrag: false,
+          flag: OverlayFlag.clickThrough,
+          snap: SnapConfig(edge: SnapEdge.left),
+        ),
       );
       final config = fake.lastConfig!;
       expect(config.theme?.badgeColor, equals(0xFFFF0000));
@@ -37,8 +39,10 @@ void main() {
       expect(config.snap?.edge, equals(SnapEdge.left));
     });
 
-    test('show passes entryPointLibrary through', () async {
-      await Floaty.show(entryPointLibrary: 'package:app/overlay.dart');
+    test('showWith passes entryPointLibrary through', () async {
+      await Floaty.showWith(
+        const FloatyOptions(entryPointLibrary: 'package:app/overlay.dart'),
+      );
       expect(
         fake.lastConfig?.entryPointLibrary,
         equals('package:app/overlay.dart'),

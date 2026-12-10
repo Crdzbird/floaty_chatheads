@@ -44,7 +44,7 @@ overlay. Dragging the bubble onto the close target (Android) or calling
 
 ```yaml
 dependencies:
-  floaty_chatheads: ^3.3.0
+  floaty_chatheads: ^4.0.0
 ```
 
 Requirements: Flutter 3.44 or later, Dart 3.12, Android 7.0 (API 24),
@@ -180,16 +180,18 @@ request/response calls, use the Kits described in
 |---|---|---|
 | Show, toggle or close the chathead | `Floaty.showWith`, `Floaty.toggleWith`, `Floaty.close` with a `FloatyOptions` | [Options](doc/options.md) |
 | Tie the chathead to a screen | `FloatyController(options: ...)` with a `ListenableBuilder` | [Options](doc/options.md#floatycontroller) |
+| Check or request the overlay permission yourself | `Floaty.ensurePermission`, `Floaty.checkPermission`, `Floaty.requestPermission` | [Android](doc/android.md#permissions) |
 | Show UI only once the overlay permission is granted | `FloatyPermissionGate` | [Android](doc/android.md#permissions) |
 | Build the overlay UI | `FloatyOverlayApp.run`, `FloatySimplePanel`, `FloatyBubble` | [Overlay](doc/overlay.md) |
 | Rebuild overlay widgets on overlay events | `FloatyOverlayApp.runScoped` and `FloatyScope.of` | [Overlay](doc/overlay.md#floatyscope) |
 | Send raw data either way | `Floaty.send` / `Floaty.onData`, `FloatyOverlay.shareData` / `FloatyOverlay.onData` | [Messaging](doc/messaging.md) |
 | Typed actions, shared state and RPC | `FloatyHostKit`, `FloatyOverlayKit`, `FloatyOverlayScope` | [Messaging](doc/messaging.md#the-kits) |
 | Stream high-frequency data to the overlay | `FloatyProxyStream` with a `StreamKey` | [Messaging](doc/messaging.md#proxy-streams) |
-| Use a widget or an animation as the bubble icon | `FloatyIconOptions` | [Options](doc/options.md#icons) |
+| Use a widget or an animation as the bubble icon | `FloatyIconOptions`, `Floaty.updateIcon`, `Floaty.startIconAnimation` | [Options](doc/options.md#icons) |
 | Show several bubbles (Android) | `Floaty.addChatHead`, `Floaty.removeChatHead` | [Options](doc/options.md#several-bubbles) |
 | Colors of the bubble and the overlay | `ChatHeadTheme`, `FloatyOverlay.palette` | [Theming](doc/theming.md) |
 | Keep the overlay after the app is killed (Android) | `persistOnAppClose` | [Android](doc/android.md#overlay-survival) |
+| A ready-made mini player or notification card | `FloatyMiniPlayer`, `FloatyNotificationCard` | [floaty_chatheads_widgets](https://pub.dev/packages/floaty_chatheads_widgets) |
 | Unit test code that uses the plugin | `package:floaty_chatheads/testing.dart` | [Testing](doc/testing.md) |
 
 The low-level primitives behind the Kits (`FloatyActionRouter`,
@@ -257,8 +259,8 @@ flutter run
   the limits of an in-app overlay.
 - [Testing](doc/testing.md): fakes for unit tests and the plugin's own
   test commands.
-- [Migration](doc/migration.md): moving to `FloatyOptions` in 3.3.0, the
-  4.0.0 removal list, and older upgrades.
+- [Migration](doc/migration.md): upgrading from 3.x to 4.0, moving to
+  `FloatyOptions` in 3.3.0, and older upgrades.
 - [Benchmarks](doc/benchmarks.md): show, message and expand latency per
   release.
 - [Changelog](CHANGELOG.md).

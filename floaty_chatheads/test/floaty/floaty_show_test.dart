@@ -14,13 +14,15 @@ void main() {
       FloatyChatheadsPlatform.instance = fake;
     });
 
-    test('show checks permission and shows chathead', () async {
-      final result = await Floaty.show(
-        entryPoint: 'testOverlay',
-        assets: const ChatHeadAssets(
-          icon: IconSource.asset('assets/icon.png'),
-          closeIcon: IconSource.asset('assets/close.png'),
-          closeBackground: IconSource.asset('assets/closeBg.png'),
+    test('showWith checks permission and shows chathead', () async {
+      final result = await Floaty.showWith(
+        const FloatyOptions(
+          entryPoint: 'testOverlay',
+          assets: ChatHeadAssets(
+            icon: IconSource.asset('assets/icon.png'),
+            closeIcon: IconSource.asset('assets/close.png'),
+            closeBackground: IconSource.asset('assets/closeBg.png'),
+          ),
         ),
       );
       expect(result, isTrue);
@@ -33,9 +35,9 @@ void main() {
       );
     });
 
-    test('show requests permission when not granted', () async {
+    test('showWith requests permission when not granted', () async {
       fake.permissionGranted = false;
-      final result = await Floaty.show();
+      final result = await Floaty.showWith();
       expect(result, isFalse);
       expect(fake.checkPermissionCalled, isTrue);
       expect(fake.requestPermissionCalled, isTrue);
@@ -47,17 +49,17 @@ void main() {
       expect(fake.requestPermissionCalled, isFalse);
     });
 
-    test('toggle shows when inactive', () async {
-      final result = await Floaty.toggle();
+    test('toggleWith shows when inactive', () async {
+      final result = await Floaty.toggleWith();
       expect(result, isTrue);
       expect(fake.showChatHeadCalled, isTrue);
     });
 
-    test('toggle closes when active', () async {
-      await Floaty.show();
+    test('toggleWith closes when active', () async {
+      await Floaty.showWith();
       fake.reset();
 
-      final result = await Floaty.toggle();
+      final result = await Floaty.toggleWith();
       expect(result, isFalse);
       expect(fake.closeChatHeadCalled, isTrue);
     });

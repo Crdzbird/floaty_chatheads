@@ -15,7 +15,9 @@ void main() {
     });
 
     test('show launches chathead and sets isActive', () async {
-      final controller = FloatyController(entryPoint: 'test');
+      final controller = FloatyController(
+        options: const FloatyOptions(entryPoint: 'test'),
+      );
       expect(controller.isActive, isFalse);
 
       await controller.show();

@@ -8,6 +8,8 @@ final class _FloatyPermissionGateState extends State<FloatyPermissionGate>
   bool _deniedReported = false;
   Timer? _pollTimer;
 
+  static const _pollInterval = Duration(seconds: 1);
+
   @override
   void initState() {
     super.initState();
@@ -31,7 +33,7 @@ final class _FloatyPermissionGateState extends State<FloatyPermissionGate>
   Future<void> _checkPermission() async {
     if (_checking) return;
     _checking = true;
-    final granted = await FloatyChatheads.checkPermission().whenComplete(
+    final granted = await Floaty.checkPermission().whenComplete(
       () => _checking = false,
     );
     if (!mounted || _granted) return;
@@ -51,7 +53,7 @@ final class _FloatyPermissionGateState extends State<FloatyPermissionGate>
 
   void _startPolling() {
     _pollTimer?.cancel();
-    _pollTimer = Timer(widget._checkInterval, () => unawaited(_poll()));
+    _pollTimer = Timer(_pollInterval, () => unawaited(_poll()));
   }
 
   Future<void> _poll() async {

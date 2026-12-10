@@ -17,7 +17,6 @@ void main() {
       Directionality(
         textDirection: TextDirection.ltr,
         child: FloatyPermissionGate(
-          checkInterval: const Duration(milliseconds: 20),
           onPermissionDenied: () => denied++,
           onPermissionGranted: () => granted++,
           fallback: const Text('Denied'),
@@ -26,14 +25,14 @@ void main() {
       ),
     );
     for (var i = 0; i < 5; i++) {
-      await tester.pump(const Duration(milliseconds: 25));
+      await tester.pump(const Duration(milliseconds: 1100));
     }
     expect(denied, 1);
 
     fake.permissionGranted = true;
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     for (var i = 0; i < 3; i++) {
-      await tester.pump(const Duration(milliseconds: 25));
+      await tester.pump(const Duration(milliseconds: 1100));
     }
     expect(granted, 1);
     expect(find.text('Granted'), findsOneWidget);

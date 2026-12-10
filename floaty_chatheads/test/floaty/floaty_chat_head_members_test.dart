@@ -31,11 +31,10 @@ void main() {
       expect(fake.lastRemovedId, equals('alice'));
     });
 
-    test('the deprecated FloatyChatheads members still delegate', () async {
-      await FloatyChatheads.addChatHead(id: 'bob');
-      await FloatyChatheads.removeChatHead('bob');
-      expect(fake.lastAddConfig?.id, equals('bob'));
-      expect(fake.lastRemovedId, equals('bob'));
+    test('FloatyController defaults to const FloatyOptions()', () {
+      final controller = FloatyController();
+      expect(controller.options, equals(const FloatyOptions()));
+      controller.dispose();
     });
 
     test('FloatyController shows the options it was given', () async {
@@ -46,13 +45,6 @@ void main() {
       expect(fake.lastConfig?.entryPoint, equals('chat'));
       expect(fake.lastConfig?.notification?.title, equals('Chat'));
       expect(controller.options.title, equals('Chat'));
-      controller.dispose();
-    });
-
-    test('legacy FloatyController parameters become options', () {
-      final controller = FloatyController(entryPoint: 'legacy');
-      expect(controller.options.entryPoint, equals('legacy'));
-      expect(controller.entryPoint, equals('legacy'));
       controller.dispose();
     });
   });

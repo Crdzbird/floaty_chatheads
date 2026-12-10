@@ -3,6 +3,7 @@ import 'package:floaty_chatheads/src/floaty_channel.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'helpers/reset_floaty.dart';
 
 const MessageCodec<Object?> _codec = FloatyChannels.codec;
 
@@ -41,17 +42,20 @@ void main() {
     expect(received, ['early']);
   });
 
-  test('FloatyChatheads.dispose keeps other components connected', () async {
-    final received = <Map<String, dynamic>>[];
-    FloatyChannel.registerHandler('_floaty_state', received.add);
-    FloatyChannel.ensureListening();
-    FloatyChatheads.dispose();
-    await _deliver(<String, Object?>{
-      FloatyChannels.envelope: '_floaty_state',
-      '_floaty_state': <String, Object?>{'full': true},
-    });
-    expect(received, hasLength(1));
-  });
+  test(
+    'resetting the close handler keeps other components connected',
+    () async {
+      final received = <Map<String, dynamic>>[];
+      FloatyChannel.registerHandler('_floaty_state', received.add);
+      FloatyChannel.ensureListening();
+      resetFloaty();
+      await _deliver(<String, Object?>{
+        FloatyChannels.envelope: '_floaty_state',
+        '_floaty_state': <String, Object?>{'full': true},
+      });
+      expect(received, hasLength(1));
+    },
+  );
 
   test('FloatyOverlay.dispose keeps other components connected', () async {
     final received = <Map<String, dynamic>>[];

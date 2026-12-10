@@ -25,5 +25,19 @@ final class _NotificationCounterOverlayState
   }
 
   @override
-  Widget build(BuildContext context) => CounterBadge(count: _count);
+  Widget build(BuildContext context) => FloatyNotificationCard(
+    title: _count == 1 ? '1 notification' : '$_count notifications',
+    body: _count == 0 ? 'You are all caught up.' : 'Sent from the main app.',
+    icon: Icons.notifications,
+    accentColor: _count == 0 ? Colors.grey : Colors.red,
+    onDismiss: () => unawaited(FloatyOverlay.closeOverlay()),
+    actions: [
+      if (_count > 0)
+        FloatyNotificationAction(
+          label: 'Clear',
+          onPressed: () =>
+              unawaited(FloatyOverlay.shareData({'action': 'clear'})),
+        ),
+    ],
+  );
 }

@@ -1,5 +1,4 @@
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
-import 'package:flutter/foundation.dart' show debugPrint;
 
 /// Prefix-keyed handlers for system messages on the shared channel.
 ///
@@ -20,16 +19,21 @@ final class FloatyHandlerRegistry {
   final Map<String, List<Map<String, dynamic>>> _pending = {};
   final Set<String> _everRegistered = {};
 
-  /// Registers [handler] for [prefix] and replays buffered messages. A
-  /// different handler already on [prefix] is replaced, with a debug
-  /// warning, because only one instance per prefix receives messages.
+  /// Registers [handler] for [prefix] and replays buffered messages.
+  ///
+  /// Throws a [StateError] when a different handler already owns
+  /// [prefix], because only one instance per prefix receives messages.
   void register(
     String prefix,
     void Function(Map<String, dynamic> data) handler,
   ) {
     final previous = _handlers[prefix];
     if (previous != null && previous != handler) {
-      debugPrint('floaty_chatheads: a second handler replaced "$prefix".');
+      throw StateError(
+        'floaty_chatheads: "$prefix" already has a handler. Dispose the '
+        'existing FloatyStateChannel, FloatyActionRouter, FloatyProxyHost, '
+        'FloatyProxyClient or Kit before creating another one.',
+      );
     }
     _handlers[prefix] = handler;
     _everRegistered.add(prefix);

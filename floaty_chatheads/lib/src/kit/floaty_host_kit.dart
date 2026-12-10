@@ -4,6 +4,7 @@ import 'package:floaty_chatheads/src/floaty_action_router.dart';
 import 'package:floaty_chatheads/src/floaty_proxy.dart';
 import 'package:floaty_chatheads/src/floaty_state_channel.dart';
 import 'package:floaty_chatheads/src/kit/floaty_kit_members.dart';
+import 'package:floaty_chatheads/src/kit/kit_assembly.dart';
 
 /// All-in-one communication bundle for the main app side.
 ///
@@ -38,16 +39,28 @@ final class FloatyHostKit<S> with FloatyKitMembers<S> {
     required S initialState,
     int maxQueueSize = 100,
     QueueOverflowStrategy overflowStrategy = QueueOverflowStrategy.dropOldest,
-  }) : router = FloatyActionRouter(
-         maxQueueSize: maxQueueSize,
-         overflowStrategy: overflowStrategy,
-       ),
-       stateChannel = FloatyStateChannel<S>(
-         toJson: stateToJson,
-         fromJson: stateFromJson,
-         initialState: initialState,
-       ),
-       proxyHost = FloatyProxyHost();
+  }) : this._parts(
+         KitAssembly.build(
+           () => FloatyActionRouter(
+             maxQueueSize: maxQueueSize,
+             overflowStrategy: overflowStrategy,
+           ),
+           () => FloatyStateChannel<S>(
+             toJson: stateToJson,
+             fromJson: stateFromJson,
+             initialState: initialState,
+           ),
+           FloatyProxyHost.new,
+           (router) => unawaited(router.dispose()),
+           (state) => unawaited(state.dispose()),
+         ),
+       );
+
+  FloatyHostKit._parts(
+    (FloatyActionRouter, FloatyStateChannel<S>, FloatyProxyHost) parts,
+  ) : router = parts.$1,
+      stateChannel = parts.$2,
+      proxyHost = parts.$3;
 
   @override
   final FloatyActionRouter router;

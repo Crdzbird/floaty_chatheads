@@ -20,6 +20,12 @@
 ///   disposable.
 /// - **High-frequency one-way data:** [FloatyProxyStream] with
 ///   [StreamKey].
+/// - **Permission, extra bubbles and icons:** [Floaty.checkPermission],
+///   [Floaty.addChatHead], [Floaty.updateIcon] and the icon animation
+///   calls, all on [Floaty].
+///
+/// Ready-made overlays such as a mini player and a notification card
+/// live in the separate `floaty_chatheads_widgets` package.
 ///
 /// ## Advanced usage
 ///
@@ -64,24 +70,17 @@ export 'src/animated_widget_icon.dart';
 export 'src/floaty.dart';
 export 'src/floaty_action_router.dart'
     show ActionKey, FloatyAction, QueueOverflowStrategy;
-export 'src/floaty_chatheads.dart';
 export 'src/floaty_connection_state.dart';
 export 'src/floaty_controller.dart';
-export 'src/floaty_data_builder.dart';
 export 'src/floaty_icon_options.dart';
 export 'src/floaty_kit.dart';
-export 'src/floaty_messenger.dart';
 export 'src/floaty_options.dart';
 export 'src/floaty_overlay.dart';
 export 'src/floaty_overlay_app.dart';
-export 'src/floaty_overlay_builder.dart';
 export 'src/floaty_overlay_scope.dart';
 export 'src/floaty_permission_gate.dart';
 export 'src/floaty_proxy_stream.dart' show FloatyProxyStream, StreamKey;
 export 'src/floaty_scope.dart';
-export 'src/icons/legacy_render_helpers.dart';
 export 'src/widget_to_icon_source.dart' show widgetToIconSource;
 export 'src/widgets/floaty_bubble.dart';
-export 'src/widgets/floaty_mini_player.dart';
-export 'src/widgets/floaty_notification_card.dart';
 export 'src/widgets/floaty_simple_panel.dart';

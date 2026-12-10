@@ -3,6 +3,7 @@ import 'package:floaty_chatheads/src/floaty_channel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/messenger_delivery.dart';
+import '../helpers/proxy_stream_messenger.dart';
 import '../helpers/router_ping_action.dart';
 
 void main() {
@@ -48,14 +49,22 @@ void main() {
     });
 
     test('dispatch sends correctly formatted envelope', () async {
-      final sent = <Object?>[];
-      FloatyChannel.registerHandler('_floaty_action', sent.add);
-      FloatyChannel.ensureListening();
-
+      final sent = installProxyStreamMessenger();
+      addTearDown(removeProxyStreamMessenger);
       final router = FloatyActionRouter();
       addTearDown(router.dispose);
 
       await router.dispatch(RouterPingAction(value: 'outgoing'));
+
+      expect(sent, [
+        {
+          '__floaty__': '_floaty_action',
+          '_floaty_action': {
+            'type': 'ping',
+            'payload': {'value': 'outgoing'},
+          },
+        },
+      ]);
     });
 
     test('prefixed action messages do not leak to rawMessages', () async {

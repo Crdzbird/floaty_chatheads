@@ -5,7 +5,7 @@ import 'package:floaty_chatheads/src/widget_to_icon_source.dart' as impl;
 import 'package:flutter/widgets.dart';
 
 /// The offscreen pipeline that turns widgets into chathead icon images,
-/// for apps that drive `FloatyChatheads.updateChatHeadIcon` themselves.
+/// for apps that drive `Floaty.updateIcon` themselves.
 ///
 /// Each call lays [Widget]s out in a `size` x `size` logical-pixel box
 /// and rasterises them at `pixelRatio`, without touching the main widget
@@ -48,7 +48,7 @@ final class FloatyWidgetRenderer {
   );
 
   /// Renders [widget] to raw RGBA bytes, ready for
-  /// `FloatyChatheads.updateChatHeadIcon`.
+  /// `Floaty.updateIcon`.
   static Future<({ByteData bytes, int width, int height})> toRgbaByteData(
     Widget widget, {
     required double size,

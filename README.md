@@ -13,7 +13,8 @@ On Android the bubble floats above other apps and can outlive your app.
 ## Packages
 
 This is a federated plugin. Apps depend only on `floaty_chatheads`;
-Flutter adds the right platform package.
+Flutter adds the right platform package. `floaty_chatheads_widgets` is
+an optional extra.
 
 | Package | Description |
 |---|---|
@@ -21,10 +22,11 @@ Flutter adds the right platform package.
 | [`floaty_chatheads_platform_interface`](floaty_chatheads_platform_interface/) | The platform contract and shared models. |
 | [`floaty_chatheads_android`](floaty_chatheads_android/) | Android implementation in Kotlin with Pigeon. |
 | [`floaty_chatheads_ios`](floaty_chatheads_ios/) | iOS implementation in Swift with Pigeon. |
+| [`floaty_chatheads_widgets`](floaty_chatheads_widgets/) | Optional ready-made overlays: a mini player and a notification card. |
 
 ## Quick start
 
-Add `floaty_chatheads: ^3.3.0` to your dependencies, then:
+Add `floaty_chatheads: ^4.0.0` to your dependencies, then:
 
 ```dart
 @pragma('vm:entry-point')

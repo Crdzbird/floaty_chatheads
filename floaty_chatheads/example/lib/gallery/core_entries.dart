@@ -35,7 +35,7 @@ const coreEntries = <GalleryEntry>[
   ),
   GalleryEntry(
     title: 'Notification Counter',
-    description: 'Reactive badge that updates from main app data.',
+    description: 'Notification card that updates from main app data.',
     icon: Icons.notifications,
     color: Colors.red,
     page: NotificationCounterExample(),

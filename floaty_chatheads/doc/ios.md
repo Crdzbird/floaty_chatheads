@@ -62,7 +62,7 @@ void chatOverlay() => FloatyOverlayApp.run(
   effect there and one entry point serves both platforms.
 
 Because the bubble is Flutter, `FloatyIconOptions`, `ChatHeadAssets`
-and `FloatyChatheads.updateChatHeadIcon` are not used on iOS, and
+and `Floaty.updateIcon` are not used on iOS, and
 animated icons do not run. Animate the `bubble:` widget instead.
 
 ## Touches, focus and gestures

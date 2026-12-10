@@ -9,19 +9,11 @@ It is not intended for direct use. Add
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 
 /// Create a configuration for a floating chathead.
-final config = ChatHeadConfig(
-  entryPoint: 'overlayMain',
+const config = ChatHeadConfig(
   contentWidth: 300,
   contentHeight: 400,
-  theme: ChatHeadTheme(
-    badgeBackgroundColor: 0xFFFF0000,
-    badgeTextColor: 0xFFFFFFFF,
-  ),
-  snapConfig: SnapConfig(
-    edge: SnapEdge.nearest,
-    margin: 12,
-    persistPosition: true,
-  ),
+  theme: ChatHeadTheme(badgeColor: 0xFFFF0000, badgeTextColor: 0xFFFFFFFF),
+  snap: SnapConfig(margin: 12, persistPosition: true),
 );
 ```
 

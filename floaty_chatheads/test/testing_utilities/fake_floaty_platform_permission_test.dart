@@ -50,8 +50,8 @@ void main() {
     });
 
     test('works as drop-in for FloatyChatheads', () async {
-      expect(await FloatyChatheads.checkPermission(), isTrue);
-      await FloatyChatheads.showChatHead(entryPoint: 'test');
+      expect(await Floaty.checkPermission(), isTrue);
+      await Floaty.showWith(const FloatyOptions(entryPoint: 'test'));
       expect(fake.showChatHeadCalled, isTrue);
       expect(fake.lastConfig?.entryPoint, equals('test'));
     });

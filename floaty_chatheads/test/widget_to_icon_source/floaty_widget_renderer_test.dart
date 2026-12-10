@@ -2,7 +2,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:floaty_chatheads/advanced.dart';
-import 'package:floaty_chatheads/floaty_chatheads.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,10 +12,10 @@ void main() {
   group('FloatyWidgetRenderer', () {
     tearDown(() => FloatyWidgetRenderer.testImageEncoder = null);
 
-    test('shares the encoder override with the deprecated variable', () {
+    test('stores and clears the encoder override', () {
       FloatyWidgetRenderer.testImageEncoder = _encode;
-      expect(testImageEncoder, same(_encode));
-      testImageEncoder = null;
+      expect(FloatyWidgetRenderer.testImageEncoder, same(_encode));
+      FloatyWidgetRenderer.testImageEncoder = null;
       expect(FloatyWidgetRenderer.testImageEncoder, isNull);
     });
 

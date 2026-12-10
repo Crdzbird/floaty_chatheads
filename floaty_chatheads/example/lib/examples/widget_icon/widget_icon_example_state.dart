@@ -9,12 +9,12 @@ final class _WidgetIconExampleState extends State<WidgetIconExample> {
   }
 
   void _toggleAnimation() {
-    if (FloatyChatheads.isIconAnimating) {
-      FloatyChatheads.stopIconAnimation();
+    if (Floaty.isIconAnimating) {
+      Floaty.stopIconAnimation();
       setState(() => _animating = false);
       return;
     }
-    FloatyChatheads.startIconAnimation();
+    Floaty.startIconAnimation();
     setState(() => _animating = true);
   }
 

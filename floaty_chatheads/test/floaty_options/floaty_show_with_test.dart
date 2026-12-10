@@ -2,6 +2,7 @@ import 'package:floaty_chatheads/floaty_chatheads.dart';
 import 'package:floaty_chatheads/testing.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../helpers/reset_floaty.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -14,32 +15,9 @@ void main() {
       FloatyChatheadsPlatform.instance = fake;
     });
 
-    tearDown(FloatyChatheads.dispose);
+    tearDown(resetFloaty);
 
-    Future<ChatHeadConfig?> legacy() async {
-      await Floaty.show(
-        entryPoint: 'chat',
-        entryPointLibrary: 'package:app/overlay.dart',
-        title: 'Chat',
-        size: ContentSizePreset.halfScreen,
-        panelAnchor: PanelAnchor.auto,
-        entranceAnimation: EntranceAnimation.pop,
-        flag: OverlayFlag.clickThrough,
-        enableDrag: false,
-        theme: const ChatHeadTheme(badgeColor: 0xFFFF0000),
-        snap: const SnapConfig(edge: SnapEdge.left),
-        autoLaunchOnBackground: true,
-        persistOnAppClose: true,
-        debugMode: true,
-        readyTimeout: const Duration(seconds: 3),
-        keepEngineWarm: const Duration(minutes: 1),
-      );
-      return fake.lastConfig;
-    }
-
-    test('maps to the same config as the named-parameter show', () async {
-      final expected = await legacy();
-      fake.reset();
+    test('maps every option onto the ChatHeadConfig', () async {
       final shown = await Floaty.showWith(
         const FloatyOptions(
           entryPoint: 'chat',
@@ -60,16 +38,28 @@ void main() {
         ),
       );
       expect(shown, isTrue);
-      expect(fake.lastConfig, equals(expected));
-      expect(fake.lastConfig?.notification?.title, equals('Chat'));
-    });
-
-    test('a bare call matches a bare named-parameter show', () async {
-      await Floaty.show();
-      final expected = fake.lastConfig;
-      fake.reset();
-      await Floaty.showWith();
-      expect(fake.lastConfig, equals(expected));
+      expect(
+        fake.lastConfig,
+        equals(
+          const ChatHeadConfig(
+            entryPoint: 'chat',
+            entryPointLibrary: 'package:app/overlay.dart',
+            sizePreset: ContentSizePreset.halfScreen,
+            panelAnchor: PanelAnchor.auto,
+            entranceAnimation: EntranceAnimation.pop,
+            flag: OverlayFlag.clickThrough,
+            enableDrag: false,
+            theme: ChatHeadTheme(badgeColor: 0xFFFF0000),
+            snap: SnapConfig(edge: SnapEdge.left),
+            autoLaunchOnBackground: true,
+            persistOnAppClose: true,
+            debugMode: true,
+            notification: NotificationConfig(title: 'Chat'),
+            readyTimeout: Duration(seconds: 3),
+            keepEngineWarm: Duration(minutes: 1),
+          ),
+        ),
+      );
     });
 
     test('explicit dimensions drop the size preset', () async {

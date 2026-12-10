@@ -28,7 +28,7 @@ void main() {
       controller.dispose();
     });
 
-    test('sendData delegates to FloatyChatheads.shareData', () async {
+    test('sendData delegates to Floaty.send', () async {
       final controller = FloatyController();
       await controller.sendData({'action': 'test'});
       controller.dispose();

@@ -28,55 +28,15 @@ final class _MiniPlayerOverlayState extends State<MiniPlayerOverlay> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: Center(
-        child: Card(
-          margin: const EdgeInsets.all(8),
-          color: Colors.grey.shade900,
-          child: Padding(
-            padding: const EdgeInsets.all(10),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  _title,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 13,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                if (_artist.isNotEmpty)
-                  Text(
-                    _artist,
-                    style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                const SizedBox(height: 8),
-                MiniPlayerOverlayControls(
-                  isPlaying: _isPlaying,
-                  onAction: _sendAction,
-                ),
-                const SizedBox(height: 4),
-                GestureDetector(
-                  onTap: () => unawaited(FloatyOverlay.closeOverlay()),
-                  child: Text(
-                    'Close',
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 11),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => FloatyMiniPlayer(
+    title: _title,
+    subtitle: _artist.isEmpty ? null : _artist,
+    isPlaying: _isPlaying,
+    onPlayPause: () => _sendAction('toggle'),
+    onNext: () => _sendAction('next'),
+    onPrevious: () => _sendAction('prev'),
+    onClose: () => unawaited(FloatyOverlay.closeOverlay()),
+  );
 
   @override
   void dispose() {

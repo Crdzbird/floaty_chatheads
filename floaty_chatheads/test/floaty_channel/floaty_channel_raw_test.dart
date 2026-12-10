@@ -3,12 +3,13 @@ import 'package:floaty_chatheads/src/floaty_channel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/channel_test_messages.dart';
+import '../helpers/reset_floaty.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
-    FloatyChatheads.dispose();
+    resetFloaty();
     FloatyOverlay.dispose();
     FloatyChannel.reset();
   });
