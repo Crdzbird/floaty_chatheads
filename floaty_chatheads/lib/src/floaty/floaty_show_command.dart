@@ -4,9 +4,7 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 import 'package:flutter/widgets.dart';
 
 /// Implementation of `Floaty.show` and `Floaty.ensurePermission`.
-final class FloatyShowCommand {
-  FloatyShowCommand._();
-
+abstract final class FloatyShowCommand {
   /// Returns `true` when the overlay permission is granted, requesting it
   /// first if needed.
   static Future<bool> ensurePermission() async {

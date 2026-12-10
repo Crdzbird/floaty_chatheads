@@ -1,0 +1,78 @@
+name: native
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/native.yaml"
+      - "floaty_chatheads/**"
+      - "floaty_chatheads_android/**"
+      - "floaty_chatheads_ios/**"
+      - "floaty_chatheads_platform_interface/**"
+  push:
+    branches:
+      - main
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        built_in_kotlin: ["true", "false"]
+    defaults:
+      run:
+        working-directory: floaty_chatheads/example
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Select Kotlin mode
+        run: sed -i "s/^android.builtInKotlin=.*/android.builtInKotlin=${{ matrix.built_in_kotlin }}/" android/gradle.properties
+
+      - name: Build APK
+        run: flutter build apk --debug
+
+      - name: Unit tests
+        working-directory: floaty_chatheads/example/android
+        run: ./gradlew :floaty_chatheads_android:testDebugUnitTest
+
+  ios:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        swift_package_manager: ["true", "false"]
+    defaults:
+      run:
+        working-directory: floaty_chatheads/example
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Select dependency manager
+        run: flutter config --${{ matrix.swift_package_manager == 'true' && 'enable' || 'no-enable' }}-swift-package-manager
+
+      - name: Build for simulator
+        run: flutter build ios --simulator --debug
+
+      - name: Unit tests
+        if: matrix.swift_package_manager == 'true'
+        working-directory: floaty_chatheads/example/ios
+        run: |
+          UDID=$(xcrun simctl list devices available | grep -m1 -oE "iPhone[^(]*\(([0-9A-F-]{36})\)" | grep -oE "[0-9A-F-]{36}")
+          xcodebuild test -workspace Runner.xcworkspace -scheme Runner -destination "id=${UDID:?No iPhone simulator}"

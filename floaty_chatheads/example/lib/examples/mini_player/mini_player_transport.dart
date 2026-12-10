@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Previous, play/pause and next buttons of the main app player.
 final class MiniPlayerTransport extends StatelessWidget {
   /// Creates the transport row.
-  const factory MiniPlayerTransport({
+  const factory({
     required bool isPlaying,
     required VoidCallback onPrev,
     required VoidCallback onToggle,
@@ -11,7 +11,7 @@ final class MiniPlayerTransport extends StatelessWidget {
     Key? key,
   }) = MiniPlayerTransport._;
 
-  const MiniPlayerTransport._({
+  const new _({
     required this.isPlaying,
     required this.onPrev,
     required this.onToggle,

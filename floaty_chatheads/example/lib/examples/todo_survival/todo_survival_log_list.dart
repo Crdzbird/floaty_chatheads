@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The action log list, or a hint while it is empty.
 final class TodoSurvivalLogList extends StatelessWidget {
   /// Creates the list for [log] entries, newest first.
-  const factory TodoSurvivalLogList({required List<String> log, Key? key}) =
-      TodoSurvivalLogList._;
+  const factory({required List<String> log, Key? key}) = TodoSurvivalLogList._;
 
-  const TodoSurvivalLogList._({required this.log, super.key});
+  const new _({required this.log, super.key});
 
   /// Log entries, newest first.
   final List<String> log;

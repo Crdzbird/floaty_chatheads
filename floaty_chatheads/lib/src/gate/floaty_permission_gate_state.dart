@@ -4,6 +4,8 @@ final class _FloatyPermissionGateState extends State<FloatyPermissionGate>
     with WidgetsBindingObserver {
   bool _granted = false;
   bool _loading = true;
+  bool _checking = false;
+  bool _deniedReported = false;
   Timer? _pollTimer;
 
   @override
@@ -27,8 +29,12 @@ final class _FloatyPermissionGateState extends State<FloatyPermissionGate>
   }
 
   Future<void> _checkPermission() async {
-    final granted = await FloatyChatheads.checkPermission();
-    if (!mounted) return;
+    if (_checking) return;
+    _checking = true;
+    final granted = await FloatyChatheads.checkPermission().whenComplete(
+      () => _checking = false,
+    );
+    if (!mounted || _granted) return;
     setState(() {
       _granted = granted;
       _loading = false;
@@ -38,7 +44,8 @@ final class _FloatyPermissionGateState extends State<FloatyPermissionGate>
       widget.onPermissionGranted?.call();
       return;
     }
-    widget.onPermissionDenied?.call();
+    if (!_deniedReported) widget.onPermissionDenied?.call();
+    _deniedReported = true;
     _startPolling();
   }
 
@@ -49,8 +56,9 @@ final class _FloatyPermissionGateState extends State<FloatyPermissionGate>
 
   Future<void> _poll() async {
     if (_granted || !mounted) return;
+    final state = WidgetsBinding.instance.lifecycleState;
+    if (state != null && state != AppLifecycleState.resumed) return;
     await _checkPermission();
-    if (!_granted && mounted) _startPolling();
   }
 
   @override

@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Dense outlined text field used by the note form.
 final class DashboardNoteField extends StatelessWidget {
   /// Creates a field bound to [controller] showing [hint].
-  const factory DashboardNoteField({
+  const factory({
     required TextEditingController controller,
     required String hint,
     int maxLines,
     Key? key,
   }) = DashboardNoteField._;
 
-  const DashboardNoteField._({
+  const new _({
     required this.controller,
     required this.hint,
     this.maxLines = 1,

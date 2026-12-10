@@ -21,13 +21,12 @@ void main() {
 
       final completer = Completer<void>();
       var callCount = 0;
-      when(
-        () => platform.updateChatHeadIcon(any(), any(), any(), any()),
-      ).thenAnswer((_) {
-        callCount++;
-        if (callCount == 1) return completer.future;
-        return Future.value();
-      });
+      when(() => platform.updateChatHeadIcon(any(), any(), any(), any()))
+          .thenAnswer((_) {
+            callCount++;
+            if (callCount == 1) return completer.future;
+            return Future.value();
+          });
 
       final icon = AnimatedWidgetIcon(
         id: 'test',

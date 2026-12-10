@@ -1,19 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Header above the overlay responses with a count and a clear button.
 final class ThemedResponsesHeader extends StatelessWidget {
   /// Creates the header for [count] responses.
-  const factory ThemedResponsesHeader({
-    required int count,
-    required VoidCallback onClear,
-    Key? key,
-  }) = ThemedResponsesHeader._;
+  const factory({required int count, required VoidCallback onClear, Key? key}) =
+      ThemedResponsesHeader._;
 
-  const ThemedResponsesHeader._({
-    required this.count,
-    required this.onClear,
-    super.key,
-  });
+  const new _({required this.count, required this.onClear, super.key});
 
   /// Number of responses received.
   final int count;

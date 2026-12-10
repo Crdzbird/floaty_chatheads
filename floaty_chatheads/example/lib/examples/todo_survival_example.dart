@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/todo_actions.dart';
@@ -24,9 +24,9 @@ part 'todo_survival/todo_survival_store.dart';
 /// the queued actions flush into the log.
 final class TodoSurvivalExample extends StatefulWidget {
   /// Creates the todo survival example page.
-  const factory TodoSurvivalExample({Key? key}) = TodoSurvivalExample._;
+  const factory({Key? key}) = TodoSurvivalExample._;
 
-  const TodoSurvivalExample._({super.key});
+  const new _({super.key});
 
   @override
   State<TodoSurvivalExample> createState() => _TodoSurvivalExampleState();

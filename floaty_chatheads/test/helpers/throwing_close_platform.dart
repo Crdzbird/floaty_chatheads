@@ -3,9 +3,9 @@ import 'package:floaty_chatheads/testing.dart';
 /// A [FakeFloatyPlatform] whose [closeChatHead] always throws.
 final class ThrowingClosePlatform extends FakeFloatyPlatform {
   /// Creates a platform that fails on close.
-  factory ThrowingClosePlatform() = ThrowingClosePlatform._;
+  factory() = ThrowingClosePlatform._;
 
-  ThrowingClosePlatform._();
+  new _();
 
   @override
   Future<void> closeChatHead() async {

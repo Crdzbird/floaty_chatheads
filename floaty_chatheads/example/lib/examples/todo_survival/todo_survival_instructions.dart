@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The "How to test" panel at the top of the todo survival example.
 final class TodoSurvivalInstructions extends StatelessWidget {
   /// Creates the instructions panel.
-  const factory TodoSurvivalInstructions({Key? key}) =
-      TodoSurvivalInstructions._;
+  const factory({Key? key}) = TodoSurvivalInstructions._;
 
-  const TodoSurvivalInstructions._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/todo_actions.dart';
 import 'todo_survival_instructions.dart';
@@ -11,14 +11,14 @@ import 'todo_survival_task_list.dart';
 /// the action log.
 final class TodoSurvivalBody extends StatelessWidget {
   /// Creates the body for [items] and [log] entries.
-  const factory TodoSurvivalBody({
+  const factory({
     required List<TodoItem> items,
     required List<String> log,
     required VoidCallback onClearLog,
     Key? key,
   }) = TodoSurvivalBody._;
 
-  const TodoSurvivalBody._({
+  const new _({
     required this.items,
     required this.log,
     required this.onClearLog,

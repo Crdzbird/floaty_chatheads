@@ -1,19 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Green title bar of the map overlay with locate and close buttons.
 final class MapOverlayHeader extends StatelessWidget {
   /// Creates the header; [onLocate] asks for the GPS fix, [onClose] closes.
-  const factory MapOverlayHeader({
+  const factory({
     required VoidCallback onLocate,
     required VoidCallback onClose,
     Key? key,
   }) = MapOverlayHeader._;
 
-  const MapOverlayHeader._({
-    required this.onLocate,
-    required this.onClose,
-    super.key,
-  });
+  const new _({required this.onLocate, required this.onClose, super.key});
 
   /// Called when the locate icon is tapped.
   final VoidCallback onLocate;

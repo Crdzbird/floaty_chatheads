@@ -1,13 +1,12 @@
 import 'package:floaty_chatheads/src/animated_widget_icon.dart';
+import 'package:floaty_chatheads/src/chatheads/floaty_closed_events.dart';
 import 'package:floaty_chatheads/src/chatheads/floaty_icon_animation.dart';
 import 'package:floaty_chatheads/src/chatheads/floaty_icon_resolver.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 import 'package:flutter/widgets.dart';
 
 /// Implementation of `FloatyChatheads.showChatHead`.
-final class FloatyShowChatHead {
-  FloatyShowChatHead._();
-
+abstract final class FloatyShowChatHead {
   /// Resolves widget icons, shows the chathead, then starts the icon
   /// animation when [animateIcon] is set.
   static Future<void> show({
@@ -40,6 +39,7 @@ final class FloatyShowChatHead {
   }) async {
     final platform = FloatyChatheadsPlatform.instance;
     FloatyIconAnimation.dispose();
+    FloatyClosedEvents.attach();
     final effectiveAssets = !platform.supportsNativeIcons
         ? assets
         : await FloatyIconResolver.resolve(

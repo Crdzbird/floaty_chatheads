@@ -5,7 +5,8 @@
 /// and use `FloatyHostKit` / `FloatyOverlayKit`, which bundle these
 /// primitives behind one disposable. Import this barrel only when you
 /// need to wire individual components yourself (e.g. exposing a router
-/// without state syncing, or running multiple isolated state channels).
+/// without state syncing). Each primitive owns one channel prefix, so keep
+/// a single instance of each per isolate.
 ///
 /// Exports:
 ///

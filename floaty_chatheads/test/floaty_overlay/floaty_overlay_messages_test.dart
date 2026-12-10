@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:floaty_chatheads/floaty_chatheads.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -13,8 +11,7 @@ void main() {
     test('setUp processes data messages via BasicMessageChannel', () async {
       FloatyOverlay.setUp();
 
-      final completer = Completer<Object?>();
-      FloatyOverlay.onData.listen(completer.complete);
+      final next = FloatyOverlay.onData.first;
 
       final handler =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -27,8 +24,7 @@ void main() {
 
       await Future<void>.delayed(Duration.zero);
 
-      expect(completer.isCompleted, isTrue);
-      expect(await completer.future, equals('hello'));
+      expect(await next, equals('hello'));
     });
 
     test('setUp intercepts theme palette messages', () async {

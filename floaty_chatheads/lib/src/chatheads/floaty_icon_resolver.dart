@@ -5,9 +5,7 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 import 'package:flutter/widgets.dart';
 
 /// Turns widget-based chathead icons into [ChatHeadAssets].
-final class FloatyIconResolver {
-  FloatyIconResolver._();
-
+abstract final class FloatyIconResolver {
   /// Renders the widget icons and merges them over [assets]; widget
   /// sources win. Returns [assets] unchanged when no widget is given.
   ///

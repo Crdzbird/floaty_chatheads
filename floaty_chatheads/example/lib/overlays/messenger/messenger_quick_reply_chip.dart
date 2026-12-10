@@ -1,19 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A rounded tap target that sends one quick reply.
 final class MessengerQuickReplyChip extends StatelessWidget {
   /// Creates a chip labelled [text] that calls [onTap].
-  const factory MessengerQuickReplyChip({
-    required String text,
-    required VoidCallback onTap,
-    Key? key,
-  }) = MessengerQuickReplyChip._;
+  const factory({required String text, required VoidCallback onTap, Key? key}) =
+      MessengerQuickReplyChip._;
 
-  const MessengerQuickReplyChip._({
-    required this.text,
-    required this.onTap,
-    super.key,
-  });
+  const new _({required this.text, required this.onTap, super.key});
 
   /// The reply text.
   final String text;

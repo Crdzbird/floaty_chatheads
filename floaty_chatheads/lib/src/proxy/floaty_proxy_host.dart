@@ -17,9 +17,9 @@ import 'package:floaty_chatheads/src/floaty_channel.dart';
 /// ```
 final class FloatyProxyHost {
   /// Creates a host and attaches it to the shared channel.
-  factory FloatyProxyHost() = FloatyProxyHost._;
+  factory() = FloatyProxyHost._;
 
-  FloatyProxyHost._() {
+  new _() {
     FloatyChannel.registerHandler(_prefix, _onMessage);
     FloatyChannel.ensureListening();
   }
@@ -78,7 +78,7 @@ final class FloatyProxyHost {
 
   /// Releases resources and unregisters the channel handler.
   void dispose() {
-    FloatyChannel.unregisterHandler(_prefix);
+    FloatyChannel.unregisterHandler(_prefix, _onMessage);
     _services.clear();
   }
 }

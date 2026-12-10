@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Expand, collapse and close buttons for the accessibility chathead.
 final class AccessibilityControls extends StatelessWidget {
   /// Creates the control buttons.
-  const factory AccessibilityControls({Key? key}) = AccessibilityControls._;
+  const factory({Key? key}) = AccessibilityControls._;
 
-  const AccessibilityControls._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

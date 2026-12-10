@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Scrollable action log, or a hint when the log is empty.
 final class SurvivalLogList extends StatelessWidget {
   /// Creates the list for [entries], newest first.
-  const factory SurvivalLogList({required List<String> entries, Key? key}) =
-      SurvivalLogList._;
+  const factory({required List<String> entries, Key? key}) = SurvivalLogList._;
 
-  const SurvivalLogList._({required this.entries, super.key});
+  const new _({required this.entries, super.key});
 
   /// Log entries to show, newest first.
   final List<String> entries;

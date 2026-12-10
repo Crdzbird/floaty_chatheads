@@ -4,17 +4,10 @@
 /// pixels.
 final class ChatHeadDragEvent {
   /// Creates a drag event for chathead [id] at ([x], [y]).
-  const factory ChatHeadDragEvent({
-    required String id,
-    required double x,
-    required double y,
-  }) = ChatHeadDragEvent._;
+  const factory({required String id, required double x, required double y}) =
+      ChatHeadDragEvent._;
 
-  const ChatHeadDragEvent._({
-    required this.id,
-    required this.x,
-    required this.y,
-  });
+  const new _({required this.id, required this.x, required this.y});
 
   /// The ID of the chathead being dragged.
   final String id;

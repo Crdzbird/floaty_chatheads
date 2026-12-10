@@ -97,7 +97,7 @@ no `ChatHeadConfig`, just a top-level entry point and one method call:
 
 ```dart
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const MaterialApp(home: Home()));
 
@@ -136,6 +136,9 @@ iOS no permissions are needed at all.
   every option as a named parameter.
 - **`FloatyOverlayApp.run(child)`**: bootstraps the overlay isolate.
 - **`FloatySimplePanel`**: pre-built styled card for overlay content.
+  On iOS the collapsed bubble is your overlay widget at bubble size, so
+  below 120 points the panel draws a round bubble with the first letter
+  of its title instead of the card.
 
 Want to customize icons, theming, snap behavior, or wire up two-way
 messaging? Keep reading. Everything you just saw is the same
@@ -151,13 +154,14 @@ parameters defaulted.
 ```yaml
 dependencies:
   floaty_chatheads: ^3.0.0
+  material_ui: ^1.13.0
 ```
 
 ```bash
 flutter pub get
 ```
 
-**Requirements:** Flutter `>=3.44.0` / Dart `^3.12.0`, Android 7.0+
+**Requirements:** Flutter `>=3.47.0` / Dart `^3.13.0`, Android 7.0+
 (API 24), iOS 15.0+. Android builds use Flutter's built-in Kotlin
 (AGP 9+); no Kotlin Gradle Plugin is applied by this plugin. If you are
 upgrading from 2.x, see the [3.0 migration notes](#migrating-from-2x-to-30).
@@ -358,7 +362,7 @@ implementations differ due to OS-level constraints:
 | **Theming** | Badge, border, shadow, close tint, palette | Badge, border, shadow, palette |
 | **Size presets** | `compact`, `card`, `halfScreen`, `fullScreen` | `compact`, `card`, `halfScreen`, `fullScreen` |
 | **Debug inspector** | FPS, spring HUD, bounds, message log | `getDebugInfo()` |
-| **Accessibility** | Full TalkBack support | VoiceOver labels and screen changes |
+| **Accessibility** | Full TalkBack support | VoiceOver bubble label, badge value and panel contents |
 | **Dragging** | Spring physics touch handler | `UIPanGestureRecognizer` |
 | **Position persistence** | Supported | Supported (`UserDefaults`) |
 | **Foreground service** | Persists across app switches | N/A (app-level window) |
@@ -937,7 +941,12 @@ On iOS the overlay is a `UIWindow` at `windowLevel = .alert + 1`:
 - It stays visible while your app is in the foreground but **does not persist**
   when the app is backgrounded
 - Dragging uses `UIPanGestureRecognizer` with bounds clamping and a 0.2 s
-  settle animation
+  settle animation. The bubble drags only while collapsed, so the expanded
+  panel keeps every touch for its own scrolling and buttons
+- Tapping the collapsed bubble fires `FloatyOverlay.onTapped`, as on Android
+- Showing the bubble does not take keyboard focus from your app. The
+  overlay window becomes key only while expanded and hands focus back on
+  collapse and close
 - Default position: top-right corner, 16 pt from the right edge, 80 pt from
   the top
 
@@ -986,14 +995,15 @@ flutter run
 
 ## Test Suite & Coverage
 
-The plugin ships with **297 unit and widget tests** across all 4 packages:
+The plugin ships with **380 Dart tests** across all 4 packages, plus
+native unit tests for Android (JUnit) and iOS (XCTest):
 
 | Package | Tests | Status |
 |---|---|---|
-| `floaty_chatheads` | 262 | All passing |
-| `floaty_chatheads_platform_interface` | 34 | All passing |
-| `floaty_chatheads_android` | 1 | All passing |
-| **Total** | **297** | **All passing** |
+| `floaty_chatheads` | 329 | All passing |
+| `floaty_chatheads_platform_interface` | 47 | All passing |
+| `floaty_chatheads_android` | 2 Dart, 9 JVM | All passing |
+| `floaty_chatheads_ios` | 2 Dart, 6 XCTest | All passing |
 
 ### Coverage (handwritten code, excluding generated files)
 
@@ -1031,7 +1041,20 @@ flutter test --coverage
 
 # Platform interface
 cd floaty_chatheads_platform_interface && flutter test
+
+# Android JVM unit tests
+cd floaty_chatheads/example/android && ./gradlew :floaty_chatheads_android:testDebugUnitTest
+
+# iOS XCTest (RunnerTests in the example app)
+cd floaty_chatheads/example/ios && xcodebuild test -workspace Runner.xcworkspace -scheme Runner -destination 'platform=iOS Simulator,name=<simulator name>'
 ```
+
+### Latency benchmark
+
+`example/integration_test/perf_test.dart` measures show, message round
+trip, expand and collapse latency, and how many animated icon frames are
+sent. Results for each release are in
+[doc/benchmarks.md](doc/benchmarks.md).
 
 ---
 
@@ -1215,12 +1238,12 @@ relay for data messages between the main app and overlay.
 
 | | 2.x | 3.0 |
 |---|---|---|
-| Flutter / Dart | `>=3.27.0` / `^3.6.0` | **`>=3.44.0` / `^3.12.0`** |
+| Flutter / Dart | `>=3.27.0` / `^3.6.0` | **`>=3.47.0` / `^3.13.0`** |
 | iOS deployment target | 14.0 | **15.0** (Flutter 3.47 minimum) |
 | Android Kotlin | Kotlin Gradle Plugin (dual-compat) | **Built-in Kotlin** (AGP 9+) |
 | Launcher | `FloatyLauncher.show(sizePreset: x)` | **`Floaty.show(size: x)`** |
 
-1. Bump your app to Flutter 3.44+ and set the iOS deployment target to 15.0.
+1. Bump your app to Flutter 3.47+ and set the iOS deployment target to 15.0.
 2. `FloatyLauncher.show(...)` becomes `Floaty.show(...)`; rename
    `sizePreset:` to `size:`. Every other parameter keeps its name.
    `FloatyLauncher.toggle` becomes `Floaty.toggle`.

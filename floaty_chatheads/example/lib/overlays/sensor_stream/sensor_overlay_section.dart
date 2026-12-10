@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tinted box in the sensor overlay with an icon, a title, an update
 /// count and the section [child] below.
 final class SensorOverlaySection extends StatelessWidget {
   /// Creates a section tinted with [color].
-  const factory SensorOverlaySection({
+  const factory({
     required MaterialColor color,
     required IconData icon,
     required String title,
@@ -13,7 +13,7 @@ final class SensorOverlaySection extends StatelessWidget {
     Key? key,
   }) = SensorOverlaySection._;
 
-  const SensorOverlaySection._({
+  const new _({
     required this.color,
     required this.icon,
     required this.title,

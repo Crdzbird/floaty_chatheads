@@ -14,7 +14,7 @@ part 'gate/floaty_permission_gate_state.dart';
 /// granted. On iOS no permission is needed, so [child] shows right away.
 final class FloatyPermissionGate extends StatefulWidget {
   /// Creates a gate around [child] with [fallback] while not granted.
-  const factory FloatyPermissionGate({
+  const factory({
     required Widget child,
     required Widget fallback,
     Key? key,
@@ -23,7 +23,7 @@ final class FloatyPermissionGate extends StatefulWidget {
     Duration checkInterval,
   }) = FloatyPermissionGate._;
 
-  const FloatyPermissionGate._({
+  const new _({
     required this.child,
     required this.fallback,
     super.key,
@@ -41,11 +41,12 @@ final class FloatyPermissionGate extends StatefulWidget {
   /// Called once when permission is first detected as granted.
   final VoidCallback? onPermissionGranted;
 
-  /// Called when permission is checked and found not granted.
+  /// Called once when permission is first found not granted.
   final VoidCallback? onPermissionDenied;
 
-  /// How often to re-check permission while showing [fallback]. Defaults
-  /// to 1 second; polling stops once permission is granted.
+  /// How often to re-check permission while showing [fallback] and the
+  /// app is in the foreground. Defaults to 1 second; polling stops once
+  /// permission is granted.
   final Duration checkInterval;
 
   @override

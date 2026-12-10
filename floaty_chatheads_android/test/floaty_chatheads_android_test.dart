@@ -10,6 +10,8 @@ void main() {
 
   group('FloatyChatheadsAndroid', () {
     test('can be registered', () {
+      final previous = FloatyChatheadsPlatform.instance;
+      addTearDown(() => FloatyChatheadsPlatform.instance = previous);
       FloatyChatheadsAndroid.registerWith();
       expect(FloatyChatheadsPlatform.instance, isA<FloatyChatheadsAndroid>());
     });

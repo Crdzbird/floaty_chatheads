@@ -14,34 +14,37 @@ void main() {
   });
 
   group('FloatyChannel', () {
-    test('registering and unregistering handlers works', () async {
-      final received = <Map<String, dynamic>>[];
-      FloatyChannel.registerHandler('_floaty_state', received.add);
-      FloatyChannel.ensureListening();
+    test(
+      'unregistered system messages are dropped, not leaked to raw',
+      () async {
+        final received = <Map<String, dynamic>>[];
+        FloatyChannel.registerHandler('_floaty_state', received.add);
+        FloatyChannel.ensureListening();
 
-      await channelSimulateMessage(
-        channelSystemEnvelope('_floaty_state', {
-          'full': true,
-          'data': <String, dynamic>{},
-        }),
-      );
-      expect(received, hasLength(1));
+        await channelSimulateMessage(
+          channelSystemEnvelope('_floaty_state', {
+            'full': true,
+            'data': <String, dynamic>{},
+          }),
+        );
+        expect(received, hasLength(1));
 
-      FloatyChannel.unregisterHandler('_floaty_state');
+        FloatyChannel.unregisterHandler('_floaty_state');
 
-      final rawReceived = <Object?>[];
-      FloatyChannel.rawMessages.listen(rawReceived.add);
+        final rawReceived = <Object?>[];
+        FloatyChannel.rawMessages.listen(rawReceived.add);
 
-      await channelSimulateMessage(
-        channelSystemEnvelope('_floaty_state', {
-          'full': true,
-          'data': <String, dynamic>{},
-        }),
-      );
+        await channelSimulateMessage(
+          channelSystemEnvelope('_floaty_state', {
+            'full': true,
+            'data': <String, dynamic>{},
+          }),
+        );
 
-      expect(received, hasLength(1));
-      expect(rawReceived, hasLength(1));
-    });
+        expect(received, hasLength(1));
+        expect(rawReceived, isEmpty);
+      },
+    );
 
     test('dispose clears all state and allows re-listening', () async {
       FloatyChannel.registerHandler('_floaty_state', (data) {});

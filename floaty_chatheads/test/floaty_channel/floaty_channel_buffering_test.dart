@@ -59,7 +59,7 @@ void main() {
     });
 
     test(
-      'no buffering for previously-registered-then-removed prefix',
+      'drops messages for a previously-registered-then-removed prefix',
       () async {
         FloatyChannel.registerHandler('_floaty_temp', (_) {});
         FloatyChannel.unregisterHandler('_floaty_temp');
@@ -71,7 +71,7 @@ void main() {
         await channelSimulateMessage(
           channelSystemEnvelope('_floaty_temp', {'key': 'val'}),
         );
-        expect(rawReceived, hasLength(1));
+        expect(rawReceived, isEmpty);
 
         final received = <Map<String, dynamic>>[];
         FloatyChannel.registerHandler('_floaty_temp', received.add);

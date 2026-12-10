@@ -7,7 +7,7 @@ final class MockFloatyChatheadsPlatform extends Mock
     with MockPlatformInterfaceMixin
     implements FloatyChatheadsPlatform {
   /// Creates a mock platform.
-  factory MockFloatyChatheadsPlatform() = MockFloatyChatheadsPlatform._;
+  factory() = MockFloatyChatheadsPlatform._;
 
-  MockFloatyChatheadsPlatform._();
+  new _();
 }

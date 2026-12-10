@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One row of the example gallery: how it looks and which page it opens.
 @immutable
 final class GalleryEntry {
   /// Creates a gallery row that opens [page] when tapped.
-  const factory GalleryEntry({
+  const factory({
     required String title,
     required String description,
     required IconData icon,
@@ -12,7 +12,7 @@ final class GalleryEntry {
     required Widget page,
   }) = GalleryEntry._;
 
-  const GalleryEntry._({
+  const new _({
     required this.title,
     required this.description,
     required this.icon,

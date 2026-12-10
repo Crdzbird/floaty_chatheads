@@ -1,7 +1,10 @@
 {
   "version": "0.2",
   "$schema": "https://raw.githubusercontent.com/streetsidesoftware/cspell/main/cspell.schema.json",
-  "dictionaries": ["vgv_allowed", "vgv_forbidden"],
+  "dictionaries": [
+    "vgv_allowed",
+    "vgv_forbidden"
+  ],
   "dictionaryDefinitions": [
     {
       "name": "vgv_allowed",
@@ -16,6 +19,41 @@
   ],
   "useGitignore": true,
   "words": [
-    "fluttium"
+    "androidx",
+    "antipattern",
+    "appops",
+    "ARGB",
+    "backgrounded",
+    "behaviour",
+    "chathead",
+    "chatheads",
+    "Cheaheads",
+    "colocates",
+    "customise",
+    "deintegrate",
+    "Farhan",
+    "fluttium",
+    "foldables",
+    "geolocator",
+    "gradlew",
+    "interruptible",
+    "IPHONEOS",
+    "kotlinx",
+    "latlong",
+    "logcat",
+    "Managment",
+    "nonisolated",
+    "notif",
+    "Optimised",
+    "Parallelised",
+    "Podfile",
+    "podspec",
+    "rasterised",
+    "Rgba",
+    "Saad",
+    "subclassing",
+    "Synchronises",
+    "verygoodcore",
+    "xcprivacy"
   ]
 }

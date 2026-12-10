@@ -1,5 +1,35 @@
 # Changelog
 
+## 3.0.1
+
+Bug-fix release. No public API changes.
+
+- The expanded panel receives every touch, so lists and sliders in the
+  overlay scroll again. Dragging works while collapsed.
+- VoiceOver reaches the panel's contents. The bubble's label and badge
+  text are localizable.
+- Showing the bubble no longer takes keyboard focus from the host app. The
+  overlay becomes key only while expanded and hands focus back on
+  collapse and close.
+- The collapsed window is bubble sized from the first show, so it no
+  longer blocks taps on the host app. Tapping the bubble fires
+  `FloatyOverlay.onTapped` and expands the panel, and a tap outside the
+  expanded panel collapses it, as on Android. The tap is no longer
+  swallowed by the system's own tap recognizers on iOS 27.
+- The overlay receives `onClosed` before its engine is destroyed.
+- The badge keeps its count across show and re-show, stays on the
+  bubble's corner, resets theme colors on each show and scales with
+  Dynamic Type.
+- `flag` (click-through) is applied at show, and `debugMode` prints
+  lifecycle logs.
+- The overlay engine no longer registers a second, window-less copy of the
+  plugin, so main-API calls made from the overlay reach the real window.
+- The message relay answers every message exactly once, so `Floaty.send`
+  completes even when the overlay closes mid-message. The overlay palette
+  is re-sent on the overlay's first answer.
+- Podspec `swift_version` is 6.0, matching the Swift package. Pigeon
+  30.0.4.
+
 ## 3.0.0
 
 > **Breaking release.** Minimum Flutter 3.44 / Dart 3.12, iOS 15, Android

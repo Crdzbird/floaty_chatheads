@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Large circle showing the current counter value; red when above zero.
 final class CounterDisplay extends StatelessWidget {
   /// Creates the display for [count].
-  const factory CounterDisplay({required int count, Key? key}) =
-      CounterDisplay._;
+  const factory({required int count, Key? key}) = CounterDisplay._;
 
-  const CounterDisplay._({required this.count, super.key});
+  const new _({required this.count, super.key});
 
   /// The value to show.
   final int count;

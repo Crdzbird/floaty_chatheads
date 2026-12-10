@@ -1,15 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// One labelled coordinate value, such as `LAT 12.136400`.
 final class GpsCoordRow extends StatelessWidget {
   /// Creates a row showing [label] and [value].
-  const factory GpsCoordRow({
-    required String label,
-    required double value,
-    Key? key,
-  }) = GpsCoordRow._;
+  const factory({required String label, required double value, Key? key}) =
+      GpsCoordRow._;
 
-  const GpsCoordRow._({required this.label, required this.value, super.key});
+  const new _({required this.label, required this.value, super.key});
 
   /// Short axis label.
   final String label;

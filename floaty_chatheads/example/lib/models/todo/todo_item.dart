@@ -1,16 +1,13 @@
 /// A single todo item.
 final class TodoItem {
   /// Creates a task [id] titled [title], open unless [done].
-  const factory TodoItem({
-    required String id,
-    required String title,
-    bool done,
-  }) = TodoItem._;
+  const factory({required String id, required String title, bool done}) =
+      TodoItem._;
 
-  const TodoItem._({required this.id, required this.title, this.done = false});
+  const new _({required this.id, required this.title, this.done = false});
 
   /// Decodes a task from JSON; a missing `done` means open.
-  factory TodoItem.fromJson(Map<String, dynamic> json) => TodoItem(
+  factory fromJson(Map<String, dynamic> json) => TodoItem(
     id: json['id'] as String,
     title: json['title'] as String,
     done: json['done'] as bool? ?? false,

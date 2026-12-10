@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tappable icon in a faint grey circle.
 final class FullscreenRoundIcon extends StatelessWidget {
   /// Creates a round icon button.
-  const factory FullscreenRoundIcon({
+  const factory({
     required IconData icon,
     required Color color,
     required VoidCallback onTap,
     Key? key,
   }) = FullscreenRoundIcon._;
 
-  const FullscreenRoundIcon._({
+  const new _({
     required this.icon,
     required this.color,
     required this.onTap,

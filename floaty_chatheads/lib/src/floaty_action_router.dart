@@ -17,26 +17,22 @@ export 'package:floaty_chatheads/src/actions/queue_overflow_strategy.dart';
 /// On the overlay side, actions are queued while the main app is away.
 final class FloatyActionRouter {
   /// Creates an action router for the main app side.
-  factory FloatyActionRouter({
-    int maxQueueSize,
-    QueueOverflowStrategy overflowStrategy,
-  }) = FloatyActionRouter._main;
+  factory({int maxQueueSize, QueueOverflowStrategy overflowStrategy}) =
+      FloatyActionRouter._main;
 
   /// Creates an action router for the overlay side, queueing up to
   /// [maxQueueSize] actions while the main app is disconnected.
-  factory FloatyActionRouter.overlay({
-    int maxQueueSize,
-    QueueOverflowStrategy overflowStrategy,
-  }) = FloatyActionRouter._overlay;
+  factory overlay({int maxQueueSize, QueueOverflowStrategy overflowStrategy}) =
+      FloatyActionRouter._overlay;
 
-  FloatyActionRouter._main({
+  new _main({
     this.maxQueueSize = 100,
     this.overflowStrategy = QueueOverflowStrategy.dropOldest,
   }) : _isOverlay = false {
     _init();
   }
 
-  FloatyActionRouter._overlay({
+  new _overlay({
     this.maxQueueSize = 100,
     this.overflowStrategy = QueueOverflowStrategy.dropOldest,
   }) : _isOverlay = true {
@@ -92,7 +88,7 @@ final class FloatyActionRouter {
 
   /// Releases resources and unregisters the channel handler.
   Future<void> dispose() async {
-    FloatyChannel.unregisterHandler(_prefix);
+    FloatyChannel.unregisterHandler(_prefix, _handlers.handle);
     await _queue.dispose();
     _handlers.clear();
   }

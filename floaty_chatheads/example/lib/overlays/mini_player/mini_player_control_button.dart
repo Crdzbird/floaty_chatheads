@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A white tappable transport icon in the mini player overlay.
 final class MiniPlayerControlButton extends StatelessWidget {
   /// Creates a button showing [icon] at [size] that calls [onTap].
-  const factory MiniPlayerControlButton({
+  const factory({
     required IconData icon,
     required VoidCallback onTap,
     double size,
     Key? key,
   }) = MiniPlayerControlButton._;
 
-  const MiniPlayerControlButton._({
+  const new _({
     required this.icon,
     required this.onTap,
     this.size = 24,

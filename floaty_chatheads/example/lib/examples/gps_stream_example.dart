@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../utils.dart';
 import 'gps_stream/gps_coord.dart';
@@ -20,9 +20,9 @@ part 'gps_stream/gps_stream_example_state.dart';
 /// pushes them to the overlay through a single one-way proxy stream.
 final class GpsStreamExample extends StatefulWidget {
   /// Creates the GPS proxy stream example page.
-  const factory GpsStreamExample({Key? key}) = GpsStreamExample._;
+  const factory({Key? key}) = GpsStreamExample._;
 
-  const GpsStreamExample._({super.key});
+  const new _({super.key});
 
   @override
   State<GpsStreamExample> createState() => _GpsStreamExampleState();

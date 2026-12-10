@@ -3,16 +3,13 @@ import 'package:floaty_chatheads/floaty_chatheads.dart';
 /// Simulated accelerometer reading.
 final class AccelData {
   /// Creates a reading with the three axis values.
-  const factory AccelData({
-    required double x,
-    required double y,
-    required double z,
-  }) = AccelData._;
+  const factory({required double x, required double y, required double z}) =
+      AccelData._;
 
-  const AccelData._({required this.x, required this.y, required this.z});
+  const new _({required this.x, required this.y, required this.z});
 
   /// Decodes a reading sent over the proxy stream.
-  factory AccelData.fromJson(Map<String, dynamic> json) => AccelData(
+  factory fromJson(Map<String, dynamic> json) => AccelData(
     x: (json['x'] as num).toDouble(),
     y: (json['y'] as num).toDouble(),
     z: (json['z'] as num).toDouble(),

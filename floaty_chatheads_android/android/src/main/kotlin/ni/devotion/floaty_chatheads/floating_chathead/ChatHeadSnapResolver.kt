@@ -44,22 +44,26 @@ internal object ChatHeadSnapResolver {
      * @param currentX  current horizontal position of the chathead (px)
      * @param width     chathead width in px
      */
-    fun resolve(currentX: Double, width: Int): Snap {
-        val metrics = WindowManagerHelper.getScreenSize()
-        val offset = snapOffsetPx()
-        return when (OverlayConfig.snapEdge) {
-            SnapEdge.LEFT ->
-                Snap(-offset.toDouble(), onRight = false)
-            SnapEdge.RIGHT ->
-                Snap(metrics.widthPixels - width + offset.toDouble(), onRight = true)
-            SnapEdge.NONE ->
-                Snap(currentX, onRight = currentX >= metrics.widthPixels / 2)
-            SnapEdge.BOTH ->
-                if (currentX + width / 2 >= metrics.widthPixels / 2) {
-                    Snap(metrics.widthPixels - width + offset.toDouble(), onRight = true)
-                } else {
-                    Snap(-offset.toDouble(), onRight = false)
-                }
+    fun resolve(currentX: Double, width: Int): Snap = resolve(
+        currentX,
+        width,
+        WindowManagerHelper.getScreenSize().widthPixels,
+        snapOffsetPx(),
+        OverlayConfig.snapEdge,
+    )
+
+    /**
+     * Pure form of [resolve] that takes the screen width, the edge offset
+     * from [snapOffsetPx] and the snap edge explicitly.
+     */
+    fun resolve(currentX: Double, width: Int, screenWidth: Int, offset: Int, edge: SnapEdge): Snap {
+        val right = Snap(screenWidth - width + offset.toDouble(), onRight = true)
+        val left = Snap(-offset.toDouble(), onRight = false)
+        return when (edge) {
+            SnapEdge.LEFT -> left
+            SnapEdge.RIGHT -> right
+            SnapEdge.NONE -> Snap(currentX, onRight = currentX >= screenWidth / 2)
+            SnapEdge.BOTH -> if (currentX + width / 2 >= screenWidth / 2) right else left
         }
     }
 }

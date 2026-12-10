@@ -23,7 +23,7 @@ import 'package:floaty_chatheads/src/kit/floaty_kit_members.dart';
 /// to a kit: they register on the same channel prefixes and would collide.
 final class FloatyHostKit<S> with FloatyKitMembers<S> {
   /// Creates the host kit and its components.
-  factory FloatyHostKit({
+  factory({
     required Map<String, dynamic> Function(S state) stateToJson,
     required S Function(Map<String, dynamic> json) stateFromJson,
     required S initialState,
@@ -31,7 +31,7 @@ final class FloatyHostKit<S> with FloatyKitMembers<S> {
     QueueOverflowStrategy overflowStrategy,
   }) = FloatyHostKit<S>._;
 
-  FloatyHostKit._({
+  new _({
     required Map<String, dynamic> Function(S state) stateToJson,
     required S Function(Map<String, dynamic> json) stateFromJson,
     required S initialState,

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../examples/sensor_stream/accel_data.dart';
 import '../examples/sensor_stream/light_data.dart';
@@ -17,9 +17,9 @@ part 'sensor_stream/sensor_stream_overlay_state.dart';
 /// renders both feeds as compact visual indicators.
 final class SensorStreamOverlay extends StatefulWidget {
   /// Creates the sensor monitor overlay.
-  const factory SensorStreamOverlay({Key? key}) = SensorStreamOverlay._;
+  const factory({Key? key}) = SensorStreamOverlay._;
 
-  const SensorStreamOverlay._({super.key});
+  const new _({super.key});
 
   @override
   State<SensorStreamOverlay> createState() => _SensorStreamOverlayState();

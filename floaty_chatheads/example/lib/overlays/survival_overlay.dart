@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:floaty_chatheads/advanced.dart';
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/survival_actions.dart';
 import 'survival/survival_connection_banner.dart';
@@ -22,9 +22,9 @@ part 'survival/survival_overlay_logic.dart';
 /// with an offline fallback, and state sync from the main app.
 final class SurvivalOverlay extends StatelessWidget {
   /// Creates the survival overlay.
-  const factory SurvivalOverlay({Key? key}) = SurvivalOverlay._;
+  const factory({Key? key}) = SurvivalOverlay._;
 
-  const SurvivalOverlay._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

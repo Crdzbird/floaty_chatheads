@@ -18,9 +18,7 @@ import 'package:flutter/services.dart';
 /// the first listener are buffered the same way.
 ///
 /// This class is internal and not exported from the public barrel file.
-final class FloatyChannel {
-  FloatyChannel._();
-
+abstract final class FloatyChannel {
   static const BasicMessageChannel<Object?> _messenger =
       BasicMessageChannel<Object?>(
         FloatyChannels.messenger,
@@ -48,8 +46,13 @@ final class FloatyChannel {
     void Function(Map<String, dynamic> data) handler,
   ) => _registry.register(prefix, handler);
 
-  /// Removes the handler registered for [prefix].
-  static void unregisterHandler(String prefix) => _registry.unregister(prefix);
+  /// Removes the handler registered for [prefix]. When [handler] is given,
+  /// only that handler is removed, so disposing an old instance never
+  /// detaches a newer one.
+  static void unregisterHandler(
+    String prefix, [
+    void Function(Map<String, dynamic> data)? handler,
+  ]) => _registry.unregister(prefix, handler);
 
   /// Attaches the shared message handler. Safe to call more than once.
   static void ensureListening() {

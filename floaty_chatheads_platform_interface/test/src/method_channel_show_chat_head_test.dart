@@ -17,7 +17,10 @@ void main() {
       mockNativeHost(methodChannel, log);
     });
 
-    tearDown(log.clear);
+    tearDown(() {
+      log.clear();
+      resetNativeHost(methodChannel);
+    });
 
     test('showChatHead', () async {
       await methodChannel.showChatHead(const ChatHeadConfig());

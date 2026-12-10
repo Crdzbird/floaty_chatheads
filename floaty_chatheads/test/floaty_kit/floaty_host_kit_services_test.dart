@@ -79,7 +79,7 @@ void main() {
         },
       });
 
-      expect(rawReceived, hasLength(1));
+      expect(rawReceived, isEmpty);
     });
   });
 }

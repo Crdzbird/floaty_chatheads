@@ -17,7 +17,7 @@ part 'controller/floaty_controller_options.dart';
 final class FloatyController extends _FloatyControllerOptions
     with _FloatyControllerBehavior {
   /// Creates a controller; [autoShow] shows the chathead immediately.
-  factory FloatyController({
+  factory({
     String entryPoint,
     String? entryPointLibrary,
     int? contentWidth,
@@ -39,7 +39,7 @@ final class FloatyController extends _FloatyControllerOptions
     SnapConfig? snap,
   }) = FloatyController._;
 
-  FloatyController._({
+  new _({
     super.entryPoint,
     super.entryPointLibrary,
     super.contentWidth,

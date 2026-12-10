@@ -14,22 +14,34 @@ final class BadgeView {
     var backgroundColor: UIColor = .red
     var textColor: UIColor = .white
 
-    /// Current count. `0` hides the badge.
+    /// Current count. `0` hides the badge. Kept across [install] and
+    /// [remove] so a count set before the window exists is not lost.
     private(set) var count: Int = 0
 
-    /// Creates and installs the label on [window]. Subsequent calls
-    /// remove the previous label first.
+    /// Restores the default colors before a new theme is applied.
+    func resetColors() {
+        backgroundColor = .red
+        textColor = .white
+    }
+
+    /// Creates and installs the label on [window] and re-applies the
+    /// current count. Subsequent calls remove the previous label first.
     func install(on window: UIWindow) {
         remove()
         hostWindow = window
 
         let label = UILabel()
         label.textAlignment = .center
-        label.font = UIFont.systemFont(ofSize: 10, weight: .bold)
+        label.font = UIFontMetrics(forTextStyle: .caption2).scaledFont(
+            for: UIFont.systemFont(ofSize: 10, weight: .bold),
+            maximumPointSize: 16,
+        )
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = textColor
         label.backgroundColor = backgroundColor
         label.clipsToBounds = true
         label.isHidden = true
+        label.autoresizingMask = [.flexibleLeftMargin, .flexibleBottomMargin]
 
         let badgeSize: CGFloat = 18
         label.frame = CGRect(
@@ -42,6 +54,7 @@ final class BadgeView {
 
         window.addSubview(label)
         self.label = label
+        setCount(count)
     }
 
     /// Updates the displayed count, resizing for 2+ digit numbers.
@@ -59,10 +72,10 @@ final class BadgeView {
         let displayText = value > 99 ? "99+" : "\(value)"
         label.text = displayText
 
-        let textWidth = (displayText as NSString)
-            .size(withAttributes: [.font: label.font!]).width
-        let badgeWidth = max(18, textWidth + 8)
-        let badgeHeight: CGFloat = 18
+        let textSize = (displayText as NSString)
+            .size(withAttributes: [.font: label.font!])
+        let badgeHeight = max(18, ceil(textSize.height) + 4)
+        let badgeWidth = max(badgeHeight, textSize.width + 8)
         if let window = hostWindow {
             label.frame = CGRect(
                 x: window.frame.width - badgeWidth / 2,
@@ -73,14 +86,20 @@ final class BadgeView {
         }
         label.layer.cornerRadius = badgeHeight / 2
 
-        hostWindow?.accessibilityValue = "\(value) notifications"
+        let format = NSLocalizedString(
+            "%d notifications",
+            comment: "Accessibility value of the chathead badge",
+        )
+        hostWindow?.accessibilityValue = String.localizedStringWithFormat(
+            format,
+            Int32(clamping: value),
+        )
     }
 
-    /// Removes the label from its host window.
+    /// Removes the label from its host window. The count is kept.
     func remove() {
         label?.removeFromSuperview()
         label = nil
         hostWindow = nil
-        count = 0
     }
 }

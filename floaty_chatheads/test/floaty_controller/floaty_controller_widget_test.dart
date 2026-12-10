@@ -87,6 +87,8 @@ void main() {
       expect(fake.showChatHeadCalled, isTrue);
 
       await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      expect(fake.closeChatHeadCalled, isTrue);
     });
   });
 }

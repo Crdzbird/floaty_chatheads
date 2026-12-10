@@ -26,7 +26,7 @@ import 'package:floaty_chatheads/src/kit/floaty_kit_members.dart';
 /// to a kit: they register on the same channel prefixes and would collide.
 final class FloatyOverlayKit<S> with FloatyKitMembers<S> {
   /// Creates the overlay kit and its components.
-  factory FloatyOverlayKit({
+  factory({
     required Map<String, dynamic> Function(S state) stateToJson,
     required S Function(Map<String, dynamic> json) stateFromJson,
     required S initialState,
@@ -35,7 +35,7 @@ final class FloatyOverlayKit<S> with FloatyKitMembers<S> {
     Duration proxyTimeout,
   }) = FloatyOverlayKit<S>._;
 
-  FloatyOverlayKit._({
+  new _({
     required Map<String, dynamic> Function(S state) stateToJson,
     required S Function(Map<String, dynamic> json) stateFromJson,
     required S initialState,

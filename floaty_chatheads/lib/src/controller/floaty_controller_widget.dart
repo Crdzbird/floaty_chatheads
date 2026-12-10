@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:floaty_chatheads/src/floaty_controller.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 import 'package:flutter/widgets.dart';
@@ -12,7 +14,7 @@ part 'floaty_controller_widget_state.dart';
 /// [FloatyControllerWidget.of].
 final class FloatyControllerWidget extends StatefulWidget {
   /// Creates the widget; either [child] or [builder] must be provided.
-  const factory FloatyControllerWidget({
+  const factory({
     Widget? child,
     Widget Function(BuildContext context, FloatyController controller)? builder,
     Key? key,
@@ -26,7 +28,7 @@ final class FloatyControllerWidget extends StatefulWidget {
     SnapConfig? snap,
   }) = FloatyControllerWidget._;
 
-  const FloatyControllerWidget._({
+  const new _({
     this.child,
     this.builder,
     super.key,

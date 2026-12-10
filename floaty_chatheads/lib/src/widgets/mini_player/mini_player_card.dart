@@ -1,7 +1,7 @@
 part of '../floaty_mini_player.dart';
 
 final class _MiniPlayerCard extends StatelessWidget {
-  const _MiniPlayerCard(this.player);
+  const new(this.player);
 
   final FloatyMiniPlayer player;
 

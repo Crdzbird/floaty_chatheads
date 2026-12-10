@@ -7,9 +7,9 @@ import 'package:floaty_chatheads/src/floaty_overlay.dart';
 /// `fake.emitData({'action': 'refresh'})` or `fake.emitTapped('default')`.
 final class FakeOverlayDataSource {
   /// Creates a data source with open broadcast controllers.
-  factory FakeOverlayDataSource() = FakeOverlayDataSource._;
+  factory() = FakeOverlayDataSource._;
 
-  FakeOverlayDataSource._();
+  new _();
 
   /// Stream controller for simulating incoming data.
   final StreamController<Object?> dataController = StreamController.broadcast();

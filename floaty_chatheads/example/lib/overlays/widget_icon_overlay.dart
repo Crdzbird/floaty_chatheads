@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'widget_icon/widget_icon_close_pill.dart';
 
@@ -9,9 +9,9 @@ import 'widget_icon/widget_icon_close_pill.dart';
 /// the chathead is alive.
 final class WidgetIconOverlay extends StatelessWidget {
   /// Creates the widget icon overlay.
-  const factory WidgetIconOverlay({Key? key}) = WidgetIconOverlay._;
+  const factory({Key? key}) = WidgetIconOverlay._;
 
-  const WidgetIconOverlay._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

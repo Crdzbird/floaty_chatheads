@@ -1,19 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A small labeled color circle; grey when [color] is null.
 final class ThemedOverlaySwatch extends StatelessWidget {
   /// Creates a swatch for [color] labeled [label].
-  const factory ThemedOverlaySwatch({
-    required String label,
-    required Color? color,
-    Key? key,
-  }) = ThemedOverlaySwatch._;
+  const factory({required String label, required Color? color, Key? key}) =
+      ThemedOverlaySwatch._;
 
-  const ThemedOverlaySwatch._({
-    required this.label,
-    required this.color,
-    super.key,
-  });
+  const new _({required this.label, required this.color, super.key});
 
   /// Short label under the circle.
   final String label;

@@ -3,13 +3,12 @@ import 'package:floaty_chatheads/floaty_chatheads.dart';
 /// Adds a new task to the list.
 final class AddTodoAction extends FloatyAction {
   /// Creates an action that adds the task [id] titled [title].
-  const factory AddTodoAction({required String id, required String title}) =
-      AddTodoAction._;
+  const factory({required String id, required String title}) = AddTodoAction._;
 
-  const AddTodoAction._({required this.id, required this.title});
+  const new _({required this.id, required this.title});
 
   /// Decodes the action from its JSON payload.
-  factory AddTodoAction.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       AddTodoAction(id: json['id'] as String, title: json['title'] as String);
 
   /// Routing key for this action.

@@ -17,9 +17,7 @@ part 'overlay/overlay_color_palette.dart';
 
 /// Overlay-side API for talking to the main app. Call [setUp] once in the
 /// overlay entry point, or use `FloatyOverlayApp.run`, which does it.
-final class FloatyOverlay {
-  FloatyOverlay._();
-
+abstract final class FloatyOverlay {
   static final FloatyOverlayEvents _events = FloatyOverlayEvents.instance;
   static final FloatyOverlayHostApi _hostApi = FloatyOverlayHost.api;
   static bool _isSetUp = false;

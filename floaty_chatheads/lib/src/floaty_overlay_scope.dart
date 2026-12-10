@@ -27,7 +27,7 @@ part 'overlay_scope/floaty_overlay_scope_state.dart';
 /// through [FloatyOverlayScope.of].
 final class FloatyOverlayScope<S> extends StatefulWidget {
   /// Creates a scope starting from [initialState].
-  const factory FloatyOverlayScope({
+  const factory({
     required Map<String, dynamic> Function(S state) stateToJson,
     required S Function(Map<String, dynamic> json) stateFromJson,
     required S initialState,
@@ -38,7 +38,7 @@ final class FloatyOverlayScope<S> extends StatefulWidget {
     Key? key,
   }) = FloatyOverlayScope<S>._;
 
-  const FloatyOverlayScope._({
+  const new _({
     required this.stateToJson,
     required this.stateFromJson,
     required this.initialState,

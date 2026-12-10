@@ -2,7 +2,7 @@ name: floaty_chatheads_android
 description: >
   Android implementation of floaty_chatheads with SYSTEM_ALERT_WINDOW,
   foreground service, spring physics, theming, and TalkBack accessibility.
-version: 3.0.0
+version: 3.0.1
 homepage: https://github.com/crdzbird/floaty_chatheads
 repository: https://github.com/crdzbird/floaty_chatheads/tree/main/floaty_chatheads_android
 issue_tracker: https://github.com/crdzbird/floaty_chatheads/issues
@@ -26,7 +26,7 @@ flutter:
         dartPluginClass: FloatyChatheadsAndroid
 
 dependencies:
-  floaty_chatheads_platform_interface: ^3.0.0
+  floaty_chatheads_platform_interface: ^3.0.1
   flutter:
     sdk: flutter
   meta: ^1.11.0
@@ -34,6 +34,6 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  pigeon: ^29.0.11
+  pigeon: ^30.0.4
   plugin_platform_interface: ^2.1.8
-  very_good_analysis: ^11.0.0
+  very_good_analysis: ^11.1.0

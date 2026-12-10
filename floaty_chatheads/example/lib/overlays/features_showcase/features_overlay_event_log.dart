@@ -1,14 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Fixed-height lifecycle event log inside the features showcase overlay.
 final class FeaturesOverlayEventLog extends StatelessWidget {
   /// Creates the log for [events], newest first.
-  const factory FeaturesOverlayEventLog({
-    required List<String> events,
-    Key? key,
-  }) = FeaturesOverlayEventLog._;
+  const factory({required List<String> events, Key? key}) =
+      FeaturesOverlayEventLog._;
 
-  const FeaturesOverlayEventLog._({required this.events, super.key});
+  const new _({required this.events, super.key});
 
   /// Log entries, newest first.
   final List<String> events;

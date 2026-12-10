@@ -23,9 +23,8 @@ void main() {
     group('icon animation state', () {
       testWidgets('showChatHead replaces previous animation', (tester) async {
         when(() => platform.showChatHead(any())).thenAnswer((_) async {});
-        when(
-          () => platform.updateChatHeadIcon(any(), any(), any(), any()),
-        ).thenAnswer((_) async {});
+        when(() => platform.updateChatHeadIcon(any(), any(), any(), any()))
+            .thenAnswer((_) async {});
 
         await FloatyChatheads.showChatHead(
           iconBuilder: (_) => const SizedBox(width: 10, height: 10),
