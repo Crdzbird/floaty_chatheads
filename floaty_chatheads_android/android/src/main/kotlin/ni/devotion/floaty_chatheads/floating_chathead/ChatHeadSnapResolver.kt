@@ -66,4 +66,35 @@ internal object ChatHeadSnapResolver {
             SnapEdge.BOTH -> if (currentX + width / 2 >= screenWidth / 2) right else left
         }
     }
+
+    /**
+     * Where a resting bubble of [width] by [height] px at ([x], [y]) goes
+     * when the screen becomes [screen]: back on its snapped side, or kept
+     * inside the screen for [SnapEdge.NONE], and never above or below the
+     * screen.
+     */
+    fun reflow(
+        x: Double,
+        y: Double,
+        width: Int,
+        height: Int,
+        screen: ScreenSize,
+        offset: Int,
+        edge: SnapEdge,
+        onRight: Boolean,
+    ): Snap2D {
+        val maxY = (screen.heightPixels - height).coerceAtLeast(0).toDouble()
+        val newY = y.coerceIn(0.0, maxY)
+        val sideEdge = if (onRight) SnapEdge.RIGHT else SnapEdge.LEFT
+        if (edge != SnapEdge.NONE) {
+            val snap = resolve(x, width, screen.widthPixels, offset, sideEdge)
+            return Snap2D(snap.endX, newY, snap.onRight)
+        }
+        val maxX = (screen.widthPixels - width).coerceAtLeast(0).toDouble()
+        val newX = x.coerceIn(0.0, maxX)
+        return Snap2D(newX, newY, newX + width / 2 >= screen.widthPixels / 2)
+    }
+
+    /** A bubble position and the side it rests on. */
+    data class Snap2D(val x: Double, val y: Double, val onRight: Boolean)
 }

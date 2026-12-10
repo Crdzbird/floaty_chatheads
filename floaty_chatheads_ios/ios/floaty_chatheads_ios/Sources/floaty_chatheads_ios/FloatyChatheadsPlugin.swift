@@ -35,6 +35,17 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
     private let motion = BubbleMotion()
     private let scrim = DismissScrim()
     private let engines = OverlayEngineCache(releaseDelay: FloatyChatheadsPlugin.engineCloseTimeout)
+    private let sceneObserver = SceneObserver()
+
+    /// Bounds the overlay was last laid out in, so a geometry change can
+    /// carry the bubble to the same relative spot in the new bounds.
+    private var layoutBounds: BubbleBounds?
+
+    /// Overlay frame captured just before a geometry change, in the
+    /// coordinate space of [layoutBounds]. UIKit re-expresses window
+    /// frames in the new space during a rotation, so the move is worked
+    /// out from this frame instead.
+    private var frameBeforeGeometryChange: CGRect?
 
     /// Entry point the running overlay engine was started with. A re-show
     /// with the same key reuses the engine instead of cold-starting one.
@@ -190,10 +201,7 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
                 frame.origin.y += oldHeight - contentSize.height
             }
             frame.size = contentSize
-            let screen = screenBounds
-            frame.origin.x = min(max(frame.origin.x, 0), max(screen.width - frame.width, 0))
-            frame.origin.y = min(max(frame.origin.y, 0), max(screen.height - frame.height, 0))
-            window.frame = frame
+            window.frame = currentBounds.clampedPanel(frame)
         }
     }
 
@@ -237,13 +245,17 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
         ]
     }
 
-    private var screenBounds: CGRect {
-        if let scene = UIApplication.shared.connectedScenes
-            .compactMap({ $0 as? UIWindowScene })
-            .first {
-            return scene.screen.bounds
-        }
-        return UIScreen.main.bounds
+    /// Area the overlay may use in its scene right now.
+    private var currentBounds: BubbleBounds {
+        return HostScene.bounds(for: overlayWindow)
+    }
+
+    /// Origin saved by `persistPosition`, or `nil` when none was saved.
+    private func savedPosition() -> CGPoint? {
+        let defaults = UserDefaults.standard
+        guard let x = defaults.object(forKey: Self.positionXKey) as? Double,
+              let y = defaults.object(forKey: Self.positionYKey) as? Double else { return nil }
+        return CGPoint(x: x, y: y)
     }
 
     /// Returns `false` when the overlay engine could not start.
@@ -283,30 +295,17 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
         overlayFlutterApi = FloatyOverlayFlutterApi(binaryMessenger: engine.binaryMessenger)
         relay.attachOverlay(engine.binaryMessenger, palette: config.theme?.overlayPalette)
 
-        let screenBounds = self.screenBounds
-
-        var x: CGFloat
-        var y: CGFloat
-
-        if currentPersistPosition, let savedX = UserDefaults.standard.object(forKey: FloatyChatheadsPlugin.positionXKey) as? CGFloat,
-           let savedY = UserDefaults.standard.object(forKey: FloatyChatheadsPlugin.positionYKey) as? CGFloat {
-            x = savedX
-            y = savedY
-        } else {
-            x = screenBounds.width - bubbleSize.width - CGFloat(currentSnapMargin)
-            y = 80
-        }
-
-        let window: BubbleWindow
-        if let scene = UIApplication.shared.connectedScenes
-            .compactMap({ $0 as? UIWindowScene })
-            .first {
-            window = BubbleWindow(windowScene: scene)
-        } else {
-            window = BubbleWindow()
-        }
-
-        window.frame = CGRect(x: x, y: y, width: bubbleSize.width, height: bubbleSize.height)
+        let scene = HostScene.resolve()
+        let window = scene.map { BubbleWindow(windowScene: $0) } ?? BubbleWindow()
+        let bounds = HostScene.bounds(for: window)
+        let origin = bounds.restored(
+            currentPersistPosition ? savedPosition() : nil,
+            size: bubbleSize,
+            edge: currentSnapEdge,
+            margin: CGFloat(currentSnapMargin)
+        )
+        window.frame = CGRect(origin: origin, size: bubbleSize)
+        layoutBounds = bounds
         window.windowLevel = .alert + 1
         window.rootViewController = flutterVC
         window.backgroundColor = .clear
@@ -339,6 +338,7 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
 
         overlayWindow = window
         isOverlayActive = true
+        observeScene(of: window)
 
         badge.resetColors()
         if let theme = config.theme {
@@ -350,7 +350,7 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
         EntranceAnimator.apply(
             to: window,
             animation: config.entranceAnimation,
-            screenWidth: screenBounds.width,
+            screenWidth: bounds.container.maxX,
             motion: motion,
         )
         debugLog("show entryPoint=\(config.entryPoint) flag=\(config.flag)")
@@ -448,6 +448,8 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
 
     /// Removes the overlay window but keeps the engine running.
     private func tearDownWindow() {
+        sceneObserver.stop()
+        layoutBounds = nil
         returnKeyFocus(from: overlayWindow)
         scrim.hide()
         motion.cancel()
@@ -480,35 +482,19 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
     /// release [velocity], aiming where a fling would coast. Returns the
     /// resting origin.
     private func snapToEdge(window: UIWindow, velocity: CGPoint) -> CGPoint {
-        let screen = screenBounds
-        let margin = CGFloat(currentSnapMargin)
-        var origin = window.frame.origin
+        let bounds = currentBounds
+        layoutBounds = bounds
+        var projected = window.frame.origin
         if currentSnapEdge != .none {
-            origin.x += BubbleMotion.projectedDistance(velocity.x)
-            origin.y += BubbleMotion.projectedDistance(velocity.y)
+            projected.x += BubbleMotion.projectedDistance(velocity.x)
+            projected.y += BubbleMotion.projectedDistance(velocity.y)
         }
-
-        origin.y = max(0, min(origin.y, screen.height - window.frame.height))
-
-        switch currentSnapEdge {
-        case .both:
-            let midX = origin.x + window.frame.width / 2
-            if midX < screen.width / 2 {
-                origin.x = margin
-            } else {
-                origin.x = screen.width - window.frame.width - margin
-            }
-
-        case .left:
-            origin.x = margin
-
-        case .right:
-            origin.x = screen.width - window.frame.width - margin
-
-        case .none:
-            origin.x = max(0, min(origin.x, screen.width - window.frame.width))
-        }
-
+        let origin = bounds.snapped(
+            projected,
+            size: window.frame.size,
+            edge: currentSnapEdge,
+            margin: CGFloat(currentSnapMargin)
+        )
         if currentPersistPosition {
             savePosition(origin)
         }
@@ -577,25 +563,89 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
     /// when the panel fits under the bubble, otherwise above.
     private func resolveAnchor(forBubble bubbleFrame: CGRect) -> PanelAnchorMessage {
         guard currentPanelAnchor == .auto else { return currentPanelAnchor }
-        let fitsBelow =
-            bubbleFrame.maxY + Self.panelGap + contentSize.height <= screenBounds.height
+        let fitsBelow = currentBounds.fitsBelow(
+            bubble: bubbleFrame,
+            height: contentSize.height,
+            gap: Self.panelGap
+        )
         return fitsBelow ? .below : .above
     }
 
     /// Panel frame glued to the bubble on the [effectiveAnchor] side,
-    /// clamped so the panel never leaves the screen.
+    /// clamped so the panel stays inside the safe area.
     private func anchoredPanelFrame(forBubble bubbleFrame: CGRect) -> CGRect {
-        let screen = screenBounds
-        let rawY: CGFloat
-        switch effectiveAnchor {
-        case .above:
-            rawY = bubbleFrame.minY - Self.panelGap - contentSize.height
-        case .below, .auto:
-            rawY = bubbleFrame.maxY + Self.panelGap
+        return currentBounds.panelFrame(
+            bubble: bubbleFrame,
+            content: contentSize,
+            above: effectiveAnchor == .above,
+            gap: Self.panelGap
+        )
+    }
+
+    /// Watches the scene [window] lives in for geometry changes and for
+    /// the scene disconnecting.
+    private func observeScene(of window: UIWindow) {
+        guard let scene = window.windowScene else { return }
+        sceneObserver.start(
+            scene,
+            onWillChange: { [weak self] in self?.captureFrameBeforeGeometryChange() },
+            onGeometry: { [weak self] in self?.handleGeometryChange() },
+            onDisconnect: { [weak self] in self?.handleSceneDisconnect() }
+        )
+    }
+
+    /// Closes the overlay when its scene goes away with its windows.
+    private func handleSceneDisconnect() {
+        debugLog("scene disconnected")
+        destroyOverlayWindow()
+    }
+
+    /// Remembers where the overlay is before UIKit moves it into the new
+    /// coordinate space. Keeps the first capture until it is used.
+    private func captureFrameBeforeGeometryChange() {
+        guard frameBeforeGeometryChange == nil, let window = overlayWindow else { return }
+        frameBeforeGeometryChange = window.frame
+    }
+
+    /// Carries the overlay to the same relative spot in the new bounds
+    /// after a rotation or a Split View or Stage Manager resize.
+    private func handleGeometryChange() {
+        let before = frameBeforeGeometryChange
+        frameBeforeGeometryChange = nil
+        guard let window = overlayWindow, let old = layoutBounds else { return }
+        let bounds = currentBounds
+        guard bounds != old else { return }
+        layoutBounds = bounds
+        debugLog("geometry changed to \(bounds.area)")
+        motion.cancel()
+        scrim.fitScene()
+        let frame = before ?? window.frame
+        guard isExpanded else {
+            window.frame.origin = rehomedBubble(frame.origin, from: old, to: bounds)
+            if currentPersistPosition { savePosition(window.frame.origin) }
+            return
         }
-        let x = min(max(bubbleFrame.maxX - contentSize.width, 0), max(screen.width - contentSize.width, 0))
-        let y = min(max(rawY, 0), max(screen.height - contentSize.height, 0))
-        return CGRect(x: x, y: y, width: contentSize.width, height: contentSize.height)
+        guard let bubbleOrigin = collapsedOrigin else {
+            let origin = bounds.rehomed(frame.origin, size: frame.size, from: old)
+            window.frame = bounds.clampedPanel(CGRect(origin: origin, size: contentSize))
+            return
+        }
+        let origin = rehomedBubble(bubbleOrigin, from: old, to: bounds)
+        collapsedOrigin = origin
+        let bubble = CGRect(origin: origin, size: bubbleSize)
+        effectiveAnchor = resolveAnchor(forBubble: bubble)
+        window.frame = anchoredPanelFrame(forBubble: bubble)
+    }
+
+    /// Bubble [origin] moved from [old] to [new] bounds and snapped to
+    /// its edge there.
+    private func rehomedBubble(_ origin: CGPoint, from old: BubbleBounds, to new: BubbleBounds) -> CGPoint {
+        return new.snapped(
+            new.rehomed(origin, size: bubbleSize, from: old),
+            size: bubbleSize,
+            edge: currentSnapEdge,
+            margin: CGFloat(currentSnapMargin)
+        )
     }
 
     /// Handles the drag gesture. It is `nonisolated` so the ObjC gesture

@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
@@ -25,6 +26,7 @@ import ni.devotion.floaty_chatheads.generated.FloatyOverlayFlutterApi
 import ni.devotion.floaty_chatheads.generated.FloatyOverlayHostApi
 import ni.devotion.floaty_chatheads.utils.Constants
 import ni.devotion.floaty_chatheads.utils.NotificationVisibility
+import ni.devotion.floaty_chatheads.utils.ContentSizeResolver
 import ni.devotion.floaty_chatheads.utils.OverlayConfig
 import java.nio.ByteBuffer
 
@@ -336,18 +338,7 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
         val cw = OverlayConfig.contentWidth
         val ch = OverlayConfig.contentHeight
         if (cw != null || ch != null) {
-            val w = when {
-                cw == null -> ViewGroup.LayoutParams.WRAP_CONTENT
-                cw <= 0    -> ViewGroup.LayoutParams.MATCH_PARENT
-                else       -> WindowManagerHelper.dpToPx(cw.toFloat())
-            }
-            val h = when {
-                ch == null -> ViewGroup.LayoutParams.WRAP_CONTENT
-                ch == -2   -> WindowManagerHelper.getScreenSize().heightPixels / 2
-                ch <= 0    -> ViewGroup.LayoutParams.MATCH_PARENT
-                else       -> WindowManagerHelper.dpToPx(ch.toFloat())
-            }
-            chatHeads?.content?.setContentSize(w, h)
+            applyContentSize(cw, ch)
         }
         OverlayConfig.logD {
             "createWindow() done. " +
@@ -520,19 +511,34 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
         }
 
     override fun resizeContent(width: Long, height: Long) {
-        chatHeads?.content?.let { panel ->
-            val w = if (width <= 0) {
-                ViewGroup.LayoutParams.MATCH_PARENT
-            } else {
-                WindowManagerHelper.dpToPx(width.toFloat())
-            }
-            val h = if (height <= 0) {
-                ViewGroup.LayoutParams.MATCH_PARENT
-            } else {
-                WindowManagerHelper.dpToPx(height.toFloat())
-            }
-            panel.setContentSize(w, h)
+        OverlayConfig.contentWidth = width.toInt()
+        OverlayConfig.contentHeight = height.toInt()
+        applyContentSize(width.toInt(), height.toInt())
+    }
+
+    /**
+     * Sizes the content panel from Dart content sizes, see
+     * [ContentSizeResolver]; half-screen values follow the current screen.
+     */
+    private fun applyContentSize(width: Int?, height: Int?) {
+        val screen = WindowManagerHelper.getScreenSize()
+        val dp = { value: Int -> WindowManagerHelper.dpToPx(value.toFloat()) }
+        chatHeads?.content?.setContentSize(
+            ContentSizeResolver.resolve(width, screen.widthPixels, dp),
+            ContentSizeResolver.resolve(height, screen.heightPixels, dp),
+        )
+    }
+
+    /** Re-applies half-screen sizes and re-places the bubbles after a rotation or resize. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val heads = chatHeads ?: return
+        val cw = OverlayConfig.contentWidth
+        val ch = OverlayConfig.contentHeight
+        if (cw == ContentSizeResolver.HALF_SCREEN || ch == ContentSizeResolver.HALF_SCREEN) {
+            applyContentSize(cw, ch)
         }
+        heads.onScreenChanged()
     }
 
     /** Accepts overlay window flag updates; currently a no-op. */

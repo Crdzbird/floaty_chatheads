@@ -73,6 +73,9 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
 
     /** Runs this window's delayed work; cleared in [cleanup]. */
     private val uiHandler = Handler(Looper.getMainLooper())
+
+    /** Pops the overlay's routes, then collapses, on Back while expanded. */
+    private val backHandler = OverlayBackHandler(this) { if (toggled) collapse() }
     private val sleepCheck = Runnable { sleepIfIdle() }
 
     /** True while the root is GONE because the overlay is collapsed and idle. */
@@ -161,6 +164,74 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
             }
             return@setOnTouchListener false
         }
+    }
+
+    /**
+     * Re-places the bubbles after a rotation or window resize. The root
+     * is shown so it is laid out at the new size, and [onSizeChanged]
+     * then moves the bubbles.
+     */
+    fun onScreenChanged() {
+        if (topChatHead == null) return
+        wake()
+        requestLayout()
+        scheduleSleepCheck()
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (toggled && backHandler.onKey(event)) return true
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        content.fitTo(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.getSize(heightMeasureSpec))
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        if (oldw <= 0 || oldh <= 0) return
+        post(::reflow)
+    }
+
+    /**
+     * Fits the bubbles to the current view size: a collapsed bubble goes
+     * back to its side inside the view, an expanded row and panel are laid
+     * out again.
+     */
+    private fun reflow() {
+        val top = topChatHead ?: return
+        if (toggled) return relayoutExpanded(top)
+        if (moving || width <= 0 || height <= 0) return
+        val target = ChatHeadSnapResolver.reflow(
+            top.springX.currentValue,
+            top.springY.currentValue,
+            top.width,
+            top.height,
+            ScreenSize(width, height),
+            ChatHeadSnapResolver.snapOffsetPx(),
+            OverlayConfig.snapEdge,
+            isOnRight,
+        )
+        isOnRight = target.onRight
+        initialY = target.y.toFloat()
+        top.springX.currentValue = target.x
+        top.springY.currentValue = target.y
+        positionDirty = true
+        onBubbleChanged(contentChanged = false)
+        onHeadAtRest(top)
+    }
+
+    /** Moves the expanded row and the panel to fit the current overlay size. */
+    private fun relayoutExpanded(top: ChatHead) {
+        if (!toggled) return
+        effectiveAnchor = resolveAnchor()
+        val rowY = expandedRowY()
+        chatHeads.forEachIndexed { index, it ->
+            it.springY.endValue = rowY
+            it.springX.endValue = expandedRowX(index, it.width)
+        }
+        positionPanel(top, atTarget = true)
     }
 
     fun setTop(chatHead: ChatHead) {
@@ -326,6 +397,7 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
             it.isActive = false
         }
         content.hideContent()
+        backHandler.unregister()
         setExpandedTouchRouting(expanded = false)
         redrawBubbles()
 
@@ -441,6 +513,7 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
      */
     fun cleanup() {
         uiHandler.removeCallbacksAndMessages(null)
+        backHandler.unregister()
         debugOverlayView?.stop()
         debugOverlayView = null
         destroySpringChains()
@@ -494,6 +567,7 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
             it.springX.endValue = expandedRowX(index, it.width)
         }
         setExpandedTouchRouting(expanded = true)
+        backHandler.register()
         redrawBubbles()
         val top = topChatHead!!
         top.isActive = true
@@ -681,12 +755,18 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
         }
     }
 
-    /** Places the panel next to [anchor] for the resolved panel anchor. */
-    private fun positionPanel(anchor: ChatHead) {
+    /**
+     * Places the panel next to [anchor] for the resolved panel anchor, at
+     * the bubble's current position or, with [atTarget], where its springs
+     * are heading.
+     */
+    private fun positionPanel(anchor: ChatHead, atTarget: Boolean = false) {
         val panelWidth = contentWidthPx()
         val panelHeight = contentHeightPx()
-        val bubbleX = anchor.springX.currentValue.toFloat()
-        val bubbleY = anchor.springY.currentValue.toFloat()
+        val x = if (atTarget) anchor.springX.endValue else anchor.springX.currentValue
+        val y = if (atTarget) anchor.springY.endValue else anchor.springY.currentValue
+        val bubbleX = x.toFloat()
+        val bubbleY = y.toFloat()
         val rawX = bubbleX + anchor.width - panelWidth
         val maxX = (overlayWidthPx() - panelWidth).toFloat().coerceAtLeast(0f)
         val rawY = when (effectiveAnchor) {

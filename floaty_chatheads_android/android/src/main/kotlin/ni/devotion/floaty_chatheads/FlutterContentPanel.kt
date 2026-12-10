@@ -13,6 +13,7 @@ import io.flutter.embedding.android.FlutterTextureView
 import io.flutter.embedding.android.FlutterView
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.renderer.FlutterUiDisplayListener
+import ni.devotion.floaty_chatheads.floating_chathead.ChatHeads
 import ni.devotion.floaty_chatheads.floating_chathead.SpringConfigs
 import ni.devotion.floaty_chatheads.utils.OverlayConfig
 
@@ -96,8 +97,8 @@ class FlutterContentPanel(
         val tw = targetWidthPx
         val th = targetHeightPx
         if (tw != null && tw > 0 && th != null && th > 0) {
-            val wSpec = MeasureSpec.makeMeasureSpec(tw, MeasureSpec.EXACTLY)
-            val hSpec = MeasureSpec.makeMeasureSpec(th, MeasureSpec.EXACTLY)
+            val wSpec = MeasureSpec.makeMeasureSpec(fit(tw, maxWidthPx), MeasureSpec.EXACTLY)
+            val hSpec = MeasureSpec.makeMeasureSpec(fit(th, maxHeightPx), MeasureSpec.EXACTLY)
             OverlayConfig.logD {
                 "onMeasure() FORCING tw=$tw, th=$th (incoming: " +
                     "${MeasureSpec.getSize(widthMeasureSpec)}x${MeasureSpec.getSize(heightMeasureSpec)})"
@@ -107,6 +108,25 @@ class FlutterContentPanel(
             super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         }
     }
+
+    private var maxWidthPx = 0
+    private var maxHeightPx = 0
+
+    /**
+     * Caps the panel to an overlay of [width] by [height] px, leaving room
+     * for the expanded bubble row, so a panel larger than the screen (for
+     * example after a rotation) is shrunk instead of covering the row.
+     */
+    fun fitTo(width: Int, height: Int) {
+        val row = ChatHeads.CHAT_HEAD_SIZE + 2 * ChatHeads.CHAT_HEAD_EXPANDED_MARGIN_TOP.toInt()
+        val maxHeight = (height - row).coerceAtLeast(row)
+        maxWidthPx = width
+        maxHeightPx = maxHeight
+    }
+
+    /** [size] capped to [available] when it is known. */
+    private fun fit(size: Int, available: Int): Int =
+        if (available > 0) size.coerceAtMost(available) else size
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
