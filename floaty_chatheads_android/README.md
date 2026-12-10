@@ -9,7 +9,8 @@ The Android implementation of [`floaty_chatheads`][main_link], the successor to
 ## Features
 
 - `SYSTEM_ALERT_WINDOW` overlay with foreground service
-- Facebook Rebound spring physics for drag and snap animations
+- Built-in spring physics (Origami tuning, as in Facebook Rebound) for drag
+  and snap animations
 - Pigeon-generated type-safe communication between Dart and Kotlin
 - Theming: badge colors, bubble border, shadow, close tint, overlay palette
 - Size presets: `compact`, `card`, `halfScreen`, `fullScreen`

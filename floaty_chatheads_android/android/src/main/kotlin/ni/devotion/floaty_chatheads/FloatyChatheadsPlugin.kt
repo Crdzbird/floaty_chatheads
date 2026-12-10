@@ -37,6 +37,7 @@ import ni.devotion.floaty_chatheads.services.ConfigPersistence
 import ni.devotion.floaty_chatheads.services.FloatyContentJobService
 import ni.devotion.floaty_chatheads.services.IconFrame
 import ni.devotion.floaty_chatheads.services.IconFrameRenderer
+import ni.devotion.floaty_chatheads.services.MainEngineElection
 import ni.devotion.floaty_chatheads.services.MessageBytes
 import ni.devotion.floaty_chatheads.services.OverlayEngineManager
 import ni.devotion.floaty_chatheads.services.OverlayIconLoader
@@ -60,12 +61,15 @@ class FloatyChatheadsPlugin :
     companion object {
         var isServiceRunning = false
 
+        /** Chooses the plugin instance that serves the main app. */
+        private val election = MainEngineElection<FloatyChatheadsPlugin>()
+
         /**
-         * The currently attached plugin instance. Used by the service
+         * The plugin instance serving the main app. Used by the service
          * to forward overlay messages to the main Dart side.
          */
-        var activeInstance: FloatyChatheadsPlugin? = null
-            private set
+        val activeInstance: FloatyChatheadsPlugin?
+            get() = election.active
     }
 
     private var activity: Activity? = null
@@ -120,32 +124,60 @@ class FloatyChatheadsPlugin :
     private var pendingConnectionSignal = false
 
     /**
-     * True when this plugin instance is attached to the **main** engine.
-     * When [io.flutter.embedding.engine.FlutterEngineGroup.createAndRunEngine]
-     * creates the overlay engine it auto-registers all plugins, including
-     * this one.  The overlay instance must NOT overwrite [activeInstance]
-     * or [mainMessenger], since doing so would cause overlay to main messages to
-     * loop back to the overlay instead of reaching the main Dart side.
-     */
-    private var isMainEnginePlugin = false
-
-    /**
-     * Sets up the host API and the main to overlay messenger relay. Only
-     * the first attachment (the main engine) does this; attachments from
-     * the overlay engine, including restore after death, are ignored.
-     * When the service is already running, the relay is wired but the
-     * `connected:true` signal is deferred until [isChatHeadActive].
+     * Records the engine attachment. Attachments from the overlay engine
+     * are ignored; the others take part in [MainEngineElection], and the
+     * chosen instance sets up the host API and the main to overlay relay.
      */
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-        if (activeInstance != null || OverlayEngineManager.creatingOverlayEngine) {
-            return
-        }
-
-        isMainEnginePlugin = true
+        if (OverlayEngineManager.creatingOverlayEngine) return
         flutterPluginBinding = binding
         context = binding.applicationContext
+        applyElection(election.engineAttached(this))
+    }
+
+    override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        applyElection(election.engineDetached(this))
+        flutterPluginBinding = null
+    }
+
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        activity = binding.activity
+        binding.addActivityResultListener(this)
+        applyElection(election.activityAttached(this))
+    }
+
+    override fun onDetachedFromActivity() {
+        activity = null
+        election.activityDetached(this)
+    }
+
+    override fun onReattachedToActivityForConfigChanges(
+        binding: ActivityPluginBinding,
+    ) {
+        activity = binding.activity
+        binding.addActivityResultListener(this)
+        applyElection(election.activityAttached(this))
+    }
+
+    override fun onDetachedFromActivityForConfigChanges() {
+        activity = null
+    }
+
+    private fun applyElection(change: MainEngineElection.Change<FloatyChatheadsPlugin>?) {
+        if (change == null) return
+        change.old?.stopServing(notifyOverlay = change.new == null)
+        change.new?.startServing()
+    }
+
+    /**
+     * Sets up the host API and the main to overlay relay on this
+     * instance's engine. When the service is already running, the relay
+     * is wired but the `connected:true` signal is deferred until
+     * [isChatHeadActive].
+     */
+    private fun startServing() {
+        val binding = flutterPluginBinding ?: return
         pluginScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-        activeInstance = this
         FloatyHostApi.setUp(binding.binaryMessenger, this)
 
         mainBinaryMessenger = binding.binaryMessenger
@@ -171,42 +203,22 @@ class FloatyChatheadsPlugin :
         }
     }
 
-    override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-        if (!isMainEnginePlugin) return
-
+    /**
+     * Removes this instance's host API and relay. With [notifyOverlay]
+     * the overlay is told that the main app disconnected.
+     */
+    private fun stopServing(notifyOverlay: Boolean) {
+        val binding = flutterPluginBinding ?: return
         FloatyHostApi.setUp(binding.binaryMessenger, null)
         binding.binaryMessenger.setMessageHandler(Constants.MESSENGER_TAG, null)
         mainMessenger = null
         mainBinaryMessenger = null
         mainReplies.completeAll(null)
-        activeInstance = null
-        flutterPluginBinding = null
-        isMainEnginePlugin = false
         pendingConnectionSignal = false
         removeAutoLaunchCallbacks()
         pluginScope.cancel()
 
-        FloatyContentJobService.instance?.onMainAppDisconnected()
-    }
-
-    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
-        activity = binding.activity
-        binding.addActivityResultListener(this)
-    }
-
-    override fun onDetachedFromActivity() {
-        activity = null
-    }
-
-    override fun onReattachedToActivityForConfigChanges(
-        binding: ActivityPluginBinding,
-    ) {
-        activity = binding.activity
-        binding.addActivityResultListener(this)
-    }
-
-    override fun onDetachedFromActivityForConfigChanges() {
-        activity = null
+        if (notifyOverlay) FloatyContentJobService.instance?.onMainAppDisconnected()
     }
 
     /**

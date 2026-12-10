@@ -1,5 +1,32 @@
 # Changelog
 
+## 3.2.0
+
+Platform robustness release. No API changes; upgrade all four packages
+together.
+
+- The bubble and the expanded panel stay on screen through rotation,
+  foldable and multi-window resizes, on Android and on iOS 16 and later.
+  A collapsed bubble returns to its edge, and an expanded panel that no
+  longer fits is shrunk instead of covering the bubble.
+- Back while the panel is expanded on Android pops the overlay's own
+  routes first and collapses the panel when there is nothing left to
+  pop. It works with predictive back on Android 13 and later.
+- On Android a headless engine that starts first, such as a push
+  notification or background isolate, no longer keeps the main app's
+  role once the app's UI engine attaches to an Activity.
+- On iOS the overlay uses the host app's own scene and its safe area, a
+  position saved with `persistPosition` is checked against the current
+  screen, and the overlay closes cleanly when its scene disconnects.
+- `FloatyOverlay.resizeContent` accepts the same values as
+  `ContentSizePreset` on both platforms: -2 is half of the screen, and 0
+  or less fills it. On iOS these values used to give a broken panel size.
+- Android and iOS details are in `floaty_chatheads_android` 3.2.0 and
+  `floaty_chatheads_ios` 3.2.0.
+- The minimum is Flutter 3.47 and Dart 3.13. Material widgets come from
+  the material_ui package, which replaces the deprecated
+  `package:flutter/material.dart`.
+
 ## 3.1.0
 
 Latency and performance release. No breaking API changes; all four

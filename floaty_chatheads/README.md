@@ -399,6 +399,8 @@ implementations differ due to OS-level constraints:
 | **Accessibility** | Full TalkBack support | VoiceOver bubble label, badge value and panel contents |
 | **Dragging** | Spring physics touch handler | `UIPanGestureRecognizer` |
 | **Position persistence** | Supported | Supported (`UserDefaults`) |
+| **Rotation and resizes** | Bubble re-snaps, panel re-laid out and shrunk to fit | Same on iOS 16+, inside the safe area |
+| **Back while expanded** | Pops overlay routes, then collapses (predictive back on API 33+) | N/A |
 | **Foreground service** | Persists across app switches | N/A (app-level window) |
 | **Overlay survival** | Survives app death (service-owned engine) | N/A |
 | **Bidirectional messaging** | Yes | Yes |
@@ -1421,8 +1423,10 @@ It is a **complete rewrite**, not a drop-in upgrade.
   This project draws significant inspiration from `flutter_overlay_window` for the
   approach to hosting Flutter widgets inside system overlay windows.
 
-- **[Facebook Rebound](https://github.com/facebookarchive/rebound)**: spring physics
-  library used for chathead snapping and drag animations on Android.
+- **[Facebook Rebound](https://github.com/facebookarchive/rebound)**: the Android
+  bubble springs keep Rebound's Origami tension, friction, bounciness and speed
+  tuning. The plugin used the library until 3.2.0 and now runs its own small
+  spring solver with the same tuning.
 
 - **[Very Good CLI](https://github.com/VeryGoodOpenSource/very_good_cli)**: project
   scaffolding and federated plugin structure generated with Very Good CLI.

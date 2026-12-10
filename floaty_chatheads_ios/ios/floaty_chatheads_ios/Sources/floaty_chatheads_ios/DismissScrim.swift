@@ -20,7 +20,7 @@ final class DismissScrim: NSObject {
         } else {
             scrim = UIWindow(frame: overlay.screen.bounds)
         }
-        scrim.frame = scrim.screen.bounds
+        scrim.frame = Self.fullFrame(of: scrim)
         scrim.windowLevel = UIWindow.Level(rawValue: overlay.windowLevel.rawValue - 1)
         scrim.backgroundColor = .clear
         scrim.rootViewController = UIViewController()
@@ -31,6 +31,17 @@ final class DismissScrim: NSObject {
         scrim.isHidden = false
         window = scrim
         self.onTap = onTap
+    }
+
+    /// Resizes the scrim to its scene after a geometry change.
+    func fitScene() {
+        guard let window else { return }
+        window.frame = Self.fullFrame(of: window)
+    }
+
+    /// Bounds of [window]'s scene, or of its screen without one.
+    private static func fullFrame(of window: UIWindow) -> CGRect {
+        return window.windowScene?.coordinateSpace.bounds ?? window.screen.bounds
     }
 
     /// Removes the scrim.

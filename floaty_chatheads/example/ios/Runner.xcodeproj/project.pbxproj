@@ -10,6 +10,7 @@
 		11924567194AF73D87A541FC /* ColorDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F353777487A7EFC46025D375 /* ColorDecodingTests.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		1D69696C229450BE0793EC2B /* BadgeViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24D07B8F448F38F3C530E919 /* BadgeViewTests.swift */; };
+		5E0A7C3B9D2F41A68B1C4D20 /* BubbleBoundsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1B8D4CAE3052B79C2D5E31 /* BubbleBoundsTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		528C45CD090642D7F170D7DC /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F8D73DC70511A9F57BA4116E /* Foundation.framework */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
@@ -49,6 +50,7 @@
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		207975065C1C25A3F9489E4E /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		24D07B8F448F38F3C530E919 /* BadgeViewTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BadgeViewTests.swift; sourceTree = "<group>"; };
+		6F1B8D4CAE3052B79C2D5E31 /* BubbleBoundsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BubbleBoundsTests.swift; sourceTree = "<group>"; };
 		37B91E8E7D53E838E3E233F9 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
@@ -103,6 +105,7 @@
 			isa = PBXGroup;
 			children = (
 				24D07B8F448F38F3C530E919 /* BadgeViewTests.swift */,
+				6F1B8D4CAE3052B79C2D5E31 /* BubbleBoundsTests.swift */,
 				F353777487A7EFC46025D375 /* ColorDecodingTests.swift */,
 			);
 			name = RunnerTests;
@@ -343,6 +346,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1D69696C229450BE0793EC2B /* BadgeViewTests.swift in Sources */,
+				5E0A7C3B9D2F41A68B1C4D20 /* BubbleBoundsTests.swift in Sources */,
 				11924567194AF73D87A541FC /* ColorDecodingTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
