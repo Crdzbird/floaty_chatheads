@@ -41,21 +41,22 @@ void main() {
     test('passes all config options', () async {
       const theme = ChatHeadTheme(badgeColor: 0xFFFF0000);
       final controller = FloatyController(
-        entryPoint: 'custom',
-        assets: const ChatHeadAssets(
-          icon: IconSource.asset('assets/icon.png'),
-          closeIcon: IconSource.asset('assets/close.png'),
-          closeBackground: IconSource.asset('assets/closeBg.png'),
+        options: const FloatyOptions(
+          entryPoint: 'custom',
+          assets: ChatHeadAssets(
+            icon: IconSource.asset('assets/icon.png'),
+            closeIcon: IconSource.asset('assets/close.png'),
+            closeBackground: IconSource.asset('assets/closeBg.png'),
+          ),
+          theme: theme,
+          debugMode: true,
+          snap: SnapConfig(
+            edge: SnapEdge.left,
+            margin: 5,
+            persistPosition: true,
+          ),
+          entranceAnimation: EntranceAnimation.pop,
         ),
-        sizePreset: ContentSizePreset.card,
-        theme: theme,
-        debugMode: true,
-        snap: const SnapConfig(
-          edge: SnapEdge.left,
-          margin: 5,
-          persistPosition: true,
-        ),
-        entranceAnimation: EntranceAnimation.pop,
       );
 
       await controller.show();

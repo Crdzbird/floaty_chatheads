@@ -153,8 +153,8 @@ With `loop: true` one cycle is rendered once and the Android bubble
 repeats it natively, so no frames cross the channel while it spins. Use
 it when the icon depends only on the animation value. Without `loop`,
 frames are rendered and sent at `fps` for as long as the animation runs.
-`FloatyChatheads.stopIconAnimation()`, `startIconAnimation()` and
-`isIconAnimating` control a running animation.
+`Floaty.stopIconAnimation()`, `Floaty.startIconAnimation()` and
+`Floaty.isIconAnimating` control a running animation.
 
 The close target can be a widget too:
 
@@ -212,6 +212,24 @@ const imageIcons = FloatyOptions(
 `IconSource.bytes(Uint8List)` takes encoded image bytes, and
 `widgetToIconSource(widget, size: 80)` renders a widget into one.
 `IconSource.network` needs the `INTERNET` permission in release builds.
+
+To change the icon of a visible bubble yourself, render a widget with
+`FloatyWidgetRenderer` from `package:floaty_chatheads/advanced.dart` and
+pass the pixels to `Floaty.updateIcon`:
+
+```dart
+Future<void> showUnreadIcon(int unread) async {
+  final image = await FloatyWidgetRenderer.toRgbaByteData(
+    CircleAvatar(child: Text('$unread')),
+    size: 80,
+  );
+  await Floaty.updateIcon(
+    rgbaBytes: image.bytes.buffer.asUint8List(),
+    width: image.width,
+    height: image.height,
+  );
+}
+```
 
 iOS does not use any of these: its collapsed bubble is the overlay's
 own Flutter view. Draw the bubble there with `FloatyBubble`, see the
@@ -272,6 +290,9 @@ numbers are in [benchmarks.md](benchmarks.md).
 | `Floaty.updateBadge(count)` | Sets the badge number; `0` hides it. |
 | `Floaty.onClosed` | Emits the chathead ID when the overlay closes, natively or by itself. |
 | `Floaty.ensurePermission()` | Checks the overlay permission and asks for it when needed. |
+| `Floaty.checkPermission()` / `Floaty.requestPermission()` | Checks, or asks for, the overlay permission on its own. Always `true` on iOS. |
+| `Floaty.updateIcon(rgbaBytes:, width:, height:)` | Replaces the bubble icon with raw RGBA pixels (Android). |
+| `Floaty.startIconAnimation()` / `Floaty.stopIconAnimation()` | Starts or pauses the animated icon; `Floaty.isIconAnimating` tells which. |
 | `Floaty.prewarm()` | Starts the overlay engine early. |
 
 ## Several bubbles

@@ -33,15 +33,15 @@ Results are written to `build/integration_response_data.json`.
 
 ## What each metric means
 
-- Show, new engine: `Floaty.show` until the overlay sends its first
+- Show, new engine: `Floaty.showWith` until the overlay sends its first
   message, alternating two entry points so every run starts a new engine.
 - Show, same entry point: the same, showing the same entry point again
   after a close.
-- Show, prewarmed: `Floaty.prewarm` first, then `Floaty.show` for that
+- Show, prewarmed: `Floaty.prewarm` first, then `Floaty.showWith` for that
   entry point (new in 3.1.0).
 - Round trip: the main app sends a map, the overlay echoes it, the main app
   receives the echo.
-- Expand and collapse: `FloatyChatheads.expand` or `collapse` until the
+- Expand and collapse: `Floaty.expand` or `Floaty.collapse` until the
   overlay's `onExpanded` or `onCollapsed` callback reports back.
 - Icon frames: frames an animated `iconBuilder` sends to native per
   second, and how many it still sends after the overlay closed itself.

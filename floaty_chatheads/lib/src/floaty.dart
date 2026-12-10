@@ -1,44 +1,36 @@
-import 'package:floaty_chatheads/floaty_chatheads.dart';
+import 'dart:typed_data';
+
 import 'package:floaty_chatheads/src/chatheads/add_chat_head_function.dart';
 import 'package:floaty_chatheads/src/chatheads/floaty_add_chat_head.dart';
 import 'package:floaty_chatheads/src/chatheads/floaty_closed_events.dart';
-import 'package:floaty_chatheads/src/floaty/floaty_legacy_show.dart';
+import 'package:floaty_chatheads/src/chatheads/floaty_icon_animation.dart';
 import 'package:floaty_chatheads/src/floaty/floaty_show_command.dart';
-import 'package:floaty_chatheads/src/floaty/floaty_show_function.dart';
 import 'package:floaty_chatheads/src/floaty/floaty_toggle_command.dart';
 import 'package:floaty_chatheads/src/floaty_channel.dart';
+import 'package:floaty_chatheads/src/floaty_options.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 
 /// {@template floaty}
-/// The one-stop API for showing and talking to a chathead. It handles the
-/// overlay permission, then shows the chathead with a [FloatyOptions]:
-///
-/// ```dart
-/// @pragma('vm:entry-point')
-/// void overlayMain() => FloatyOverlayApp.run(
-///   const FloatySimplePanel(title: 'Hello', child: Text('Hi there.')),
-/// );
-///
-/// ElevatedButton(onPressed: Floaty.showWith, child: const Text('Show'));
-/// ```
-///
-/// Messaging has one path: [send] and [onData] carry raw data (the
-/// overlay side uses `FloatyOverlay.shareData` and `FloatyOverlay.onData`),
-/// [FloatyHostKit] and [FloatyOverlayKit] add typed actions, state and
-/// RPC on top, and [FloatyProxyStream] carries high-frequency streams.
+/// The one-stop API for showing and talking to a chathead: [showWith]
+/// shows a [FloatyOptions] after the permission check, and [send] and
+/// [onData] carry raw data to and from the overlay.
 /// {@endtemplate}
 abstract final class Floaty {
   static FloatyChatheadsPlatform get _platform =>
       FloatyChatheadsPlatform.instance;
 
-  /// Returns `true` when the overlay permission is granted, requesting
-  /// it from the user first if needed. Always `true` on iOS.
+  /// Whether the overlay permission is granted, asking for it if needed.
   static Future<bool> ensurePermission() =>
       FloatyShowCommand.ensurePermission();
 
-  /// Checks the overlay permission (Android), requests it if needed, then
-  /// shows the chathead configured by [options]. Returns `false` if the
-  /// user denied permission.
+  /// {@macro floaty_chatheads_platform.check_permission}
+  static Future<bool> checkPermission() => _platform.checkPermission();
+
+  /// {@macro floaty_chatheads_platform.request_permission}
+  static Future<bool> requestPermission() => _platform.requestPermission();
+
+  /// Ensures the overlay permission, then shows the chathead configured
+  /// by [options]. Returns `false` if the user denied permission.
   static Future<bool> showWith([
     FloatyOptions options = const FloatyOptions(),
   ]) => FloatyShowCommand.showWith(options);
@@ -49,21 +41,13 @@ abstract final class Floaty {
     FloatyOptions options = const FloatyOptions(),
   ]) => FloatyToggleCommand.toggleWith(options);
 
-  /// Named-parameter form of [showWith].
-  @Deprecated('Use Floaty.showWith(FloatyOptions(...)). Removed in 4.0.0.')
-  static const FloatyShowFunction show = FloatyLegacyShow.show;
-
-  /// Named-parameter form of [toggleWith].
-  @Deprecated('Use Floaty.toggleWith(FloatyOptions(...)). Removed in 4.0.0.')
-  static const FloatyShowFunction toggle = FloatyToggleCommand.toggle;
-
   /// {@macro floaty_chatheads_platform.prewarm}
   static Future<void> prewarm({
     String entryPoint = 'overlayMain',
     String? entryPointLibrary,
   }) => _platform.prewarm(entryPoint, entryPointLibrary: entryPointLibrary);
 
-  /// Closes the chathead. No-op if already closed.
+  /// Closes the chathead and stops its icon animation. No-op if closed.
   static Future<void> close() => FloatyShowCommand.close();
 
   /// Whether the chathead is currently visible.
@@ -85,8 +69,25 @@ abstract final class Floaty {
   /// {@macro floaty_chatheads_platform.remove_chat_head}
   static Future<void> removeChatHead(String id) => _platform.removeChatHead(id);
 
+  /// {@macro floaty_chatheads_platform.update_chat_head_icon}
+  static Future<void> updateIcon({
+    required Uint8List rgbaBytes,
+    required int width,
+    required int height,
+    String id = 'default',
+  }) => _platform.updateChatHeadIcon(id, rgbaBytes, width, height);
+
+  /// Whether the animated icon of `FloatyIconOptions.builder` is running.
+  static bool get isIconAnimating => FloatyIconAnimation.isRunning;
+
+  /// Starts the animated icon of the shown chathead, if it has one.
+  static void startIconAnimation() => FloatyIconAnimation.start();
+
+  /// Stops the animated icon, keeping its last frame.
+  static void stopIconAnimation() => FloatyIconAnimation.stop();
+
   /// Sends [data] to the overlay, which receives it on
-  /// `FloatyOverlay.onData`. The one raw send path of the main app.
+  /// `FloatyOverlay.onData`.
   static Future<void> send(Object? data) => FloatyChannel.send(data);
 
   /// Raw data sent by the overlay with `FloatyOverlay.shareData`.

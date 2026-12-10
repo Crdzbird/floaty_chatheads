@@ -15,7 +15,9 @@ void main() {
     });
 
     test('show launches chathead and sets isActive', () async {
-      final controller = FloatyController(entryPoint: 'test');
+      final controller = FloatyController(
+        options: const FloatyOptions(entryPoint: 'test'),
+      );
       expect(controller.isActive, isFalse);
 
       await controller.show();
@@ -64,6 +66,18 @@ void main() {
       expect(result, isFalse);
       expect(controller.isActive, isFalse);
       controller.dispose();
+    });
+
+    test('autoShow shows the chathead on creation', () async {
+      final controller = FloatyController(
+        options: const FloatyOptions(entryPoint: 'auto'),
+        autoShow: true,
+      );
+      addTearDown(controller.dispose);
+      await pumpEventQueue();
+      expect(fake.showChatHeadCalled, isTrue);
+      expect(fake.lastConfig?.entryPoint, equals('auto'));
+      expect(controller.isActive, isTrue);
     });
   });
 }

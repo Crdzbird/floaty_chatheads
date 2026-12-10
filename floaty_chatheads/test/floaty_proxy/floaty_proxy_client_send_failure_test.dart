@@ -6,6 +6,8 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../helpers/reset_floaty.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -15,7 +17,7 @@ void main() {
   void reset() {
     messenger().setMockMessageHandler(FloatyChannels.messenger, null);
     FloatyConnectionState.dispose();
-    FloatyChatheads.dispose();
+    resetFloaty();
     FloatyOverlay.dispose();
     FloatyChannel.reset();
   }

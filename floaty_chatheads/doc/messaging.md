@@ -177,8 +177,9 @@ Both constructors take `maxQueueSize` (default 100) and
 overlay kit also takes `proxyTimeout` (10 seconds).
 
 Keep one kit per side. Standalone routers, state channels or proxies
-created next to a kit register on the same channel prefixes and would
-collide.
+created next to a kit register on the same channel prefixes, so creating
+one throws a `StateError` until the kit is disposed. A second kit on the
+same side throws the same way.
 
 ## Proxy streams
 
@@ -243,17 +244,20 @@ in order on reconnection, and service calls return their fallback.
 
 The Kits are built from four primitives. Import
 `package:floaty_chatheads/advanced.dart` only when you need one on its
-own, for example a router without state syncing. Keep a single instance
-of each per isolate, and do not mix them with a Kit.
+own, for example a router without state syncing. Each primitive owns one
+channel prefix per isolate (`FloatyProxyHost` and `FloatyProxyClient`
+share one), so a second live instance, or one next to a Kit, throws a
+`StateError` in every build mode. Dispose the first one before creating
+another.
 
 ```dart
-Future<void> routerOnly() async {
-  final router = FloatyActionRouter()
-    ..on(IncrementAction.key, (a) => debugPrint('+${a.amount}'));
-  final overlayRouter = FloatyActionRouter.overlay(maxQueueSize: 50);
-  await overlayRouter.dispatch(const IncrementAction(amount: 5));
+FloatyActionRouter mainRouter() => FloatyActionRouter()
+  ..on(IncrementAction.key, (a) => debugPrint('+${a.amount}'));
+
+Future<void> overlayRouter() async {
+  final router = FloatyActionRouter.overlay(maxQueueSize: 50);
+  await router.dispatch(const IncrementAction(amount: 5));
   await router.dispose();
-  await overlayRouter.dispose();
 }
 ```
 
@@ -267,10 +271,3 @@ Future<void> routerOnly() async {
 Proxy calls fail with `FloatyProxyTimeoutException`,
 `FloatyProxyDisconnectedException` or `FloatyProxyErrorException` (when
 the host handler throws), all subclasses of `FloatyProxyException`.
-
-## Replacing the deprecated helpers
-
-`FloatyMessenger`, `FloatyDataBuilder` and `FloatyOverlayBuilder` are
-deprecated and removed in 4.0.0. Use raw `send` and `onData` for simple
-data, or a Kit for typed messages and state. Before and after code is in
-the [migration guide](migration.md#330-moving-to-floatyoptions).

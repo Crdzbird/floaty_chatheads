@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:floaty_chatheads/src/floaty_chatheads.dart';
+import 'package:floaty_chatheads/src/floaty.dart';
 import 'package:flutter/widgets.dart';
 
 part 'gate/floaty_permission_gate_state.dart';
@@ -9,7 +9,7 @@ part 'gate/floaty_permission_gate_state.dart';
 /// [child].
 ///
 /// While the permission is missing it shows [fallback] (typically a
-/// button calling [FloatyChatheads.requestPermission]) and re-checks
+/// button calling [Floaty.requestPermission]) and re-checks
 /// once a second and on app resume, swapping to [child] once granted.
 /// On iOS no permission is needed, so [child] shows right away.
 final class FloatyPermissionGate extends StatefulWidget {
@@ -20,11 +20,6 @@ final class FloatyPermissionGate extends StatefulWidget {
     Key? key,
     VoidCallback? onPermissionGranted,
     VoidCallback? onPermissionDenied,
-    @Deprecated(
-      'No replacement: the gate re-checks on resume and once a second. '
-      'Removed in 4.0.0.',
-    )
-    Duration checkInterval,
   }) = FloatyPermissionGate._;
 
   const new _({
@@ -33,7 +28,6 @@ final class FloatyPermissionGate extends StatefulWidget {
     super.key,
     this.onPermissionGranted,
     this.onPermissionDenied,
-    this._checkInterval = const Duration(seconds: 1),
   });
 
   /// Widget shown when overlay permission is granted.
@@ -47,17 +41,6 @@ final class FloatyPermissionGate extends StatefulWidget {
 
   /// Called once when permission is first found not granted.
   final VoidCallback? onPermissionDenied;
-
-  /// How often to re-check permission while showing [fallback] and the
-  /// app is in the foreground. Defaults to 1 second; polling stops once
-  /// permission is granted.
-  @Deprecated(
-    'No replacement: the gate re-checks on resume and once a second. '
-    'Removed in 4.0.0.',
-  )
-  Duration get checkInterval => _checkInterval;
-
-  final Duration _checkInterval;
 
   @override
   State<FloatyPermissionGate> createState() => _FloatyPermissionGateState();

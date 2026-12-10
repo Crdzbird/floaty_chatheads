@@ -90,7 +90,25 @@ class OverlayContent extends StatelessWidget {
 }
 ```
 
+## Checking the permission yourself
+
+`Floaty.showWith` asks for the overlay permission on its own. To check
+first, for example to explain why you need it, use the permission calls
+on `Floaty`:
+
+```dart
+Future<void> showIfAllowed() async {
+  if (!await Floaty.checkPermission()) {
+    final granted = await Floaty.requestPermission();
+    if (!granted) return;
+  }
+  await Floaty.showWith(const FloatyOptions(title: 'Chat'));
+}
+```
+
 See the [full gallery app](https://github.com/crdzbird/floaty_chatheads/tree/main/floaty_chatheads/example)
 for 20 runnable examples covering messenger chat, a mini player, map
 sync, notification counters, several bubbles, survival after app death,
-proxy streams and more.
+proxy streams and more. The mini player and notification counter demos
+use the ready-made overlays of
+[floaty_chatheads_widgets](https://pub.dev/packages/floaty_chatheads_widgets).

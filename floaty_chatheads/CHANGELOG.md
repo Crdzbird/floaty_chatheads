@@ -1,5 +1,76 @@
 # Changelog
 
+## 4.0.0
+
+Breaking release: every API deprecated in 3.3.0 is removed, leaving a
+smaller public API. Upgrade all four packages together. The steps are in
+doc/migration.md, section "Migrating from 3.x to 4.0".
+
+### Removed, with replacements
+
+- `Floaty.show(...)` and `Floaty.toggle(...)` with named parameters. Use
+  `Floaty.showWith(FloatyOptions(...))` and
+  `Floaty.toggleWith(FloatyOptions(...))`; icon parameters move into
+  `FloatyIconOptions`.
+- `FloatyChatheads` is no longer exported:
+  - `showChatHead` becomes `Floaty.showWith`, `closeChatHead` becomes
+    `Floaty.close`, `expandChatHead` and `collapseChatHead` become
+    `Floaty.expand` and `Floaty.collapse`, `shareData` becomes
+    `Floaty.send`; `prewarm`, `isActive`, `addChatHead`,
+    `removeChatHead`, `updateBadge`, `onData` and `onClosed` keep their
+    names on `Floaty`.
+  - `checkPermission`, `requestPermission`, `isIconAnimating`,
+    `startIconAnimation` and `stopIconAnimation` move to `Floaty` with
+    the same names.
+  - `updateChatHeadIcon` becomes `Floaty.updateIcon`, with the same
+    parameters.
+  - `dispose` has no replacement: `Floaty.close` already stops the icon
+    animation, and the internal close listener needs no cleanup.
+- The option parameters of the `FloatyController` constructor
+  (`entryPoint`, `entryPointLibrary`, `contentWidth`, `contentHeight`,
+  `sizePreset`, `theme`, `flag`, `enableDrag`, `entranceAnimation`,
+  `panelAnchor`, `autoLaunchOnBackground`, `persistOnAppClose`,
+  `debugMode`, `assets`, `notification`, `snap`) and the getters with
+  the same names. Use `FloatyController(options: FloatyOptions(...))`
+  and `controller.options`.
+- `FloatyControllerWidget`. Use a `FloatyController` owned by your
+  `State` with a `ListenableBuilder`.
+- `FloatyMessenger`. Use `Floaty.send` and `Floaty.onData` (and
+  `FloatyOverlay.shareData` and `FloatyOverlay.onData` in the overlay),
+  or the Kits for typed messages.
+- `FloatyDataBuilder`. Use a `StreamBuilder` on `Floaty.onData`, or
+  `FloatyHostKit.onStateChanged` for shared state.
+- `FloatyOverlayBuilder`. Use `FloatyOverlayScope`, or `FloatyScope`
+  with `FloatyOverlayApp.runScoped`.
+- `FloatyPermissionGate.checkInterval`. Remove the argument; the gate
+  re-checks once a second and on resume.
+- The main-barrel `renderWidgetToImage`, `renderWidgetToPngByteData`,
+  `renderWidgetToRgbaByteData` and `renderWidgetToBytes`. Use
+  `FloatyWidgetRenderer.toImage`, `toPngByteData`, `toRgbaByteData` and
+  `toPngBytes` from `package:floaty_chatheads/advanced.dart`.
+- The main-barrel `testImageEncoder`. Use
+  `FloatyWidgetRenderer.testImageEncoder` from
+  `package:floaty_chatheads/testing.dart`.
+- `FloatyMiniPlayer`, `FloatyNotificationCard` and
+  `FloatyNotificationAction` move, unchanged, to the new
+  `floaty_chatheads_widgets` package.
+
+### Changed
+
+- A second live `FloatyStateChannel`, `FloatyActionRouter`,
+  `FloatyProxyHost` or `FloatyProxyClient` on the same side, or one
+  created next to a Kit, now throws a `StateError` in every build mode.
+  It used to replace the first instance silently, with only a debug-mode
+  log. Dispose the old instance first. A Kit that hits a taken prefix
+  releases the parts it already created before it throws, so nothing
+  stays registered.
+- New `Floaty.checkPermission`, `Floaty.requestPermission`,
+  `Floaty.updateIcon`, `Floaty.isIconAnimating`,
+  `Floaty.startIconAnimation` and `Floaty.stopIconAnimation`.
+- The main barrel exports 43 names, down from 56.
+- The example app uses `floaty_chatheads_widgets` for its mini player
+  and notification overlays.
+
 ## 3.3.0
 
 A smaller API to learn, plus internal cleanup. Nothing is removed and

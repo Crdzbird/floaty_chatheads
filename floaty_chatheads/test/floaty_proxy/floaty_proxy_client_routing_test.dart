@@ -5,6 +5,7 @@ import 'package:floaty_chatheads/src/proxy/proxy_request_ids.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/messenger_delivery.dart';
+import '../helpers/reset_floaty.dart';
 
 Map<String, Object?> _response(String id, Object? result) => {
   '__floaty__': '_floaty_proxy',
@@ -20,7 +21,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
-    FloatyChatheads.dispose();
+    resetFloaty();
     FloatyOverlay.dispose();
     FloatyChannel.reset();
     ProxyRequestIds.reset();

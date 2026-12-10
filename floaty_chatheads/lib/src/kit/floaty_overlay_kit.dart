@@ -5,12 +5,12 @@ import 'package:floaty_chatheads/src/floaty_connection_state.dart';
 import 'package:floaty_chatheads/src/floaty_proxy.dart';
 import 'package:floaty_chatheads/src/floaty_state_channel.dart';
 import 'package:floaty_chatheads/src/kit/floaty_kit_members.dart';
+import 'package:floaty_chatheads/src/kit/kit_assembly.dart';
 
 /// All-in-one communication bundle for the overlay side.
 ///
-/// Bundles [FloatyActionRouter] (overlay mode with queueing),
-/// [FloatyStateChannel], [FloatyProxyClient] and [FloatyConnectionState]
-/// behind one [dispose] call:
+/// Bundles a queueing [FloatyActionRouter], [FloatyStateChannel],
+/// [FloatyProxyClient] and [FloatyConnectionState] behind [dispose]:
 ///
 /// ```dart
 /// final kit = FloatyOverlayKit<MyState>(
@@ -22,9 +22,8 @@ import 'package:floaty_chatheads/src/kit/floaty_kit_members.dart';
 /// final time = await kit.callService('time', 'now', fallback: () => '');
 /// ```
 ///
-/// Do not create standalone routers, state channels or proxy clients next
-/// to a kit: they register on the same channel prefixes and would collide.
-/// For untyped data use `FloatyOverlay.shareData` and `FloatyOverlay.onData`.
+/// A kit owns the router, state and proxy prefixes, so standalone ones
+/// next to it throw. Untyped data goes through `FloatyOverlay.shareData`.
 final class FloatyOverlayKit<S> with FloatyKitMembers<S> {
   /// Creates the overlay kit and its components.
   factory({
@@ -43,16 +42,28 @@ final class FloatyOverlayKit<S> with FloatyKitMembers<S> {
     int maxQueueSize = 100,
     QueueOverflowStrategy overflowStrategy = QueueOverflowStrategy.dropOldest,
     Duration proxyTimeout = const Duration(seconds: 10),
-  }) : router = FloatyActionRouter.overlay(
-         maxQueueSize: maxQueueSize,
-         overflowStrategy: overflowStrategy,
-       ),
-       stateChannel = FloatyStateChannel<S>.overlay(
-         toJson: stateToJson,
-         fromJson: stateFromJson,
-         initialState: initialState,
-       ),
-       proxyClient = FloatyProxyClient(timeout: proxyTimeout) {
+  }) : this._parts(
+         KitAssembly.build(
+           () => FloatyActionRouter.overlay(
+             maxQueueSize: maxQueueSize,
+             overflowStrategy: overflowStrategy,
+           ),
+           () => FloatyStateChannel<S>.overlay(
+             toJson: stateToJson,
+             fromJson: stateFromJson,
+             initialState: initialState,
+           ),
+           () => FloatyProxyClient(timeout: proxyTimeout),
+           (router) => unawaited(router.dispose()),
+           (state) => unawaited(state.dispose()),
+         ),
+       );
+
+  new _parts(
+    (FloatyActionRouter, FloatyStateChannel<S>, FloatyProxyClient) parts,
+  ) : router = parts.$1,
+      stateChannel = parts.$2,
+      proxyClient = parts.$3 {
     FloatyConnectionState.setUp();
   }
 
@@ -65,9 +76,8 @@ final class FloatyOverlayKit<S> with FloatyKitMembers<S> {
   /// The underlying proxy client.
   final FloatyProxyClient proxyClient;
 
-  /// Calls a service method on the main app, returning [fallback]'s value
-  /// when the main app is disconnected (or throwing
-  /// [FloatyProxyDisconnectedException] without a fallback).
+  /// Calls a service on the main app. While it is disconnected this returns
+  /// [fallback]'s value, or throws [FloatyProxyDisconnectedException].
   Future<Object?> callService(
     String service,
     String method, {
@@ -75,15 +85,14 @@ final class FloatyOverlayKit<S> with FloatyKitMembers<S> {
     Object? Function()? fallback,
   }) => proxyClient.call(service, method, params: params, fallback: fallback);
 
-  /// Whether the main app is currently connected.
+  /// Whether the main app is connected.
   bool get isConnected => FloatyConnectionState.isMainAppConnected;
 
-  /// Stream that fires on connect and disconnect transitions.
+  /// Fires on connect and disconnect.
   Stream<bool> get onConnectionChanged =>
       FloatyConnectionState.onConnectionChanged;
 
-  /// Disposes the router, state channel and proxy client. Does not dispose
-  /// the shared [FloatyConnectionState].
+  /// Disposes the router, state channel and proxy client.
   Future<void> dispose() async {
     await Future.wait([router.dispose(), stateChannel.dispose()]);
     proxyClient.dispose();

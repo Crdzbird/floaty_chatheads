@@ -15,8 +15,8 @@ Future<void> launchMiniPlayer() async {
         closeBackground: IconSource.asset('assets/closeBg.png'),
       ),
       notification: const NotificationConfig(title: 'Mini Player Active'),
-      contentWidth: 260,
-      contentHeight: 160,
+      contentWidth: 300,
+      contentHeight: 220,
     ),
   );
 }

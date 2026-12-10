@@ -1,84 +1,71 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:floaty_chatheads/src/floaty_channel.dart';
-import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-import '../helpers/messenger_delivery.dart';
+import '../helpers/chatheads_harness.dart';
 import '../helpers/mock_floaty_chatheads_platform.dart';
+import '../helpers/reset_floaty.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  const channel = BasicMessageChannel<Object?>(
-    FloatyChannels.messenger,
-    FloatyChannels.codec,
-  );
+  useSyntheticImageEncoder();
 
-  group('Floaty delegation', () {
+  group('Floaty', () {
     late MockFloatyChatheadsPlatform platform;
 
-    setUp(() {
-      FloatyChatheads.dispose();
-      FloatyChannel.reset();
-      platform = MockFloatyChatheadsPlatform();
-      FloatyChatheadsPlatform.instance = platform;
+    setUp(() => platform = installMockChatheadsPlatform());
+
+    setUpAll(registerChatheadsFallbacks);
+
+    tearDown(resetFloaty);
+
+    test('checkPermission delegates to platform', () async {
+      when(() => platform.checkPermission()).thenAnswer((_) async => true);
+      expect(await Floaty.checkPermission(), isTrue);
+      verify(() => platform.checkPermission()).called(1);
     });
 
-    tearDown(() {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockDecodedMessageHandler<Object?>(channel, null);
-      FloatyChatheads.dispose();
-      FloatyChannel.reset();
+    test('requestPermission delegates to platform', () async {
+      when(() => platform.requestPermission()).thenAnswer((_) async => true);
+      expect(await Floaty.requestPermission(), isTrue);
     });
 
-    test('close, expand and collapse reach the platform', () async {
-      when(platform.closeChatHead).thenAnswer((_) async {});
-      when(platform.expandChatHead).thenAnswer((_) async {});
-      when(platform.collapseChatHead).thenAnswer((_) async {});
-      await Floaty.expand();
-      await Floaty.collapse();
-      await Floaty.close();
-      verifyInOrder([
-        platform.expandChatHead,
-        platform.collapseChatHead,
-        platform.closeChatHead,
-      ]);
+    test('showWith delegates to platform', () async {
+      when(() => platform.showChatHead(any())).thenAnswer((_) async {});
+      await Floaty.showWith();
+      verify(() => platform.showChatHead(any())).called(1);
     });
 
-    test('isActive returns the platform answer', () async {
-      when(platform.isActive).thenAnswer((_) async => true);
-      expect(await Floaty.isActive(), isTrue);
-      when(platform.isActive).thenAnswer((_) async => false);
-      expect(await Floaty.isActive(), isFalse);
+    test('showWith passes config correctly', () async {
+      when(() => platform.showChatHead(any())).thenAnswer((_) async {});
+      await Floaty.showWith(
+        const FloatyOptions(
+          entryPoint: 'myOverlay',
+          contentWidth: 300,
+          contentHeight: 400,
+          debugMode: true,
+          snap: SnapConfig(edge: SnapEdge.left),
+        ),
+      );
+      final captured = verify(() => platform.showChatHead(captureAny()))
+          .captured;
+      final config = captured.first as ChatHeadConfig;
+      expect(config.entryPoint, equals('myOverlay'));
+      expect(config.contentWidth, equals(300));
+      expect(config.contentHeight, equals(400));
+      expect(config.debugMode, isTrue);
+      expect(config.sizePreset, isNull);
+      expect(config.snap?.edge, equals(SnapEdge.left));
     });
 
-    test('updateBadge forwards the count', () async {
-      when(() => platform.updateBadge(any())).thenAnswer((_) async {});
-      await Floaty.updateBadge(5);
-      verify(() => platform.updateBadge(5)).called(1);
-    });
-
-    test('send writes the data to the messenger channel', () async {
-      final sent = <Object?>[];
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockDecodedMessageHandler<Object?>(channel, (message) async {
-            sent.add(message);
-            return null;
-          });
-      await Floaty.send({'count': 2});
-      expect(sent, [
-        {'count': 2},
-      ]);
-    });
-
-    test('onData emits raw overlay messages', () async {
-      final received = <Object?>[];
-      final sub = Floaty.onData.listen(received.add);
-      await deliverMessengerMessage('from-overlay');
-      expect(received, ['from-overlay']);
-      await sub.cancel();
+    test('showWith defaults panelAnchor to below', () async {
+      when(() => platform.showChatHead(any())).thenAnswer((_) async {});
+      await Floaty.showWith();
+      final captured = verify(() => platform.showChatHead(captureAny()))
+          .captured;
+      final config = captured.first as ChatHeadConfig;
+      expect(config.panelAnchor, equals(PanelAnchor.below));
     });
   });
 }

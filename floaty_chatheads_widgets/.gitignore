@@ -1,0 +1,24 @@
+# Dart/Flutter
+.dart_tool/
+.packages
+.pub/
+pubspec.lock
+coverage/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# IDE
+.atom/
+.idea/
+.vscode/
+*.iml
+.project
+.classpath
+.settings
+
+# macOS
+.DS_Store
+
+# Claude
+.claude/

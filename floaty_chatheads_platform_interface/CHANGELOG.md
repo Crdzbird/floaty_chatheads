@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.0
+
+- Version aligned with `floaty_chatheads` 4.0.0. No API or behavior
+  changes; `floaty_chatheads` 4.0.0 requires this release.
+- `example/example.md` uses the current `ChatHeadTheme` and
+  `ChatHeadConfig` field names.
+
 ## 3.3.0
 
 - The overlay host and Flutter Pigeon APIs are generated here from one

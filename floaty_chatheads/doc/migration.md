@@ -2,11 +2,116 @@
 
 Back to the [package README](../README.md).
 
+- [Migrating from 3.x to 4.0](#migrating-from-3x-to-40)
 - [3.3.0: moving to FloatyOptions](#330-moving-to-floatyoptions)
-- [Removed in 4.0.0](#removed-in-400)
 - [Migrating from 2.x to 3.0](#migrating-from-2x-to-30)
 - [Migrating from 1.x to 2.0](#migrating-from-1x-to-20)
 - [Migrating from floaty_chathead](#migrating-from-floaty_chathead)
+
+## Migrating from 3.x to 4.0
+
+4.0.0 removes every API that 3.3.0 deprecated and leaves a smaller
+public API. Upgrade all four packages to 4.0.0 together. The easiest
+path is to move to 3.3.0 first and fix its deprecation warnings: code
+that builds on 3.3.0 without them needs only the `FloatyChatheads` and
+duplicate instance changes below.
+
+### Checklist
+
+| Removed in 4.0.0 | Use instead |
+|---|---|
+| `Floaty.show(...)` with named parameters | `Floaty.showWith(FloatyOptions(...))`, see [Floaty.show and Floaty.toggle](#floatyshow-and-floatytoggle) |
+| `Floaty.toggle(...)` with named parameters | `Floaty.toggleWith(FloatyOptions(...))` |
+| `FloatyChatheads` | `Floaty`, see [FloatyChatheads is gone](#floatychatheads-is-gone) |
+| The option parameters and getters of `FloatyController` (`entryPoint`, `sizePreset`, `theme`, `snap` and the rest) | `FloatyController(options: FloatyOptions(...))` and `controller.options`, see [FloatyController](#floatycontroller) |
+| `FloatyControllerWidget` | A `FloatyController` and a `ListenableBuilder`, see [FloatyControllerWidget](#floatycontrollerwidget) |
+| `FloatyMessenger` | `Floaty.send` and `Floaty.onData`, or a Kit, see [FloatyMessenger](#floatymessenger) |
+| `FloatyDataBuilder` | A `StreamBuilder` on `Floaty.onData`, see [FloatyDataBuilder](#floatydatabuilder) |
+| `FloatyOverlayBuilder` | `FloatyOverlayScope` or `FloatyScope`, see [FloatyOverlayBuilder](#floatyoverlaybuilder) |
+| `FloatyPermissionGate(checkInterval: ...)` | Remove the argument; the gate re-checks once a second and on resume |
+| `renderWidgetToImage`, `renderWidgetToPngByteData`, `renderWidgetToRgbaByteData`, `renderWidgetToBytes` | `FloatyWidgetRenderer.toImage`, `toPngByteData`, `toRgbaByteData`, `toPngBytes` from `package:floaty_chatheads/advanced.dart` |
+| `testImageEncoder` | `FloatyWidgetRenderer.testImageEncoder` from `package:floaty_chatheads/testing.dart` |
+| `FloatyMiniPlayer`, `FloatyNotificationCard`, `FloatyNotificationAction` | The same widgets from `floaty_chatheads_widgets`, see [Ready-made widgets](#ready-made-widgets) |
+
+Before and after code for most rows is in the
+[3.3.0 section](#330-moving-to-floatyoptions) below.
+
+### FloatyChatheads is gone
+
+`FloatyChatheads` is no longer exported. The members 3.3.0 kept moved to
+`Floaty`:
+
+| 3.x | 4.0 |
+|---|---|
+| `FloatyChatheads.checkPermission()` | `Floaty.checkPermission()` |
+| `FloatyChatheads.requestPermission()` | `Floaty.requestPermission()` |
+| `FloatyChatheads.isIconAnimating` | `Floaty.isIconAnimating` |
+| `FloatyChatheads.startIconAnimation()` | `Floaty.startIconAnimation()` |
+| `FloatyChatheads.stopIconAnimation()` | `Floaty.stopIconAnimation()` |
+| `FloatyChatheads.updateChatHeadIcon(rgbaBytes: b, width: w, height: h)` | `Floaty.updateIcon(rgbaBytes: b, width: w, height: h)` |
+| `FloatyChatheads.dispose()` | Nothing. `Floaty.close()` already stops the icon animation, and the close listener needs no cleanup. |
+
+The members deprecated in 3.3.0 map as in the
+[3.3.0 table](#floatychatheads). Before:
+
+```dart
+Future<void> pauseIcon() async {
+  if (!await FloatyChatheads.checkPermission()) {
+    await FloatyChatheads.requestPermission();
+  }
+  FloatyChatheads.stopIconAnimation();
+}
+```
+
+After:
+
+```dart
+Future<void> pauseIcon() async {
+  if (!await Floaty.checkPermission()) {
+    await Floaty.requestPermission();
+  }
+  Floaty.stopIconAnimation();
+}
+```
+
+When you only want the permission, `Floaty.ensurePermission()` checks
+and asks in one call.
+
+### Ready-made widgets
+
+`FloatyMiniPlayer`, `FloatyNotificationCard` and
+`FloatyNotificationAction` live in the new `floaty_chatheads_widgets`
+package. Their constructors did not change. Add the dependency:
+
+```yaml
+dependencies:
+  floaty_chatheads: ^4.0.0
+  floaty_chatheads_widgets: ^4.0.0
+```
+
+and import it next to the main package:
+
+```dart
+import 'package:floaty_chatheads/floaty_chatheads.dart';
+import 'package:floaty_chatheads_widgets/floaty_chatheads_widgets.dart';
+import 'package:material_ui/material_ui.dart';
+
+@pragma('vm:entry-point')
+void overlayMain() => FloatyOverlayApp.run(
+  const FloatyNotificationCard(title: 'New message', icon: Icons.message),
+);
+```
+
+### One instance per channel prefix
+
+`FloatyStateChannel`, `FloatyActionRouter`, `FloatyProxyHost` and
+`FloatyProxyClient` each own one channel prefix in their isolate
+(`FloatyProxyHost` and `FloatyProxyClient` share one), and the Kits own
+all three. In 3.x a second live instance silently took the prefix over,
+with only a debug-mode log, and the first one stopped receiving
+messages. 4.0 throws a `StateError` in every build mode instead. Dispose
+the old instance before creating a new one, and do not create
+standalone primitives next to a Kit on the same side.
 
 ## 3.3.0: moving to FloatyOptions
 
@@ -310,9 +415,9 @@ The top-level render functions move to `FloatyWidgetRenderer` in
 
 ### FloatyMiniPlayer, FloatyNotificationCard, FloatyNotificationAction
 
-These widgets keep working in 3.x and move to a separate package in
-4.0.0. Nothing to change yet. If you would rather not add a dependency
-later, copy the widget into your app.
+These widgets keep working in 3.x and move to the
+`floaty_chatheads_widgets` package in 4.0.0, see
+[Ready-made widgets](#ready-made-widgets).
 
 ### Other 3.3.0 changes
 
@@ -328,32 +433,6 @@ later, copy the widget into your app.
 - New `FloatyBubble` and a `bubble:` parameter on `FloatyOverlayApp.run`
   and `runScoped` for the collapsed iOS bubble, see the
   [iOS guide](ios.md#the-collapsed-bubble).
-
-## Removed in 4.0.0
-
-Everything below is deprecated in 3.3.0 and removed in 4.0.0:
-
-- `Floaty.show` and `Floaty.toggle` with named parameters.
-- On `FloatyChatheads`: `showChatHead`, `closeChatHead`, `prewarm`,
-  `isActive`, `addChatHead`, `removeChatHead`, `updateBadge`,
-  `expandChatHead`, `collapseChatHead`, `shareData`, `onData` and
-  `onClosed`.
-- The option parameters of the `FloatyController` constructor
-  (`entryPoint`, `entryPointLibrary`, `contentWidth`, `contentHeight`,
-  `sizePreset`, `theme`, `flag`, `enableDrag`, `entranceAnimation`,
-  `panelAnchor`, `autoLaunchOnBackground`, `persistOnAppClose`,
-  `debugMode`, `assets`, `notification`, `snap`) and the getters with
-  the same names.
-- `FloatyControllerWidget`.
-- `FloatyMessenger`.
-- `FloatyDataBuilder`.
-- `FloatyOverlayBuilder`.
-- `FloatyPermissionGate.checkInterval`.
-- The main-barrel `renderWidgetToImage`, `renderWidgetToPngByteData`,
-  `renderWidgetToRgbaByteData`, `renderWidgetToBytes` and
-  `testImageEncoder`.
-- `FloatyMiniPlayer`, `FloatyNotificationCard` and
-  `FloatyNotificationAction` leave this package for a separate one.
 
 ## Migrating from 2.x to 3.0
 
@@ -473,7 +552,7 @@ is a complete rewrite, not a drop-in upgrade.
 
 To migrate:
 
-1. Replace `floaty_chathead` with `floaty_chatheads: ^3.3.0` in your
+1. Replace `floaty_chathead` with `floaty_chatheads: ^4.0.0` in your
    `pubspec.yaml`.
 2. Import `package:floaty_chatheads/floaty_chatheads.dart`.
 3. Show the chathead with `Floaty.showWith` and build the overlay with

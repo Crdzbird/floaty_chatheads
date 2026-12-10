@@ -1,6 +1,7 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart'
     show FloatyChannels;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -55,6 +56,27 @@ void main() {
       expect(palette.primary, isNotNull);
       expect(palette.surface, isNotNull);
       await sub.cancel();
+    });
+
+    test('shareData sends the data on the messenger channel', () async {
+      const channel = BasicMessageChannel<Object?>(
+        FloatyChannels.messenger,
+        FloatyChannels.codec,
+      );
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      addTearDown(
+        () => messenger.setMockDecodedMessageHandler<Object?>(channel, null),
+      );
+      final sent = <Object?>[];
+      messenger.setMockDecodedMessageHandler<Object?>(channel, (message) async {
+        sent.add(message);
+        return null;
+      });
+      await FloatyOverlay.shareData({'count': 3});
+      expect(sent, [
+        {'count': 3},
+      ]);
     });
   });
 }

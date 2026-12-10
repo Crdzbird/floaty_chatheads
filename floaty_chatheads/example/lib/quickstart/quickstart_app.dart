@@ -19,7 +19,7 @@ final class QuickstartApp extends StatelessWidget {
       home: FloatyPermissionGate(
         fallback: Center(
           child: ElevatedButton(
-            onPressed: () => unawaited(FloatyChatheads.requestPermission()),
+            onPressed: () => unawaited(Floaty.requestPermission()),
             child: const Text('Grant Overlay Permission'),
           ),
         ),

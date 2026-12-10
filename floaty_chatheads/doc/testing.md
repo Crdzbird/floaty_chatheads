@@ -39,7 +39,7 @@ void main() {
 
   test('reports a denied permission', () async {
     fake.permissionGranted = false;
-    expect(await FloatyChatheads.checkPermission(), isFalse);
+    expect(await Floaty.checkPermission(), isFalse);
   });
 }
 ```
@@ -111,8 +111,7 @@ void main() {
 }
 ```
 
-`testing.dart` exports `FloatyWidgetRenderer` for this. The top-level
-`testImageEncoder` in the main barrel is deprecated.
+`testing.dart` exports `FloatyWidgetRenderer` for this.
 
 ## Testing the plugin itself
 

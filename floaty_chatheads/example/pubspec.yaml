@@ -10,6 +10,8 @@ environment:
 dependencies:
   floaty_chatheads:
     path: ../
+  floaty_chatheads_widgets:
+    path: ../../floaty_chatheads_widgets
   flutter:
     sdk: flutter
   flutter_map: ^8.4.0
@@ -36,6 +38,8 @@ dependency_overrides:
     path: ../../floaty_chatheads_ios
   floaty_chatheads_platform_interface:
     path: ../../floaty_chatheads_platform_interface
+  floaty_chatheads_widgets:
+    path: ../../floaty_chatheads_widgets
 
 flutter:
   uses-material-design: true

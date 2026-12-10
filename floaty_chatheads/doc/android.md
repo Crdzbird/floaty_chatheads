@@ -52,9 +52,9 @@ Future<void> askFirst() async {
 }
 
 Future<void> checkOnly() async {
-  final granted = await FloatyChatheads.checkPermission();
+  final granted = await Floaty.checkPermission();
   if (!granted) {
-    await FloatyChatheads.requestPermission();
+    await Floaty.requestPermission();
   }
 }
 ```
@@ -66,7 +66,7 @@ app is in the foreground and when the app resumes:
 ```dart
 final gate = FloatyPermissionGate(
   fallback: const ElevatedButton(
-    onPressed: FloatyChatheads.requestPermission,
+    onPressed: Floaty.requestPermission,
     child: Text('Allow floating bubbles'),
   ),
   onPermissionGranted: () => debugPrint('Granted'),

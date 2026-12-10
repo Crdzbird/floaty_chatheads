@@ -72,6 +72,5 @@ mixin _MapExampleSetup on State<MapExample> {
     _proxyHost.dispose();
     _mapController.dispose();
     unawaited(Floaty.close());
-    FloatyChatheads.dispose();
   }
 }

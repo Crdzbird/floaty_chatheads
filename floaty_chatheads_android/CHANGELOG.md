@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.0
+
+- Version aligned with `floaty_chatheads` 4.0.0 and depends on
+  `floaty_chatheads_platform_interface` ^4.0.0. No native or Dart
+  changes.
+
 ## 3.3.0
 
 Internal restructure; behaviour is unchanged.

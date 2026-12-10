@@ -2,7 +2,6 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:floaty_chatheads/advanced.dart';
-import 'package:floaty_chatheads/floaty_chatheads.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -37,28 +36,6 @@ void main() {
       );
       expect(data?.lengthInBytes, equals(400));
       expect(bytes?.length, equals(400));
-    });
-
-    testWidgets('the deprecated helpers delegate to the renderer', (
-      tester,
-    ) async {
-      final image = await tester.runAsync(
-        () => renderWidgetToImage(box, size: 5, pixelRatio: 1),
-      );
-      final data = await tester.runAsync(
-        () => renderWidgetToPngByteData(box, size: 5, pixelRatio: 1),
-      );
-      final rgba = await tester.runAsync(
-        () => renderWidgetToRgbaByteData(box, size: 5, pixelRatio: 1),
-      );
-      final bytes = await tester.runAsync(
-        () => renderWidgetToBytes(box, size: 5, pixelRatio: 1),
-      );
-      expect(image?.width, equals(5));
-      expect(data?.lengthInBytes, equals(100));
-      expect(rgba?.height, equals(5));
-      expect(bytes?.length, equals(100));
-      image?.dispose();
     });
   });
 }

@@ -1,0 +1,28 @@
+name: floaty_chatheads_widgets
+description: >
+  Ready-made overlay widgets for floaty_chatheads: a mini player and a
+  toast-style notification card for chathead panels.
+version: 4.0.0
+homepage: https://github.com/crdzbird/floaty_chatheads
+repository: https://github.com/crdzbird/floaty_chatheads/tree/main/floaty_chatheads_widgets
+issue_tracker: https://github.com/crdzbird/floaty_chatheads/issues
+topics:
+  - overlay
+  - chathead
+  - floating-window
+  - widget
+
+environment:
+  sdk: ^3.13.0
+  flutter: ">=3.47.0"
+
+dependencies:
+  floaty_chatheads: ^4.0.0
+  flutter:
+    sdk: flutter
+  material_ui: ^1.13.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^11.1.0

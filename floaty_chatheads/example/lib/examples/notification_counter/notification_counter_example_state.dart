@@ -12,7 +12,7 @@ final class _NotificationCounterExampleState
       if (data is! Map || !mounted) return;
       final action = data['action'];
       if (action == 'clear') {
-        setState(() => _counter = 0);
+        unawaited(_updateCounter(0));
         return;
       }
       if (action == 'requestState') unawaited(_pushCount());
@@ -36,9 +36,9 @@ final class _NotificationCounterExampleState
           closeIcon: IconSource.asset('assets/showcase_close.png'),
           closeBackground: IconSource.asset('assets/showcase_close_bg.png'),
         ),
-        notification: const NotificationConfig(title: 'Counter Badge Active'),
-        contentWidth: 140,
-        contentHeight: 140,
+        notification: const NotificationConfig(title: 'Notifications Active'),
+        contentWidth: 300,
+        contentHeight: 170,
       ),
     );
   }
@@ -50,7 +50,7 @@ final class _NotificationCounterExampleState
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => unawaited(_launch()),
         icon: const Icon(Icons.notifications),
-        label: const Text('Launch Badge'),
+        label: const Text('Launch Card'),
       ),
       body: Center(
         child: Column(
@@ -65,7 +65,7 @@ final class _NotificationCounterExampleState
             ),
             const SizedBox(height: 16),
             Text(
-              'Change the counter and watch the overlay badge update!',
+              'Change the counter and watch the overlay card update!',
               style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
             ),
           ],
