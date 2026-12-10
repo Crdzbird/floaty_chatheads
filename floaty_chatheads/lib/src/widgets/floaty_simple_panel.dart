@@ -1,6 +1,8 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
 import 'package:flutter/material.dart';
 
+part 'panel/floaty_panel_bubble.dart';
+part 'panel/floaty_panel_card.dart';
 part 'panel/floaty_panel_header.dart';
 
 /// A pre-built styled container for the overlay side.
@@ -13,6 +15,10 @@ part 'panel/floaty_panel_header.dart';
 ///   const FloatySimplePanel(title: 'Inbox', child: Text('3 new messages')),
 /// );
 /// ```
+///
+/// Laid out smaller than [compactSize] on either axis, as in the collapsed
+/// iOS bubble, the panel draws a round bubble with the first letter of
+/// [title] instead.
 ///
 /// For richer pre-built overlays see [FloatyMiniPlayer] and
 /// [FloatyNotificationCard].
@@ -68,26 +74,15 @@ final class FloatySimplePanel extends StatelessWidget {
   /// [FloatyOverlay.closeOverlay].
   final VoidCallback? onClose;
 
+  /// Below this width or height the panel draws as a compact bubble.
+  static const double compactSize = 120;
+
   @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.transparent,
-    child: Card(
-      margin: EdgeInsets.zero,
-      elevation: elevation,
-      color: backgroundColor,
-      shape: RoundedRectangleBorder(borderRadius: borderRadius),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (title != null || showCloseButton)
-            _PanelHeader(
-              title: title,
-              showCloseButton: showCloseButton,
-              onClose: onClose ?? FloatyOverlay.closeOverlay,
-            ),
-          Padding(padding: padding, child: child),
-        ],
-      ),
-    ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) =>
+        constraints.maxWidth < compactSize ||
+            constraints.maxHeight < compactSize
+        ? _PanelBubble(title: title, color: backgroundColor)
+        : _PanelCard(panel: this),
   );
 }

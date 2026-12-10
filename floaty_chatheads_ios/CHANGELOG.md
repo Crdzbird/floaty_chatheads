@@ -13,7 +13,9 @@ Bug-fix release. No public API changes.
   collapse and close.
 - The collapsed window is bubble sized from the first show, so it no
   longer blocks taps on the host app. Tapping the bubble fires
-  `FloatyOverlay.onTapped`, as on Android.
+  `FloatyOverlay.onTapped` and expands the panel, and a tap outside the
+  expanded panel collapses it, as on Android. The tap is no longer
+  swallowed by the system's own tap recognizers on iOS 27.
 - The overlay receives `onClosed` before its engine is destroyed.
 - The badge keeps its count across show and re-show, stays on the
   bubble's corner, resets theme colors on each show and scales with

@@ -31,6 +31,7 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
     private var collapsedOrigin: CGPoint?
 
     private let badge = BadgeView()
+    private let scrim = DismissScrim()
 
     private var mainMessenger: FlutterBasicMessageChannel?
     private var overlayMessenger: FlutterBasicMessageChannel?
@@ -490,6 +491,7 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
     /// Removes the overlay window but keeps the engine running.
     private func tearDownWindow() {
         returnKeyFocus(from: overlayWindow)
+        scrim.hide()
         badge.remove()
         overlayWindow?.isHidden = true
         overlayWindow?.rootViewController = nil
@@ -584,6 +586,7 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
         debugLog("expand")
         window.isAccessibilityElement = false
         takeKeyFocus(window)
+        scrim.show(below: window) { [weak self] in self?.performCollapse() }
 
         let bubbleFrame = CGRect(origin: window.frame.origin, size: bubbleSize)
         collapsedOrigin = window.frame.origin
@@ -605,6 +608,7 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
         isExpanded = false
         debugLog("collapse")
         returnKeyFocus(from: window)
+        scrim.hide()
         window.isAccessibilityElement = true
 
         let origin = collapsedOrigin ?? window.frame.origin
@@ -680,6 +684,7 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
     @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
         guard !isExpanded, gesture.state == .ended else { return }
         overlayFlutterApi?.onChatHeadTapped(id: currentChatHeadId) { _ in }
+        performExpand()
     }
 }
 
@@ -696,6 +701,16 @@ extension FloatyChatheadsPlugin: UIGestureRecognizerDelegate {
         shouldReceive touch: UITouch
     ) -> Bool {
         return !isExpanded
+    }
+
+    /// Lets the bubble's tap fire together with system tap recognizers on
+    /// the window, such as the double-tap interaction, which would
+    /// otherwise win the touch and swallow the tap.
+    public func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer
+    ) -> Bool {
+        return gestureRecognizer is UITapGestureRecognizer
     }
 }
 

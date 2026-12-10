@@ -32,6 +32,9 @@ emulator (profile) and an iPhone 18 Pro simulator (debug); see
   once they are sent; a failed send keeps them for the next reconnect.
 - `FloatyPermissionGate` runs one check at a time, polls only while the
   app is in the foreground, and calls `onPermissionDenied` once.
+- `FloatySimplePanel` draws a round bubble with the first letter of its
+  title when laid out smaller than 120 points, as in the collapsed iOS
+  bubble, instead of overflowing.
 - Android and iOS fixes ship in `floaty_chatheads_android` 3.0.1 and
   `floaty_chatheads_ios` 3.0.1; see their changelogs.
 
