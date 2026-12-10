@@ -1,14 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Header and up to fifteen of the newest events sent by the overlay.
 final class AccessibilityEventLog extends StatelessWidget {
   /// Creates the log for [events], newest first.
-  const factory AccessibilityEventLog({
-    required List<String> events,
-    Key? key,
-  }) = AccessibilityEventLog._;
+  const factory({required List<String> events, Key? key}) =
+      AccessibilityEventLog._;
 
-  const AccessibilityEventLog._({required this.events, super.key});
+  const new _({required this.events, super.key});
 
   /// Events received from the overlay, newest first.
   final List<String> events;

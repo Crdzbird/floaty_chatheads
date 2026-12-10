@@ -7,9 +7,7 @@ import 'package:flutter/widgets.dart';
 
 /// Implementation of `Floaty.toggleWith` and the deprecated
 /// `Floaty.toggle`.
-final class FloatyToggleCommand {
-  FloatyToggleCommand._();
-
+abstract final class FloatyToggleCommand {
   /// Closes the chathead when it is visible, otherwise shows it with
   /// [options].
   static Future<bool> toggleWith([

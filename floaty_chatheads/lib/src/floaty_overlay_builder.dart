@@ -28,7 +28,7 @@ part 'builders/floaty_overlay_builder_state.dart';
 final class FloatyOverlayBuilder<T> extends StatefulWidget {
   /// Creates a builder starting from [initialState].
   @Deprecated('Use FloatyOverlayScope or FloatyOverlay. Removed in 4.0.0.')
-  const factory FloatyOverlayBuilder({
+  const factory({
     required T initialState,
     required T Function(T current, Object? data) onData,
     required Widget Function(BuildContext context, T state) builder,
@@ -38,7 +38,7 @@ final class FloatyOverlayBuilder<T> extends StatefulWidget {
   }) = FloatyOverlayBuilder<T>._;
 
   @Deprecated('Use FloatyOverlayScope or FloatyOverlay. Removed in 4.0.0.')
-  const FloatyOverlayBuilder._({
+  const new _({
     required this.initialState,
     required this.onData,
     required this.builder,

@@ -6,9 +6,7 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 import 'package:flutter/widgets.dart';
 
 /// Implementation of the deprecated named-parameter `Floaty.show`.
-final class FloatyLegacyShow {
-  FloatyLegacyShow._();
-
+abstract final class FloatyLegacyShow {
   /// Packs the named parameters into a [FloatyOptions] and calls
   /// [FloatyShowCommand.showWith].
   static Future<bool> show({

@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Small tinted pill with an icon and a label.
 final class DashboardActionChip extends StatelessWidget {
   /// Creates a chip that calls [onTap] when tapped.
-  const factory DashboardActionChip({
+  const factory({
     required IconData icon,
     required String label,
     required Color color,
@@ -11,7 +11,7 @@ final class DashboardActionChip extends StatelessWidget {
     Key? key,
   }) = DashboardActionChip._;
 
-  const DashboardActionChip._({
+  const new _({
     required this.icon,
     required this.label,
     required this.color,

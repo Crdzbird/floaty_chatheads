@@ -3,7 +3,7 @@ part of '../floaty_options.dart';
 /// The fields of [FloatyOptions].
 @immutable
 abstract base class _FloatyOptionsFields {
-  const _FloatyOptionsFields({
+  const new({
     this.entryPoint = 'overlayMain',
     this.entryPointLibrary,
     this.title,

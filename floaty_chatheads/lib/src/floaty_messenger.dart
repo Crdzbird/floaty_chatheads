@@ -27,7 +27,7 @@ final class FloatyMessenger<T> {
   /// Creates a messenger for the main app side, backed by
   /// [Floaty.send] and [Floaty.onData].
   @Deprecated('Use Floaty.send and Floaty.onData. Removed in 4.0.0.')
-  factory FloatyMessenger({
+  factory({
     required Object? Function(T value) serialize,
     required T Function(Object? raw) deserialize,
   }) = FloatyMessenger<T>._main;
@@ -35,20 +35,18 @@ final class FloatyMessenger<T> {
   /// Creates a messenger for the overlay side, backed by
   /// [FloatyOverlay.shareData] and [FloatyOverlay.onData].
   @Deprecated('Use Floaty.send and Floaty.onData. Removed in 4.0.0.')
-  factory FloatyMessenger.overlay({
+  factory overlay({
     required Object? Function(T value) serialize,
     required T Function(Object? raw) deserialize,
   }) = FloatyMessenger<T>._overlay;
 
   @Deprecated('Use Floaty.send and Floaty.onData. Removed in 4.0.0.')
-  FloatyMessenger._main({required this._serialize, required this._deserialize})
+  new _main({required this._serialize, required this._deserialize})
     : _isOverlay = false;
 
   @Deprecated('Use Floaty.send and Floaty.onData. Removed in 4.0.0.')
-  FloatyMessenger._overlay({
-    required this._serialize,
-    required this._deserialize,
-  }) : _isOverlay = true;
+  new _overlay({required this._serialize, required this._deserialize})
+    : _isOverlay = true;
 
   final Object? Function(T value) _serialize;
   final T Function(Object? raw) _deserialize;

@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pink card explaining what the panel anchor playground demonstrates.
 final class PanelAnchorIntroCard extends StatelessWidget {
   /// Creates the intro card.
-  const factory PanelAnchorIntroCard({Key? key}) = PanelAnchorIntroCard._;
+  const factory({Key? key}) = PanelAnchorIntroCard._;
 
-  const PanelAnchorIntroCard._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

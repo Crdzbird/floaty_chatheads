@@ -11,17 +11,10 @@ part 'compact_switch_state.dart';
 /// hidden, kept out of hit testing and has its tickers paused.
 final class CompactSwitch extends StatefulWidget {
   /// Creates a switch between [compact] and [child].
-  const factory CompactSwitch({
-    required Widget compact,
-    required Widget child,
-    Key? key,
-  }) = CompactSwitch._;
+  const factory({required Widget compact, required Widget child, Key? key}) =
+      CompactSwitch._;
 
-  const CompactSwitch._({
-    required this.compact,
-    required this.child,
-    super.key,
-  });
+  const new _({required this.compact, required this.child, super.key});
 
   /// Drawn at bubble size.
   final Widget compact;

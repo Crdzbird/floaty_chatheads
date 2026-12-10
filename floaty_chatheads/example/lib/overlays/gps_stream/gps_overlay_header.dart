@@ -1,15 +1,14 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Green title bar of the GPS overlay with an update count and close icon.
 final class GpsOverlayHeader extends StatelessWidget {
   /// Creates the header showing [count] received updates.
-  const factory GpsOverlayHeader({required int count, Key? key}) =
-      GpsOverlayHeader._;
+  const factory({required int count, Key? key}) = GpsOverlayHeader._;
 
-  const GpsOverlayHeader._({required this.count, super.key});
+  const new _({required this.count, super.key});
 
   /// Number of updates received so far.
   final int count;

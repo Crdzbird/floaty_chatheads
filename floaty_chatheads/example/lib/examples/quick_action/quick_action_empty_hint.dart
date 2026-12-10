@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Hint shown while no quick action has been received yet.
 final class QuickActionEmptyHint extends StatelessWidget {
   /// Creates the empty-state hint.
-  const factory QuickActionEmptyHint({Key? key}) = QuickActionEmptyHint._;
+  const factory({Key? key}) = QuickActionEmptyHint._;
 
-  const QuickActionEmptyHint._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

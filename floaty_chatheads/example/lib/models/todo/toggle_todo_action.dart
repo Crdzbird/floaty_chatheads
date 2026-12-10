@@ -3,12 +3,12 @@ import 'package:floaty_chatheads/floaty_chatheads.dart';
 /// Toggles the done state of an existing task.
 final class ToggleTodoAction extends FloatyAction {
   /// Creates an action that toggles the task [id].
-  const factory ToggleTodoAction({required String id}) = ToggleTodoAction._;
+  const factory({required String id}) = ToggleTodoAction._;
 
-  const ToggleTodoAction._({required this.id});
+  const new _({required this.id});
 
   /// Decodes the action from its JSON payload.
-  factory ToggleTodoAction.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       ToggleTodoAction(id: json['id'] as String);
 
   /// Routing key for this action.

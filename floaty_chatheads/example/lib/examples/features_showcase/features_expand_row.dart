@@ -1,19 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Expand and Collapse buttons of the features showcase.
 final class FeaturesExpandRow extends StatelessWidget {
   /// Creates the row with its two callbacks.
-  const factory FeaturesExpandRow({
+  const factory({
     required VoidCallback onExpand,
     required VoidCallback onCollapse,
     Key? key,
   }) = FeaturesExpandRow._;
 
-  const FeaturesExpandRow._({
-    required this.onExpand,
-    required this.onCollapse,
-    super.key,
-  });
+  const new _({required this.onExpand, required this.onCollapse, super.key});
 
   /// Called when "Expand" is pressed.
   final VoidCallback onExpand;

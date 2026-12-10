@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'pulsing_location/pulsing_location_dot.dart';
 import 'pulsing_location/pulsing_location_ring.dart';
@@ -9,10 +9,9 @@ part 'pulsing_location/pulsing_location_marker_state.dart';
 /// live location on a map.
 final class PulsingLocationMarker extends StatefulWidget {
   /// Creates the marker; [size] is the inner dot diameter (default 14).
-  const factory PulsingLocationMarker({Key? key, double size}) =
-      PulsingLocationMarker._;
+  const factory({Key? key, double size}) = PulsingLocationMarker._;
 
-  const PulsingLocationMarker._({super.key, this.size = 14});
+  const new _({super.key, this.size = 14});
 
   /// Diameter of the solid inner circle.
   final double size;

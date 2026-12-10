@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Centered white rounded card with a soft shadow that hosts the
 /// accessibility overlay content.
 final class AccessibilityOverlayFrame extends StatelessWidget {
   /// Creates the frame around [child].
-  const factory AccessibilityOverlayFrame({required Widget child, Key? key}) =
+  const factory({required Widget child, Key? key}) =
       AccessibilityOverlayFrame._;
 
-  const AccessibilityOverlayFrame._({required this.child, super.key});
+  const new _({required this.child, super.key});
 
   /// Content shown inside the card.
   final Widget child;

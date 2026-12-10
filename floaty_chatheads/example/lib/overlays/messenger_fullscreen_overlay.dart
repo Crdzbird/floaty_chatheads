@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'messenger_fullscreen/fullscreen_chat_message.dart';
 import 'messenger_fullscreen/fullscreen_colors.dart';
@@ -19,10 +19,9 @@ part 'messenger_fullscreen/messenger_fullscreen_overlay_state.dart';
 /// room for the bubble row so the chat UI starts just below it.
 final class MessengerFullscreenOverlay extends StatefulWidget {
   /// Creates the fullscreen messenger overlay.
-  const factory MessengerFullscreenOverlay({Key? key}) =
-      MessengerFullscreenOverlay._;
+  const factory({Key? key}) = MessengerFullscreenOverlay._;
 
-  const MessengerFullscreenOverlay._({super.key});
+  const new _({super.key});
 
   @override
   State<MessengerFullscreenOverlay> createState() =>

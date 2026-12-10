@@ -1,14 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// List of overlay responses, or a hint when nothing has arrived yet.
 final class ThemedResponsesList extends StatelessWidget {
   /// Creates the list for [responses], newest first.
-  const factory ThemedResponsesList({
-    required List<String> responses,
-    Key? key,
-  }) = ThemedResponsesList._;
+  const factory({required List<String> responses, Key? key}) =
+      ThemedResponsesList._;
 
-  const ThemedResponsesList._({required this.responses, super.key});
+  const new _({required this.responses, super.key});
 
   /// Responses to show, newest first.
   final List<String> responses;

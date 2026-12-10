@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:floaty_chatheads/advanced.dart';
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/todo_actions.dart';
 import 'todo_survival_overlay_banner.dart';
@@ -19,14 +19,14 @@ part 'todo_survival_overlay_tasks.dart';
 /// the latest synced [state] and the [connected] flag.
 final class TodoSurvivalOverlayContent extends StatefulWidget {
   /// Creates the overlay card content.
-  const factory TodoSurvivalOverlayContent({
+  const factory({
     required FloatyOverlayKit<TodoState> kit,
     required TodoState state,
     required bool connected,
     Key? key,
   }) = TodoSurvivalOverlayContent._;
 
-  const TodoSurvivalOverlayContent._({
+  const new _({
     required this.kit,
     required this.state,
     required this.connected,

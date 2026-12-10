@@ -8,11 +8,9 @@ import 'package:floaty_chatheads/src/proxy/floaty_proxy_exception.dart';
 /// default value instead.
 final class FloatyProxyDisconnectedException extends FloatyProxyException {
   /// Creates the exception for a call to [service].[method].
-  const factory FloatyProxyDisconnectedException(
-    String service,
-    String method,
-  ) = FloatyProxyDisconnectedException._;
+  const factory(String service, String method) =
+      FloatyProxyDisconnectedException._;
 
-  const FloatyProxyDisconnectedException._(String service, String method)
+  const new _(String service, String method)
     : super('Main app is disconnected, cannot call $service.$method');
 }

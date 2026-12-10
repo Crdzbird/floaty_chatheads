@@ -42,4 +42,17 @@ void main() {
     expect(await OverlayReadyAnnouncer.announce(), isTrue);
     expect(sent, 1);
   });
+
+  test('stop ends an announcement that is not acknowledged', () async {
+    var sent = 0;
+    answer((call) {
+      sent = call + 1;
+      return null;
+    });
+
+    final announced = OverlayReadyAnnouncer.announce();
+    OverlayReadyAnnouncer.stop();
+    expect(await announced, isFalse);
+    expect(sent, 1);
+  });
 }

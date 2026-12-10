@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Show button plus expand, collapse and close buttons of the playground.
 final class PanelAnchorControls extends StatelessWidget {
   /// Creates the controls; [onShow] launches the chathead.
-  const factory PanelAnchorControls({required VoidCallback onShow, Key? key}) =
+  const factory({required VoidCallback onShow, Key? key}) =
       PanelAnchorControls._;
 
-  const PanelAnchorControls._({required this.onShow, super.key});
+  const new _({required this.onShow, super.key});
 
   /// Called when "Show Chathead" is pressed.
   final VoidCallback onShow;

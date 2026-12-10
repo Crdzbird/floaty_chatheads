@@ -5,58 +5,87 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'helpers/pigeon_host_mock.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  const overlay = BasicMessageChannel<Object?>(
+    FloatyChannels.messenger,
+    FloatyChannels.codec,
+  );
+
+  void answerPings(Object? reply) {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockDecodedMessageHandler<Object?>(overlay, (_) async => reply);
+  }
+
   group('FloatyChatheadsIOS', () {
+    late FloatyChatheadsPlatform original;
+    late PigeonHostMock host;
+
+    setUp(() {
+      original = FloatyChatheadsPlatform.instance;
+      host = PigeonHostMock()..install();
+      answerPings(FloatyChannels.pong);
+    });
+
+    tearDown(() {
+      FloatyChatheadsPlatform.instance = original;
+      host.uninstall();
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockDecodedMessageHandler<Object?>(overlay, null);
+    });
+
+    pigeon.ChatHeadConfig sentConfig() =>
+        host.calls.last.value.single! as pigeon.ChatHeadConfig;
+
     test('can be registered', () {
       FloatyChatheadsIOS.registerWith();
       expect(FloatyChatheadsPlatform.instance, isA<FloatyChatheadsIOS>());
     });
 
     test('showChatHead maps panelAnchor into the Pigeon message', () async {
-      const channel = BasicMessageChannel<Object?>(
-        'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.showChatHead',
-        pigeon.FloatyHostApi.pigeonChannelCodec,
-      );
-      pigeon.ChatHeadConfig? received;
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockDecodedMessageHandler<Object?>(channel, (message) async {
-            final args = message! as List<Object?>;
-            received = args[0]! as pigeon.ChatHeadConfig;
-            return <Object?>[];
-          });
-      addTearDown(
-        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockDecodedMessageHandler<Object?>(channel, null),
-      );
-      const overlay = BasicMessageChannel<Object?>(
-        FloatyChannels.messenger,
-        FloatyChannels.codec,
-      );
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockDecodedMessageHandler<Object?>(
-            overlay,
-            (_) async => FloatyChannels.pong,
-          );
-      addTearDown(
-        () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-            .setMockDecodedMessageHandler<Object?>(overlay, null),
-      );
-
       await FloatyChatheadsIOS().showChatHead(
         const ChatHeadConfig(panelAnchor: PanelAnchor.auto),
       );
-      expect(received?.panelAnchor, pigeon.PanelAnchorMessage.auto);
+      expect(sentConfig().panelAnchor, pigeon.PanelAnchorMessage.auto);
 
       await FloatyChatheadsIOS().showChatHead(const ChatHeadConfig());
-      expect(received?.panelAnchor, pigeon.PanelAnchorMessage.below);
-      expect(received?.entryPointLibrary, isNull);
+      expect(sentConfig().panelAnchor, pigeon.PanelAnchorMessage.below);
+      expect(sentConfig().entryPointLibrary, isNull);
+      expect(sentConfig().theme, isNull);
 
       await FloatyChatheadsIOS().showChatHead(
         const ChatHeadConfig(entryPointLibrary: 'package:app/overlay.dart'),
       );
-      expect(received?.entryPointLibrary, 'package:app/overlay.dart');
+      expect(sentConfig().entryPointLibrary, 'package:app/overlay.dart');
+    });
+
+    test('showChatHead forwards the theme', () async {
+      await FloatyChatheadsIOS().showChatHead(
+        const ChatHeadConfig(theme: ChatHeadTheme(badgeColor: 0xFF123456)),
+      );
+      expect(sentConfig().theme?.badgeColor, 0xFF123456);
+    });
+
+    test('showChatHead closes the overlay when it never answers', () async {
+      answerPings('not-a-pong');
+      await expectLater(
+        FloatyChatheadsIOS().showChatHead(
+          const ChatHeadConfig(readyTimeout: Duration(milliseconds: 50)),
+        ),
+        throwsA(isA<FloatyOverlayNotReadyException>()),
+      );
+      expect(host.methods, <String>['showChatHead', 'closeChatHead']);
+    });
+
+    test('showChatHead skips the readiness check for a zero timeout', () async {
+      answerPings('not-a-pong');
+      await FloatyChatheadsIOS().showChatHead(
+        const ChatHeadConfig(readyTimeout: Duration.zero),
+      );
+      expect(host.methods, <String>['showChatHead']);
     });
   });
 }

@@ -1,19 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Hint strip at the bottom of the map overlay with an optional SIM badge.
 final class MapOverlayStatusBar extends StatelessWidget {
   /// Creates the strip showing [status]; [tracking] adds the SIM badge.
-  const factory MapOverlayStatusBar({
-    required String status,
-    required bool tracking,
-    Key? key,
-  }) = MapOverlayStatusBar._;
+  const factory({required String status, required bool tracking, Key? key}) =
+      MapOverlayStatusBar._;
 
-  const MapOverlayStatusBar._({
-    required this.status,
-    required this.tracking,
-    super.key,
-  });
+  const new _({required this.status, required this.tracking, super.key});
 
   /// Status text to show.
   final String status;

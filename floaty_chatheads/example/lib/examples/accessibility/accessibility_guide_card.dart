@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Blue card with step by step instructions for testing with TalkBack.
 final class AccessibilityGuideCard extends StatelessWidget {
   /// Creates the guide card.
-  const factory AccessibilityGuideCard({Key? key}) = AccessibilityGuideCard._;
+  const factory({Key? key}) = AccessibilityGuideCard._;
 
-  const AccessibilityGuideCard._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

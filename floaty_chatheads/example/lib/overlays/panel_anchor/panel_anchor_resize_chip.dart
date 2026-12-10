@@ -1,19 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Small chip that resizes the anchor playground panel when tapped.
 final class PanelAnchorResizeChip extends StatelessWidget {
   /// Creates a chip labeled [label] that calls [onTap].
-  const factory PanelAnchorResizeChip({
+  const factory({
     required String label,
     required VoidCallback onTap,
     Key? key,
   }) = PanelAnchorResizeChip._;
 
-  const PanelAnchorResizeChip._({
-    required this.label,
-    required this.onTap,
-    super.key,
-  });
+  const new _({required this.label, required this.onTap, super.key});
 
   /// Text shown on the chip.
   final String label;

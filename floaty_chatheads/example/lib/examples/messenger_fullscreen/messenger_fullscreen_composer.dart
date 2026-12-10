@@ -1,19 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Rounded message field with a small send button.
 final class MessengerFullscreenComposer extends StatelessWidget {
   /// Creates the composer bound to [controller].
-  const factory MessengerFullscreenComposer({
+  const factory({
     required TextEditingController controller,
     required VoidCallback onSend,
     Key? key,
   }) = MessengerFullscreenComposer._;
 
-  const MessengerFullscreenComposer._({
-    required this.controller,
-    required this.onSend,
-    super.key,
-  });
+  const new _({required this.controller, required this.onSend, super.key});
 
   /// Controller holding the message text.
   final TextEditingController controller;

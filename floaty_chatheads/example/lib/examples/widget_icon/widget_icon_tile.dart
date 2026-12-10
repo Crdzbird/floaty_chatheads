@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A card that launches one widget icon variant when tapped.
 final class WidgetIconTile extends StatelessWidget {
   /// Creates a tile with a preview [icon], [title] and [subtitle].
-  const factory WidgetIconTile({
+  const factory({
     required Widget icon,
     required String title,
     required String subtitle,
@@ -11,7 +11,7 @@ final class WidgetIconTile extends StatelessWidget {
     Key? key,
   }) = WidgetIconTile._;
 
-  const WidgetIconTile._({
+  const new _({
     required this.icon,
     required this.title,
     required this.subtitle,

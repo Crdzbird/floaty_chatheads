@@ -1,18 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'widget_icon_tile.dart';
 
 /// The "Static Widget Icons" section of the widget icon example.
 final class WidgetIconStaticSection extends StatelessWidget {
   /// Creates the section with one callback per tile.
-  const factory WidgetIconStaticSection({
+  const factory({
     required VoidCallback onTextAvatar,
     required VoidCallback onGradient,
     required VoidCallback onCustomClose,
     Key? key,
   }) = WidgetIconStaticSection._;
 
-  const WidgetIconStaticSection._({
+  const new _({
     required this.onTextAvatar,
     required this.onGradient,
     required this.onCustomClose,

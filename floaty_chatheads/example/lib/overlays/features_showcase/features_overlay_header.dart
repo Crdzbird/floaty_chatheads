@@ -1,14 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Title bar of the features showcase overlay with a close icon.
 final class FeaturesOverlayHeader extends StatelessWidget {
   /// Creates the header; [onClose] runs when the close icon is tapped.
-  const factory FeaturesOverlayHeader({
-    required VoidCallback onClose,
-    Key? key,
-  }) = FeaturesOverlayHeader._;
+  const factory({required VoidCallback onClose, Key? key}) =
+      FeaturesOverlayHeader._;
 
-  const FeaturesOverlayHeader._({required this.onClose, super.key});
+  const new _({required this.onClose, super.key});
 
   /// Called when the close icon is tapped.
   final VoidCallback onClose;

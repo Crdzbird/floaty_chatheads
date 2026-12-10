@@ -16,9 +16,7 @@ import 'package:floaty_chatheads/src/floaty_channel.dart';
 ///
 /// This is an overlay-only utility. On the main app side, the app is
 /// always "connected" to itself.
-final class FloatyConnectionState {
-  FloatyConnectionState._();
-
+abstract final class FloatyConnectionState {
   static const _prefix = '_floaty_connection';
 
   static final StreamController<bool> _controller =

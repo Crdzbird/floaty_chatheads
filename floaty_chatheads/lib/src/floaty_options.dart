@@ -24,7 +24,7 @@ part 'options/floaty_options_value.dart';
 final class FloatyOptions extends _FloatyOptionsFields
     with _FloatyOptionsCopy, _FloatyOptionsValue {
   /// Creates show options; every field has the documented default.
-  const factory FloatyOptions({
+  const factory({
     String entryPoint,
     String? entryPointLibrary,
     String? title,
@@ -47,7 +47,7 @@ final class FloatyOptions extends _FloatyOptionsFields
     Duration? keepEngineWarm,
   }) = FloatyOptions._;
 
-  const FloatyOptions._({
+  const new _({
     super.entryPoint,
     super.entryPointLibrary,
     super.title,

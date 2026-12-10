@@ -361,12 +361,12 @@ Everything below is deprecated in 3.3.0 and removed in 4.0.0:
 
 | | 2.x | 3.0 |
 |---|---|---|
-| Flutter / Dart | `>=3.27.0` / `^3.6.0` | `>=3.44.0` / `^3.12.0` |
+| Flutter / Dart | `>=3.27.0` / `^3.6.0` | `>=3.47.0` / `^3.13.0` |
 | iOS deployment target | 14.0 | 15.0 (Flutter 3.47 minimum) |
 | Android Kotlin | Kotlin Gradle Plugin | Built-in Kotlin (AGP 9 or later) |
 | Launcher | `FloatyLauncher.show(sizePreset: x)` | `Floaty.show(size: x)` |
 
-1. Move your app to Flutter 3.44 or later and set the iOS deployment
+1. Move your app to Flutter 3.47 or later and set the iOS deployment
    target to 15.0.
 2. `FloatyLauncher.show(...)` became `Floaty.show(...)`, with
    `sizePreset:` renamed to `size:`, and `FloatyLauncher.toggle` became

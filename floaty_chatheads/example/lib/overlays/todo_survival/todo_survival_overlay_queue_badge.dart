@@ -1,14 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Red badge showing how many actions are queued while disconnected.
 final class TodoSurvivalOverlayQueueBadge extends StatelessWidget {
   /// Creates the badge for [queueCount] queued actions.
-  const factory TodoSurvivalOverlayQueueBadge({
-    required int queueCount,
-    Key? key,
-  }) = TodoSurvivalOverlayQueueBadge._;
+  const factory({required int queueCount, Key? key}) =
+      TodoSurvivalOverlayQueueBadge._;
 
-  const TodoSurvivalOverlayQueueBadge._({required this.queueCount, super.key});
+  const new _({required this.queueCount, super.key});
 
   /// Number of queued actions.
   final int queueCount;

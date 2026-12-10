@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../examples/gps_stream/gps_coord.dart';
 import 'gps_stream/gps_overlay_header.dart';
@@ -16,9 +16,9 @@ part 'gps_stream/gps_stream_overlay_state.dart';
 /// a compass showing the heading, the speed and an update counter.
 final class GpsStreamOverlay extends StatefulWidget {
   /// Creates the GPS stream overlay.
-  const factory GpsStreamOverlay({Key? key}) = GpsStreamOverlay._;
+  const factory({Key? key}) = GpsStreamOverlay._;
 
-  const GpsStreamOverlay._({super.key});
+  const new _({super.key});
 
   @override
   State<GpsStreamOverlay> createState() => _GpsStreamOverlayState();

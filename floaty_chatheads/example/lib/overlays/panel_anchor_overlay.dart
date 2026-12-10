@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'panel_anchor/panel_anchor_resize_chip.dart';
 import 'panel_anchor/panel_anchor_status_box.dart';
@@ -16,9 +16,9 @@ part 'panel_anchor/panel_anchor_overlay_state.dart';
 /// facing the bubble must stay glued while the panel grows or shrinks).
 final class PanelAnchorOverlay extends StatefulWidget {
   /// Creates the panel anchor overlay.
-  const factory PanelAnchorOverlay({Key? key}) = PanelAnchorOverlay._;
+  const factory({Key? key}) = PanelAnchorOverlay._;
 
-  const PanelAnchorOverlay._({super.key});
+  const new _({super.key});
 
   @override
   State<PanelAnchorOverlay> createState() => _PanelAnchorOverlayState();

@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'fullscreen_colors.dart';
 
 /// Large gradient avatar with the contact initial.
 final class FullscreenHeaderAvatar extends StatelessWidget {
   /// Creates the header avatar.
-  const factory FullscreenHeaderAvatar({Key? key}) = FullscreenHeaderAvatar._;
+  const factory({Key? key}) = FullscreenHeaderAvatar._;
 
-  const FullscreenHeaderAvatar._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -11,9 +11,7 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 /// Permission checks, icon animation control and raw icon updates. Every
 /// other call has moved to [Floaty], and the old members here are
 /// deprecated. All members are static.
-final class FloatyChatheads {
-  FloatyChatheads._();
-
+abstract final class FloatyChatheads {
   static FloatyChatheadsPlatform get _platform =>
       FloatyChatheadsPlatform.instance;
 

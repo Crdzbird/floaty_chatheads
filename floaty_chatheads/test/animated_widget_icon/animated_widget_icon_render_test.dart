@@ -40,9 +40,8 @@ void main() {
       final platform = AnimatedIconMockPlatform();
       FloatyChatheadsPlatform.instance = platform;
 
-      when(
-        () => platform.updateChatHeadIcon(any(), any(), any(), any()),
-      ).thenAnswer((_) async {});
+      when(() => platform.updateChatHeadIcon(any(), any(), any(), any()))
+          .thenAnswer((_) async {});
 
       final icon =
           AnimatedWidgetIcon(
@@ -59,9 +58,8 @@ void main() {
 
       icon.dispose();
 
-      verify(
-        () => platform.updateChatHeadIcon('bubble', any(), any(), any()),
-      ).called(1);
+      verify(() => platform.updateChatHeadIcon('bubble', any(), any(), any()))
+          .called(1);
     });
   });
 }

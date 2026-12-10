@@ -38,4 +38,15 @@ void main() {
     expect(granted, 1);
     expect(find.text('Granted'), findsOneWidget);
   });
+
+  test('checkInterval reports the interval it was given', () {
+    const gate = FloatyPermissionGate(
+      checkInterval: Duration(milliseconds: 20),
+      fallback: SizedBox(),
+      child: SizedBox(),
+    );
+    const plain = FloatyPermissionGate(fallback: SizedBox(), child: SizedBox());
+    expect(gate.checkInterval, const Duration(milliseconds: 20));
+    expect(plain.checkInterval, const Duration(seconds: 1));
+  });
 }

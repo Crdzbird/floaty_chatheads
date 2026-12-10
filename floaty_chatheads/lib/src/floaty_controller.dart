@@ -20,7 +20,7 @@ final class FloatyController extends _FloatyControllerOptions
   /// Creates a controller that shows [options]; [autoShow] shows the
   /// chathead immediately. The deprecated option parameters are ignored
   /// when [options] is given.
-  factory FloatyController({
+  factory({
     FloatyOptions? options,
     bool autoShow,
     void Function(Object? data)? onData,
@@ -59,7 +59,7 @@ final class FloatyController extends _FloatyControllerOptions
     SnapConfig? snap,
   }) = FloatyController._;
 
-  FloatyController._({
+  new _({
     super.options,
     bool autoShow = false,
     super.onData,

@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Placeholder shown in the GPS overlay until the first fix arrives.
 final class GpsWaitingView extends StatelessWidget {
   /// Creates the waiting placeholder.
-  const factory GpsWaitingView({Key? key}) = GpsWaitingView._;
+  const factory({Key? key}) = GpsWaitingView._;
 
-  const GpsWaitingView._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

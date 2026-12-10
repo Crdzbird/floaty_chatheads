@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'fullscreen_colors.dart';
 import 'fullscreen_contact_status.dart';
@@ -11,9 +11,9 @@ import 'fullscreen_round_icon.dart';
 /// Header with the contact avatar, name, status and call and close icons.
 final class FullscreenProfileHeader extends StatelessWidget {
   /// Creates the profile header.
-  const factory FullscreenProfileHeader({Key? key}) = FullscreenProfileHeader._;
+  const factory({Key? key}) = FullscreenProfileHeader._;
 
-  const FullscreenProfileHeader._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

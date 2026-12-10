@@ -19,7 +19,7 @@ part 'floaty_controller_widget_state.dart';
 final class FloatyControllerWidget extends StatefulWidget {
   /// Creates the widget; either [child] or [builder] must be provided.
   @Deprecated('Use FloatyController. Removed in 4.0.0.')
-  const factory FloatyControllerWidget({
+  const factory({
     Widget? child,
     Widget Function(BuildContext context, FloatyController controller)? builder,
     Key? key,
@@ -34,7 +34,7 @@ final class FloatyControllerWidget extends StatefulWidget {
   }) = FloatyControllerWidget._;
 
   @Deprecated('Use FloatyController. Removed in 4.0.0.')
-  const FloatyControllerWidget._({
+  const new _({
     this.child,
     this.builder,
     super.key,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'dashboard_empty_notes.dart';
 import 'dashboard_note.dart';
@@ -7,17 +7,13 @@ import 'dashboard_note_card.dart';
 /// Scrollable list of note cards, or an empty state when there are none.
 final class DashboardNotesList extends StatelessWidget {
   /// Creates the list; [onRemove] gets the index of a dismissed note.
-  const factory DashboardNotesList({
+  const factory({
     required List<DashboardNote> notes,
     required ValueChanged<int> onRemove,
     Key? key,
   }) = DashboardNotesList._;
 
-  const DashboardNotesList._({
-    required this.notes,
-    required this.onRemove,
-    super.key,
-  });
+  const new _({required this.notes, required this.onRemove, super.key});
 
   /// Notes to show.
   final List<DashboardNote> notes;

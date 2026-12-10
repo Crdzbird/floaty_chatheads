@@ -3,7 +3,7 @@ part of '../floaty_notification_card.dart';
 @Deprecated('Moves to a separate package in 4.0.0.')
 final class _NotificationCardActions extends StatelessWidget {
   @Deprecated('Moves to a separate package in 4.0.0.')
-  const _NotificationCardActions(this.card);
+  const new(this.card);
 
   final FloatyNotificationCard card;
 

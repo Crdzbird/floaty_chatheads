@@ -1,14 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'timer_overlay_format.dart';
 
 /// Divider followed by a short scrollable list of recorded laps.
 final class TimerOverlayLaps extends StatelessWidget {
   /// Creates the lap list for [laps].
-  const factory TimerOverlayLaps({required List<Duration> laps, Key? key}) =
-      TimerOverlayLaps._;
+  const factory({required List<Duration> laps, Key? key}) = TimerOverlayLaps._;
 
-  const TimerOverlayLaps._({required this.laps, super.key});
+  const new _({required this.laps, super.key});
 
   /// Recorded lap times, oldest first.
   final List<Duration> laps;

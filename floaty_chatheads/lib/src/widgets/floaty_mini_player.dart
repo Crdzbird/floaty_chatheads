@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'mini_player/mini_player_card.dart';
 part 'mini_player/mini_player_controls.dart';
@@ -17,7 +17,7 @@ part 'mini_player/mini_player_track.dart';
 final class FloatyMiniPlayer extends StatelessWidget {
   /// Creates a mini player showing [title].
   @Deprecated('Moves to a separate package in 4.0.0.')
-  const factory FloatyMiniPlayer({
+  const factory({
     required String title,
     Key? key,
     String? subtitle,
@@ -34,7 +34,7 @@ final class FloatyMiniPlayer extends StatelessWidget {
   }) = FloatyMiniPlayer._;
 
   @Deprecated('Moves to a separate package in 4.0.0.')
-  const FloatyMiniPlayer._({
+  const new _({
     required this.title,
     super.key,
     this.subtitle,

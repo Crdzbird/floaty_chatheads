@@ -18,9 +18,9 @@ part 'scope/floaty_scope_state.dart';
 /// Subscriptions are cancelled when the scope unmounts.
 final class FloatyScope extends StatefulWidget {
   /// Creates a scope around [child].
-  const factory FloatyScope({required Widget child, Key? key}) = FloatyScope._;
+  const factory({required Widget child, Key? key}) = FloatyScope._;
 
-  const FloatyScope._({required this.child, super.key});
+  const new _({required this.child, super.key});
 
   /// The subtree that can read [FloatyScopeData] via [FloatyScope.of].
   final Widget child;

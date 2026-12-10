@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'dashboard_colors.dart';
 import 'dashboard_note.dart';
@@ -8,17 +8,13 @@ import 'dashboard_note_title_row.dart';
 final class DashboardNoteCard extends StatelessWidget {
   /// Creates a card for [note]; [onDismiss] runs when its close icon is
   /// tapped.
-  const factory DashboardNoteCard({
+  const factory({
     required DashboardNote note,
     required VoidCallback onDismiss,
     Key? key,
   }) = DashboardNoteCard._;
 
-  const DashboardNoteCard._({
-    required this.note,
-    required this.onDismiss,
-    super.key,
-  });
+  const new _({required this.note, required this.onDismiss, super.key});
 
   /// The note to show.
   final DashboardNote note;

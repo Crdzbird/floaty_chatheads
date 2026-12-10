@@ -1,19 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Round translucent icon button used by the stopwatch overlay.
 final class TimerOverlayButton extends StatelessWidget {
   /// Creates a button showing [icon] that calls [onTap].
-  const factory TimerOverlayButton({
+  const factory({
     required IconData icon,
     required VoidCallback onTap,
     Key? key,
   }) = TimerOverlayButton._;
 
-  const TimerOverlayButton._({
-    required this.icon,
-    required this.onTap,
-    super.key,
-  });
+  const new _({required this.icon, required this.onTap, super.key});
 
   /// Icon shown in the button.
   final IconData icon;

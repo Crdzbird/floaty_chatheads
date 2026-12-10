@@ -2,7 +2,7 @@ part of '../floaty_controller.dart';
 
 /// The configuration of [FloatyController].
 abstract base class _FloatyControllerOptions extends ChangeNotifier {
-  _FloatyControllerOptions({
+  new({
     FloatyOptions? options,
     this.onData,
     this.onError,

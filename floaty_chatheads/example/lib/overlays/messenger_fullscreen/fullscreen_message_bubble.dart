@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'fullscreen_bubble_avatar.dart';
 import 'fullscreen_bubble_text.dart';
@@ -8,17 +8,13 @@ import 'fullscreen_colors.dart';
 /// One message bubble, aligned right when sent and left when received.
 final class FullscreenMessageBubble extends StatelessWidget {
   /// Creates a bubble for [msg]; [showAvatar] shows the small avatar.
-  const factory FullscreenMessageBubble({
+  const factory({
     required FullscreenChatMessage msg,
     required bool showAvatar,
     Key? key,
   }) = FullscreenMessageBubble._;
 
-  const FullscreenMessageBubble._({
-    required this.msg,
-    required this.showAvatar,
-    super.key,
-  });
+  const new _({required this.msg, required this.showAvatar, super.key});
 
   /// The message to show.
   final FullscreenChatMessage msg;

@@ -25,10 +25,12 @@ jobs:
     uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/license_check.yml@v1
     with:
       allowed: "MIT,BSD-3-Clause,BSD-2-Clause,Apache-2.0"
+      flutter_version: 3.50.1
       working_directory: floaty_chatheads
 
   license_check_platform_interface:
     uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/license_check.yml@v1
     with:
       allowed: "MIT,BSD-3-Clause,BSD-2-Clause,Apache-2.0"
+      flutter_version: 3.50.1
       working_directory: floaty_chatheads_platform_interface

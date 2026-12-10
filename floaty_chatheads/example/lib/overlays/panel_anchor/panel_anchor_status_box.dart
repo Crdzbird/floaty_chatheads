@@ -1,19 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Translucent box showing the panel state and the window origin.
 final class PanelAnchorStatusBox extends StatelessWidget {
   /// Creates the box for [state] at window origin [position].
-  const factory PanelAnchorStatusBox({
-    required String state,
-    required String position,
-    Key? key,
-  }) = PanelAnchorStatusBox._;
+  const factory({required String state, required String position, Key? key}) =
+      PanelAnchorStatusBox._;
 
-  const PanelAnchorStatusBox._({
-    required this.state,
-    required this.position,
-    super.key,
-  });
+  const new _({required this.state, required this.position, super.key});
 
   /// Either "expanded" or "collapsed".
   final String state;

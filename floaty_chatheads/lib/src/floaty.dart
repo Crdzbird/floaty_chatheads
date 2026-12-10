@@ -27,9 +27,7 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 /// [FloatyHostKit] and [FloatyOverlayKit] add typed actions, state and
 /// RPC on top, and [FloatyProxyStream] carries high-frequency streams.
 /// {@endtemplate}
-final class Floaty {
-  Floaty._();
-
+abstract final class Floaty {
   static FloatyChatheadsPlatform get _platform =>
       FloatyChatheadsPlatform.instance;
 

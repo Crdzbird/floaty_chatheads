@@ -1,15 +1,14 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Large grey "Close" button that closes the accessibility overlay.
 final class AccessibilityOverlayCloseButton extends StatelessWidget {
   /// Creates the close button.
-  const factory AccessibilityOverlayCloseButton({Key? key}) =
-      AccessibilityOverlayCloseButton._;
+  const factory({Key? key}) = AccessibilityOverlayCloseButton._;
 
-  const AccessibilityOverlayCloseButton._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

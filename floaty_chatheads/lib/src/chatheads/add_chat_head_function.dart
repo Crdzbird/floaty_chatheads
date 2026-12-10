@@ -2,11 +2,10 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 import 'package:flutter/widgets.dart';
 
 /// Signature of `Floaty.addChatHead`.
-typedef AddChatHeadFunction =
-    Future<void> Function({
-      required String id,
-      IconSource? iconSource,
-      Widget? iconWidget,
-      double iconSize,
-      double iconPixelRatio,
-    });
+typedef AddChatHeadFunction = Future<void> Function({
+  required String id,
+  IconSource? iconSource,
+  Widget? iconWidget,
+  double iconSize,
+  double iconPixelRatio,
+});

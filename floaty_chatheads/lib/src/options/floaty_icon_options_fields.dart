@@ -3,7 +3,7 @@ part of '../floaty_icon_options.dart';
 /// The fields of [FloatyIconOptions].
 @immutable
 abstract base class _FloatyIconOptionsFields {
-  const _FloatyIconOptionsFields({
+  const new({
     this.widget,
     this.builder,
     this.closeWidget,

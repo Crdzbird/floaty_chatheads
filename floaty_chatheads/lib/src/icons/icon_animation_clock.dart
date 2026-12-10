@@ -3,9 +3,9 @@ import 'dart:async';
 /// Periodic timer plus stopwatch that drives an animated icon.
 final class IconAnimationClock {
   /// Creates a stopped clock.
-  factory IconAnimationClock() = IconAnimationClock._;
+  factory() = IconAnimationClock._;
 
-  IconAnimationClock._();
+  new _();
 
   final Stopwatch _stopwatch = Stopwatch();
   Timer? _timer;

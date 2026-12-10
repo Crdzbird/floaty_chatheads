@@ -87,6 +87,7 @@ void main() {
       final b = FloatyIconOptions(widget: child, builder: builder);
       expect(a, equals(b));
       expect(a.hashCode, equals(b.hashCode));
+      expect(a.copyWith(), equals(a));
       final copy = a.copyWith(animate: true, loop: true);
       expect(copy, isNot(equals(a)));
       expect(copy.widget, same(child));

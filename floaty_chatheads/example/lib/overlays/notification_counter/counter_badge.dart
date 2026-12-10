@@ -1,16 +1,16 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'counter_pill_button.dart';
 
 /// Badge circle with the count plus Clear and Close pill buttons.
 final class CounterBadge extends StatelessWidget {
   /// Creates the badge for [count].
-  const factory CounterBadge({required int count, Key? key}) = CounterBadge._;
+  const factory({required int count, Key? key}) = CounterBadge._;
 
-  const CounterBadge._({required this.count, super.key});
+  const new _({required this.count, super.key});
 
   /// The notification count to show.
   final int count;

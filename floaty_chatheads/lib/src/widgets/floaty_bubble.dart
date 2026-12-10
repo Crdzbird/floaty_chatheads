@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A round bubble showing the first letter of [label], or a chat icon
 /// when [label] is null or empty.
@@ -16,10 +16,9 @@ import 'package:flutter/material.dart';
 /// ```
 final class FloatyBubble extends StatelessWidget {
   /// Creates a bubble for [label].
-  const factory FloatyBubble({Key? key, String? label, Color? color}) =
-      FloatyBubble._;
+  const factory({Key? key, String? label, Color? color}) = FloatyBubble._;
 
-  const FloatyBubble._({super.key, this.label, this.color});
+  const new _({super.key, this.label, this.color});
 
   /// Text whose first letter is drawn in the bubble.
   final String? label;

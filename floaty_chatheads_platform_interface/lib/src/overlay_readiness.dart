@@ -11,9 +11,7 @@ import 'package:flutter/services.dart';
 ///
 /// A new overlay announces itself with [FloatyChannels.ready]; a reused one
 /// answers the first ping at once. Slower pings run only as a fallback.
-final class OverlayReadiness {
-  const OverlayReadiness._();
-
+abstract final class OverlayReadiness {
   static const BasicMessageChannel<Object?> _channel =
       BasicMessageChannel<Object?>(
         FloatyChannels.messenger,

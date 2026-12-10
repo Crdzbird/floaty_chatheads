@@ -3,7 +3,7 @@ part of '../floaty_mini_player.dart';
 @Deprecated('Moves to a separate package in 4.0.0.')
 final class _MiniPlayerTrack extends StatelessWidget {
   @Deprecated('Moves to a separate package in 4.0.0.')
-  const _MiniPlayerTrack(this.player);
+  const new(this.player);
 
   final FloatyMiniPlayer player;
 

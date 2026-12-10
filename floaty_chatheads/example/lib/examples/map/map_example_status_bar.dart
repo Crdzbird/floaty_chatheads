@@ -1,21 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'map_example_sim_badge.dart';
 
 /// Green status strip above the map with an optional SIM badge.
 final class MapExampleStatusBar extends StatelessWidget {
   /// Creates the strip showing [status]; [simulated] adds the SIM badge.
-  const factory MapExampleStatusBar({
-    required String status,
-    required bool simulated,
-    Key? key,
-  }) = MapExampleStatusBar._;
+  const factory({required String status, required bool simulated, Key? key}) =
+      MapExampleStatusBar._;
 
-  const MapExampleStatusBar._({
-    required this.status,
-    required this.simulated,
-    super.key,
-  });
+  const new _({required this.status, required this.simulated, super.key});
 
   /// Status text to show.
   final String status;

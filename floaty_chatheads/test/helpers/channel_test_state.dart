@@ -1,16 +1,15 @@
 /// Sample state used by the FloatyStateChannel tests.
 final class ChannelTestState {
   /// Creates a state with the given [count] and [label].
-  factory ChannelTestState({int count, String label}) = ChannelTestState._;
+  factory({int count, String label}) = ChannelTestState._;
 
   /// Decodes a state from its JSON map.
-  factory ChannelTestState.fromJson(Map<String, dynamic> json) =>
-      ChannelTestState(
-        count: json['count'] as int? ?? 0,
-        label: json['label'] as String? ?? '',
-      );
+  factory fromJson(Map<String, dynamic> json) => ChannelTestState(
+    count: json['count'] as int? ?? 0,
+    label: json['label'] as String? ?? '',
+  );
 
-  ChannelTestState._({this.count = 0, this.label = ''});
+  new _({this.count = 0, this.label = ''});
 
   /// A counter value.
   final int count;
