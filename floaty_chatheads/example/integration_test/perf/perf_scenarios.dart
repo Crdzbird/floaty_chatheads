@@ -7,7 +7,7 @@ import 'perf_stats.dart';
 
 /// The measurements recorded by the benchmark, one method per metric.
 final class PerfScenarios {
-  PerfScenarios._();
+  new _();
 
   static const _settle = Duration(milliseconds: 400);
 
@@ -85,9 +85,8 @@ final class PerfScenarios {
     PerfIconCounter.reset();
     await Future<void>.delayed(const Duration(seconds: 3));
     final perSecond = PerfIconCounter.count / 3;
-    await Floaty.send({
-      'perf': 'close',
-    }).timeout(const Duration(seconds: 2), onTimeout: () {});
+    await Floaty.send({'perf': 'close'})
+        .timeout(const Duration(seconds: 2), onTimeout: () {});
     await Future<void>.delayed(const Duration(seconds: 1));
     PerfIconCounter.reset();
     await Future<void>.delayed(const Duration(seconds: 2));

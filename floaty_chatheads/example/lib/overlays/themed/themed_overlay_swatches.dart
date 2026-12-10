@@ -1,17 +1,15 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'themed_overlay_swatch.dart';
 
 /// Row of color swatches previewing the received palette.
 final class ThemedOverlaySwatches extends StatelessWidget {
   /// Creates the swatch row for [palette].
-  const factory ThemedOverlaySwatches({
-    required OverlayColorPalette palette,
-    Key? key,
-  }) = ThemedOverlaySwatches._;
+  const factory({required OverlayColorPalette palette, Key? key}) =
+      ThemedOverlaySwatches._;
 
-  const ThemedOverlaySwatches._({required this.palette, super.key});
+  const new _({required this.palette, super.key});
 
   /// The palette to preview.
   final OverlayColorPalette palette;

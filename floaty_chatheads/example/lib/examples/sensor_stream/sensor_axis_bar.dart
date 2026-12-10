@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Labelled bar showing the magnitude of one accelerometer axis.
 final class SensorAxisBar extends StatelessWidget {
   /// Creates a bar for [value], scaled against [maxVal].
-  const factory SensorAxisBar({
+  const factory({
     required String label,
     required double value,
     required double maxVal,
@@ -11,7 +11,7 @@ final class SensorAxisBar extends StatelessWidget {
     Key? key,
   }) = SensorAxisBar._;
 
-  const SensorAxisBar._({
+  const new _({
     required this.label,
     required this.value,
     required this.maxVal,

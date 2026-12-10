@@ -3,13 +3,12 @@ import 'package:floaty_chatheads/floaty_chatheads.dart';
 /// Navigates the map to the given coordinates.
 final class NavigateAction extends FloatyAction {
   /// Creates a navigate action to [lat], [lng].
-  const factory NavigateAction({required double lat, required double lng}) =
-      NavigateAction._;
+  const factory({required double lat, required double lng}) = NavigateAction._;
 
-  const NavigateAction._({required this.lat, required this.lng});
+  const new _({required this.lat, required this.lng});
 
   /// Decodes a navigate action from its JSON payload.
-  factory NavigateAction.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       NavigateAction(lat: json['lat'] as double, lng: json['lng'] as double);
 
   /// Routing key for navigate actions.

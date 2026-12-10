@@ -1,17 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Intro text plus the purple, green and close buttons of the themed
 /// example.
 final class ThemedLaunchPanel extends StatelessWidget {
   /// Creates the panel with one callback per button.
-  const factory ThemedLaunchPanel({
+  const factory({
     required VoidCallback onPurple,
     required VoidCallback onGreen,
     required VoidCallback onClose,
     Key? key,
   }) = ThemedLaunchPanel._;
 
-  const ThemedLaunchPanel._({
+  const new _({
     required this.onPurple,
     required this.onGreen,
     required this.onClose,

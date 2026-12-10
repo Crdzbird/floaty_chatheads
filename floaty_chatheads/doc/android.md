@@ -8,7 +8,7 @@ Back to the [package README](../README.md).
 ## Requirements
 
 - Android 7.0 (API 24) or later.
-- Flutter 3.44 or later. The plugin uses Flutter's built-in Kotlin
+- Flutter 3.47 or later. The plugin uses Flutter's built-in Kotlin
   support (AGP 9 or later) and applies no Kotlin Gradle Plugin.
 
 ## What the plugin merges into your app

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../utils.dart';
 import 'features_showcase/features_badge_row.dart';
@@ -19,9 +19,9 @@ part 'features_showcase/features_showcase_logic.dart';
 /// panel anchor and persistent position.
 final class FeaturesShowcaseExample extends StatefulWidget {
   /// Creates the features showcase page.
-  const factory FeaturesShowcaseExample({Key? key}) = FeaturesShowcaseExample._;
+  const factory({Key? key}) = FeaturesShowcaseExample._;
 
-  const FeaturesShowcaseExample._({super.key});
+  const new _({super.key});
 
   @override
   State<FeaturesShowcaseExample> createState() =>

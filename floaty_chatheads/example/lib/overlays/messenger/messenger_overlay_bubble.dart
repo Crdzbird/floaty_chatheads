@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../examples/messenger/messenger_message.dart';
 
@@ -6,12 +6,10 @@ import '../../examples/messenger/messenger_message.dart';
 /// own messages and left for the app's.
 final class MessengerOverlayBubble extends StatelessWidget {
   /// Creates a bubble for [message].
-  const factory MessengerOverlayBubble({
-    required MessengerMessage message,
-    Key? key,
-  }) = MessengerOverlayBubble._;
+  const factory({required MessengerMessage message, Key? key}) =
+      MessengerOverlayBubble._;
 
-  const MessengerOverlayBubble._({required this.message, super.key});
+  const new _({required this.message, super.key});
 
   /// The message to show.
   final MessengerMessage message;

@@ -32,9 +32,8 @@ void main() {
           ),
         ),
       );
-      final captured = verify(
-        () => platform.showChatHead(captureAny()),
-      ).captured;
+      final captured = verify(() => platform.showChatHead(captureAny()))
+          .captured;
       expect((captured.first as ChatHeadConfig).assets, isNull);
       expect(Floaty.isIconAnimating, isFalse);
     });
@@ -46,27 +45,24 @@ void main() {
         id: 'b',
         iconWidget: const SizedBox(width: 4, height: 4),
       );
-      final captured = verify(
-        () => platform.addChatHead(captureAny()),
-      ).captured;
+      final captured = verify(() => platform.addChatHead(captureAny()))
+          .captured;
       expect((captured.first as AddChatHeadConfig).iconSource, isNull);
     });
 
     test('showWith passes readyTimeout through', () async {
       when(() => platform.showChatHead(any())).thenAnswer((_) async {});
       await Floaty.showWith(const FloatyOptions(readyTimeout: Duration.zero));
-      final captured = verify(
-        () => platform.showChatHead(captureAny()),
-      ).captured;
+      final captured = verify(() => platform.showChatHead(captureAny()))
+          .captured;
       expect((captured.first as ChatHeadConfig).readyTimeout, Duration.zero);
     });
 
     test('showWith passes panelAnchor through', () async {
       when(() => platform.showChatHead(any())).thenAnswer((_) async {});
       await Floaty.showWith(const FloatyOptions(panelAnchor: PanelAnchor.auto));
-      final captured = verify(
-        () => platform.showChatHead(captureAny()),
-      ).captured;
+      final captured = verify(() => platform.showChatHead(captureAny()))
+          .captured;
       final config = captured.first as ChatHeadConfig;
       expect(config.panelAnchor, equals(PanelAnchor.auto));
     });

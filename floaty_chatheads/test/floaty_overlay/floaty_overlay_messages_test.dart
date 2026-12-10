@@ -1,8 +1,7 @@
-import 'dart:async';
-
 import 'package:floaty_chatheads/floaty_chatheads.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart'
     show FloatyChannels;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -14,8 +13,7 @@ void main() {
     test('setUp processes data messages via BasicMessageChannel', () async {
       FloatyOverlay.setUp();
 
-      final completer = Completer<Object?>();
-      FloatyOverlay.onData.listen(completer.complete);
+      final next = FloatyOverlay.onData.first;
 
       final handler =
           TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
@@ -28,8 +26,7 @@ void main() {
 
       await Future<void>.delayed(Duration.zero);
 
-      expect(completer.isCompleted, isTrue);
-      expect(await completer.future, equals('hello'));
+      expect(await next, equals('hello'));
     });
 
     test('setUp intercepts theme palette messages', () async {
@@ -59,6 +56,27 @@ void main() {
       expect(palette.primary, isNotNull);
       expect(palette.surface, isNotNull);
       await sub.cancel();
+    });
+
+    test('shareData sends the data on the messenger channel', () async {
+      const channel = BasicMessageChannel<Object?>(
+        FloatyChannels.messenger,
+        FloatyChannels.codec,
+      );
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      addTearDown(
+        () => messenger.setMockDecodedMessageHandler<Object?>(channel, null),
+      );
+      final sent = <Object?>[];
+      messenger.setMockDecodedMessageHandler<Object?>(channel, (message) async {
+        sent.add(message);
+        return null;
+      });
+      await FloatyOverlay.shareData({'count': 3});
+      expect(sent, [
+        {'count': 3},
+      ]);
     });
   });
 }

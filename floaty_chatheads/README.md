@@ -45,9 +45,10 @@ overlay. Dragging the bubble onto the close target (Android) or calling
 ```yaml
 dependencies:
   floaty_chatheads: ^4.0.0
+  material_ui: ^1.13.0
 ```
 
-Requirements: Flutter 3.44 or later, Dart 3.12, Android 7.0 (API 24),
+Requirements: Flutter 3.47 or later, Dart 3.13, Android 7.0 (API 24),
 iOS 15.0. Android builds use Flutter's built-in Kotlin (AGP 9 or later).
 
 ## Platform setup
@@ -80,7 +81,7 @@ needed (Android only) and shows the chathead.
 
 ```dart
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const MaterialApp(home: Home()));
 

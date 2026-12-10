@@ -8,7 +8,7 @@ import 'perf_stats.dart';
 /// Measurements for the 3.1.0 opt-in speed-ups: prewarmed engines and
 /// natively looped icons.
 final class PerfWarmScenarios {
-  PerfWarmScenarios._();
+  new _();
 
   /// Time from `Floaty.show` to its return when `Floaty.prewarm` started
   /// the engine beforehand. Entry points alternate, so no engine is

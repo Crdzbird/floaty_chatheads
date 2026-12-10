@@ -5,9 +5,7 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 
 /// Implementation of `Floaty.showWith`, `Floaty.ensurePermission` and
 /// `Floaty.close`.
-final class FloatyShowCommand {
-  FloatyShowCommand._();
-
+abstract final class FloatyShowCommand {
   static FloatyChatheadsPlatform get _platform =>
       FloatyChatheadsPlatform.instance;
 

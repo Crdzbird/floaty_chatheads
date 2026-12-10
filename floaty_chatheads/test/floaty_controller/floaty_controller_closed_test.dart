@@ -41,9 +41,8 @@ void main() {
     test('dispose leaves other onClosed listeners attached', () async {
       final closed = <String>[];
       final sub = Floaty.onClosed.listen(closed.add);
-      FloatyController(
-        options: const FloatyOptions(entryPoint: 'test'),
-      ).dispose();
+      FloatyController(options: const FloatyOptions(entryPoint: 'test'))
+          .dispose();
 
       await channelSimulateMessage(
         channelSystemEnvelope('_floaty_closed', {'id': 'a'}),

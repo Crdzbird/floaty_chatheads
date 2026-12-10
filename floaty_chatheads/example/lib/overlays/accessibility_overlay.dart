@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'accessibility/accessibility_overlay_close_button.dart';
 import 'accessibility/accessibility_overlay_frame.dart';
@@ -16,9 +16,9 @@ part 'accessibility/accessibility_overlay_state.dart';
 /// friendliness.
 final class AccessibilityOverlay extends StatefulWidget {
   /// Creates the accessibility test overlay.
-  const factory AccessibilityOverlay({Key? key}) = AccessibilityOverlay._;
+  const factory({Key? key}) = AccessibilityOverlay._;
 
-  const AccessibilityOverlay._({super.key});
+  const new _({super.key});
 
   @override
   State<AccessibilityOverlay> createState() => _AccessibilityOverlayState();

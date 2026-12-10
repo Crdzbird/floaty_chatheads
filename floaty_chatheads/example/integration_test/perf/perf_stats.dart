@@ -1,9 +1,9 @@
 /// Median and 95th percentile of latency samples in milliseconds.
 final class PerfStats {
-  const PerfStats._(this.median, this.p95, this.count);
+  const new _(this.median, this.p95, this.count);
 
   /// Summarises [samples].
-  factory PerfStats.of(List<double> samples) {
+  factory of(List<double> samples) {
     final sorted = [...samples]..sort();
     return PerfStats._(_at(sorted, 0.5), _at(sorted, 0.95), sorted.length);
   }

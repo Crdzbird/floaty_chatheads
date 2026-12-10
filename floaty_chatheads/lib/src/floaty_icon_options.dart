@@ -26,7 +26,7 @@ part 'options/floaty_icon_options_value.dart';
 final class FloatyIconOptions extends _FloatyIconOptionsFields
     with _FloatyIconOptionsValue {
   /// Creates icon options; every field defaults to no widget icon.
-  const factory FloatyIconOptions({
+  const factory({
     Widget? widget,
     AnimatedIconBuilder? builder,
     Widget? closeWidget,
@@ -39,7 +39,7 @@ final class FloatyIconOptions extends _FloatyIconOptionsFields
     Duration duration,
   }) = FloatyIconOptions._;
 
-  const FloatyIconOptions._({
+  const new _({
     super.widget,
     super.builder,
     super.closeWidget,

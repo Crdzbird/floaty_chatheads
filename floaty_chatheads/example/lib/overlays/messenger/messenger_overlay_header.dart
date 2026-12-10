@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Indigo title bar of the messenger overlay with a close button.
 final class MessengerOverlayHeader extends StatelessWidget {
   /// Creates the overlay header.
-  const factory MessengerOverlayHeader({Key? key}) = MessengerOverlayHeader._;
+  const factory({Key? key}) = MessengerOverlayHeader._;
 
-  const MessengerOverlayHeader._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -11,9 +11,7 @@ import 'package:flutter/widgets.dart';
 /// and rasterises them at `pixelRatio`, without touching the main widget
 /// tree's frame budget. Most apps need only `widgetToIconSource` or
 /// `FloatyIconOptions`.
-final class FloatyWidgetRenderer {
-  FloatyWidgetRenderer._();
-
+abstract final class FloatyWidgetRenderer {
   /// Test-only override for [ui.Image.toByteData].
   ///
   /// The Flutter test harness cannot extract bytes from rasterised images,

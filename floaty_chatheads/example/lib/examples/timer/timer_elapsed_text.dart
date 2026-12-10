@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Large mm:ss readout of the elapsed time synced from the overlay.
 final class TimerElapsedText extends StatelessWidget {
   /// Creates the readout for [elapsedMs] milliseconds.
-  const factory TimerElapsedText({required int elapsedMs, Key? key}) =
-      TimerElapsedText._;
+  const factory({required int elapsedMs, Key? key}) = TimerElapsedText._;
 
-  const TimerElapsedText._({required this.elapsedMs, super.key});
+  const new _({required this.elapsedMs, super.key});
 
   /// Elapsed time in milliseconds.
   final int elapsedMs;

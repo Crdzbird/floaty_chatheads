@@ -1,4 +1,5 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
+import 'package:floaty_chatheads/src/floaty_channel.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -15,7 +16,11 @@ void main() {
 
   late MockFloatyChatheadsPlatform platform;
 
-  setUp(() => platform = installMockChatheadsPlatform());
+  setUp(() {
+    resetFloaty();
+    FloatyChannel.reset();
+    platform = installMockChatheadsPlatform();
+  });
 
   setUpAll(registerChatheadsFallbacks);
 
@@ -23,9 +28,8 @@ void main() {
 
   test('a native close stops the icon animation with no listener', () async {
     when(() => platform.showChatHead(any())).thenAnswer((_) async {});
-    when(
-      () => platform.updateChatHeadIcon(any(), any(), any(), any()),
-    ).thenAnswer((_) async {});
+    when(() => platform.updateChatHeadIcon(any(), any(), any(), any()))
+        .thenAnswer((_) async {});
 
     await Floaty.showWith(
       FloatyOptions(

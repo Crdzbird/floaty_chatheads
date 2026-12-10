@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'features_showcase/features_overlay_badge_row.dart';
 import 'features_showcase/features_overlay_event_log.dart';
@@ -13,9 +13,9 @@ part 'features_showcase/features_showcase_overlay_state.dart';
 /// lets the user control the badge count from within the overlay.
 final class FeaturesShowcaseOverlay extends StatefulWidget {
   /// Creates the features showcase overlay.
-  const factory FeaturesShowcaseOverlay({Key? key}) = FeaturesShowcaseOverlay._;
+  const factory({Key? key}) = FeaturesShowcaseOverlay._;
 
-  const FeaturesShowcaseOverlay._({super.key});
+  const new _({super.key});
 
   @override
   State<FeaturesShowcaseOverlay> createState() =>

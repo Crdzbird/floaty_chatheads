@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Card explaining how to test auto-launch and persistence.
 final class AutoLaunchInstructions extends StatelessWidget {
   /// Creates the instructions card.
-  const factory AutoLaunchInstructions({Key? key}) = AutoLaunchInstructions._;
+  const factory({Key? key}) = AutoLaunchInstructions._;
 
-  const AutoLaunchInstructions._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -1,5 +1,8 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/messenger_delivery.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -75,8 +78,13 @@ void main() {
       expect(stream.isBroadcast, isTrue);
     });
 
-    test('palette returns null initially', () {
-      expect(FloatyOverlay.palette, isNull);
+    test('palette holds the last delivered palette', () async {
+      FloatyOverlay.setUp();
+      await deliverMessengerMessage({
+        '__floaty__': '_floaty_theme',
+        '_floaty_theme': {'primary': 0xFF102030},
+      });
+      expect(FloatyOverlay.palette?.primary, const Color(0xFF102030));
     });
   });
 }

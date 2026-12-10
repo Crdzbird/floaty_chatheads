@@ -1,17 +1,15 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Bottom row of the survival overlay: "Send Message" and "Close".
 final class SurvivalOverlayFooter extends StatelessWidget {
   /// Creates the footer; [onSendMessage] runs on "Send Message".
-  const factory SurvivalOverlayFooter({
-    required VoidCallback onSendMessage,
-    Key? key,
-  }) = SurvivalOverlayFooter._;
+  const factory({required VoidCallback onSendMessage, Key? key}) =
+      SurvivalOverlayFooter._;
 
-  const SurvivalOverlayFooter._({required this.onSendMessage, super.key});
+  const new _({required this.onSendMessage, super.key});
 
   /// Called when "Send Message" is tapped.
   final VoidCallback onSendMessage;

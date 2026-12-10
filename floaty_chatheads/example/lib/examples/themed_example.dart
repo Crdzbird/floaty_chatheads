@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'themed/launch_green_theme.dart';
 import 'themed/launch_purple_theme.dart';
@@ -15,9 +15,9 @@ part 'themed/themed_example_state.dart';
 /// shadow color, and overlay palette delivery.
 final class ThemedExample extends StatefulWidget {
   /// Creates the themed example page.
-  const factory ThemedExample({Key? key}) = ThemedExample._;
+  const factory({Key? key}) = ThemedExample._;
 
-  const ThemedExample._({super.key});
+  const new _({super.key});
 
   @override
   State<ThemedExample> createState() => _ThemedExampleState();

@@ -8,9 +8,9 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 /// traffic never reaches the raw data stream.
 final class FloatyHandlerRegistry {
   /// Creates an empty registry.
-  factory FloatyHandlerRegistry() = FloatyHandlerRegistry._;
+  factory() = FloatyHandlerRegistry._;
 
-  FloatyHandlerRegistry._();
+  new _();
 
   /// Maximum buffered messages per prefix.
   static const maxPending = 200;

@@ -3,9 +3,7 @@ import 'package:floaty_chatheads/src/floaty_options.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 
 /// Implementation of `Floaty.toggleWith`.
-final class FloatyToggleCommand {
-  FloatyToggleCommand._();
-
+abstract final class FloatyToggleCommand {
   /// Closes the chathead when it is visible, otherwise shows it with
   /// [options].
   static Future<bool> toggleWith([

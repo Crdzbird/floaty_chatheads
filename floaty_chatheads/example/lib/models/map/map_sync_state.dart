@@ -1,14 +1,14 @@
 /// State synced between main app and overlay.
 final class MapSyncState {
   /// Creates a map state; zoom defaults to 13 and tracking to off.
-  const factory MapSyncState({
+  const factory({
     double? centerLat,
     double? centerLng,
     double zoom,
     bool tracking,
   }) = MapSyncState._;
 
-  const MapSyncState._({
+  const new _({
     this.centerLat,
     this.centerLng,
     this.zoom = 13.0,
@@ -16,7 +16,7 @@ final class MapSyncState {
   });
 
   /// Decodes a map state from its JSON payload.
-  factory MapSyncState.fromJson(Map<String, dynamic> json) => MapSyncState(
+  factory fromJson(Map<String, dynamic> json) => MapSyncState(
     centerLat: json['centerLat'] as double?,
     centerLng: json['centerLng'] as double?,
     zoom: (json['zoom'] as num?)?.toDouble() ?? 13.0,

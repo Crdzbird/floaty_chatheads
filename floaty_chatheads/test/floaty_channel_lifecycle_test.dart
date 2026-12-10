@@ -3,6 +3,7 @@ import 'package:floaty_chatheads/src/floaty_channel.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'helpers/reset_floaty.dart';
 
 const MessageCodec<Object?> _codec = FloatyChannels.codec;

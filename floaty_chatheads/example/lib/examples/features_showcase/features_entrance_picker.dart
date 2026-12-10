@@ -1,20 +1,16 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Segmented picker for the chathead entrance animation.
 final class FeaturesEntrancePicker extends StatelessWidget {
   /// Creates the picker showing [value].
-  const factory FeaturesEntrancePicker({
+  const factory({
     required EntranceAnimation value,
     required ValueChanged<EntranceAnimation> onChanged,
     Key? key,
   }) = FeaturesEntrancePicker._;
 
-  const FeaturesEntrancePicker._({
-    required this.value,
-    required this.onChanged,
-    super.key,
-  });
+  const new _({required this.value, required this.onChanged, super.key});
 
   /// The selected entrance animation.
   final EntranceAnimation value;

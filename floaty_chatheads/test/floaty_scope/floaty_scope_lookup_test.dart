@@ -38,7 +38,7 @@ void main() {
       expect(data!.lastCollapsedId, isNull);
       expect(data!.lastDragStart, isNull);
       expect(data!.lastDragEnd, isNull);
-      expect(data!.palette, isNull);
+      expect(data!.palette, same(FloatyOverlay.palette));
     });
 
     testWidgets('maybeOf returns null when no ancestor', (tester) async {

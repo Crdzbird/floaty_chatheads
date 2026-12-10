@@ -15,19 +15,14 @@ final class FloatyController extends _FloatyControllerOptions
     with _FloatyControllerBehavior {
   /// Creates a controller that shows [options]; [autoShow] shows the
   /// chathead immediately.
-  factory FloatyController({
+  factory({
     FloatyOptions options,
     bool autoShow,
     void Function(Object? data)? onData,
     void Function(Object error, StackTrace stack)? onError,
   }) = FloatyController._;
 
-  FloatyController._({
-    super.options,
-    bool autoShow = false,
-    super.onData,
-    super.onError,
-  }) {
+  new _({super.options, bool autoShow = false, super.onData, super.onError}) {
     if (autoShow) unawaited(show());
   }
 }

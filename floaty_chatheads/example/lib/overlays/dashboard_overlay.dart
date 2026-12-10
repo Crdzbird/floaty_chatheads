@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'dashboard/dashboard_colors.dart';
 import 'dashboard/dashboard_header.dart';
@@ -18,9 +18,9 @@ part 'dashboard/dashboard_overlay_state.dart';
 /// Demonstrates rich scrollable content in an overlay panel.
 final class DashboardOverlay extends StatefulWidget {
   /// Creates the dashboard overlay.
-  const factory DashboardOverlay({Key? key}) = DashboardOverlay._;
+  const factory({Key? key}) = DashboardOverlay._;
 
-  const DashboardOverlay._({super.key});
+  const new _({super.key});
 
   @override
   State<DashboardOverlay> createState() => _DashboardOverlayState();

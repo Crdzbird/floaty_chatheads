@@ -1,19 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Row showing whether the sensor simulation is streaming.
 final class SensorStatusRow extends StatelessWidget {
   /// Creates the status row.
-  const factory SensorStatusRow({
-    required bool streaming,
-    required int updateCount,
-    Key? key,
-  }) = SensorStatusRow._;
+  const factory({required bool streaming, required int updateCount, Key? key}) =
+      SensorStatusRow._;
 
-  const SensorStatusRow._({
-    required this.streaming,
-    required this.updateCount,
-    super.key,
-  });
+  const new _({required this.streaming, required this.updateCount, super.key});
 
   /// Whether the simulation timer is running.
   final bool streaming;

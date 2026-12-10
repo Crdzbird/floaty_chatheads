@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'last_received_box.dart';
 
@@ -11,9 +11,9 @@ part 'overlay_content_state.dart';
 /// back, wrapped in a [FloatySimplePanel].
 final class OverlayContent extends StatefulWidget {
   /// Creates the basic overlay.
-  const factory OverlayContent({Key? key}) = OverlayContent._;
+  const factory({Key? key}) = OverlayContent._;
 
-  const OverlayContent._({super.key});
+  const new _({super.key});
 
   @override
   State<OverlayContent> createState() => _OverlayContentState();

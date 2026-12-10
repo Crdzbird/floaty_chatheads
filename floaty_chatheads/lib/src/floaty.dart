@@ -15,9 +15,7 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 /// shows a [FloatyOptions] after the permission check, and [send] and
 /// [onData] carry raw data to and from the overlay.
 /// {@endtemplate}
-final class Floaty {
-  Floaty._();
-
+abstract final class Floaty {
   static FloatyChatheadsPlatform get _platform =>
       FloatyChatheadsPlatform.instance;
 

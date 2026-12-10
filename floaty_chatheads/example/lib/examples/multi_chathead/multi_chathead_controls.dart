@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Show, add bubble and close all buttons of the multi-chathead example.
 final class MultiChatheadControls extends StatelessWidget {
   /// Creates the button block.
-  const factory MultiChatheadControls({
+  const factory({
     required VoidCallback onShow,
     required VoidCallback onAdd,
     required VoidCallback onCloseAll,
     Key? key,
   }) = MultiChatheadControls._;
 
-  const MultiChatheadControls._({
+  const new _({
     required this.onShow,
     required this.onAdd,
     required this.onCloseAll,

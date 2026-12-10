@@ -6,7 +6,7 @@ import 'package:floaty_chatheads_platform_interface/overlay_api.dart';
 /// Receives the native overlay callbacks and fans them out as broadcast
 /// streams for `FloatyOverlay`.
 final class FloatyOverlayEvents implements FloatyOverlayFlutterApi {
-  FloatyOverlayEvents._();
+  new _();
 
   /// The single instance registered with the Pigeon API.
   static final FloatyOverlayEvents instance = FloatyOverlayEvents._();

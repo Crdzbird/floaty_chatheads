@@ -14,7 +14,7 @@ part 'gate/floaty_permission_gate_state.dart';
 /// On iOS no permission is needed, so [child] shows right away.
 final class FloatyPermissionGate extends StatefulWidget {
   /// Creates a gate around [child] with [fallback] while not granted.
-  const factory FloatyPermissionGate({
+  const factory({
     required Widget child,
     required Widget fallback,
     Key? key,
@@ -22,7 +22,7 @@ final class FloatyPermissionGate extends StatefulWidget {
     VoidCallback? onPermissionDenied,
   }) = FloatyPermissionGate._;
 
-  const FloatyPermissionGate._({
+  const new _({
     required this.child,
     required this.fallback,
     super.key,

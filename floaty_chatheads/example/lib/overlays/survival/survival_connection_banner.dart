@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Green or red banner showing whether the main app is connected.
 final class SurvivalConnectionBanner extends StatelessWidget {
   /// Creates the banner for the given [connected] state.
-  const factory SurvivalConnectionBanner({required bool connected, Key? key}) =
+  const factory({required bool connected, Key? key}) =
       SurvivalConnectionBanner._;
 
-  const SurvivalConnectionBanner._({required this.connected, super.key});
+  const new _({required this.connected, super.key});
 
   /// Whether the main app is currently connected.
   final bool connected;

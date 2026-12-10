@@ -3,14 +3,14 @@ import 'package:flutter/painting.dart';
 /// A note shown on the dashboard overlay.
 final class DashboardNote {
   /// Creates a note; [pinned] notes show a pin icon.
-  const factory DashboardNote({
+  const factory({
     required String title,
     required String body,
     required Color color,
     bool pinned,
   }) = DashboardNote._;
 
-  const DashboardNote._({
+  const new _({
     required this.title,
     required this.body,
     required this.color,

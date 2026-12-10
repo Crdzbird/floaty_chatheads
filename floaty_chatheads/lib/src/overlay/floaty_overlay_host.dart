@@ -3,9 +3,7 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 import 'package:floaty_chatheads_platform_interface/overlay_api.dart';
 
 /// Calls from the overlay isolate into the native overlay host.
-final class FloatyOverlayHost {
-  FloatyOverlayHost._();
-
+abstract final class FloatyOverlayHost {
   /// The generated Pigeon host API.
   static final FloatyOverlayHostApi api = FloatyOverlayHostApi();
 

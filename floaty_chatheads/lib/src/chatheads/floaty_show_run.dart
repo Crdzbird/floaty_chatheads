@@ -7,9 +7,7 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 /// Runs one show call: starts the overlay engine while widget icons
 /// render, shows the chathead, then starts the icon animation. A show
 /// requested while another is running shares that run.
-final class FloatyShowRun {
-  FloatyShowRun._();
-
+abstract final class FloatyShowRun {
   static Future<void>? _inFlight;
 
   /// Shows the chathead built by [config] once [icons] are rendered over

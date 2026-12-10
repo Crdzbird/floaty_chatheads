@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'sensor_axis_bar.dart';
 import 'sensor_card_header.dart';
@@ -6,19 +6,14 @@ import 'sensor_card_header.dart';
 /// Card showing the simulated accelerometer axes as bars.
 final class SensorAccelCard extends StatelessWidget {
   /// Creates the card for the axis values [x], [y] and [z].
-  const factory SensorAccelCard({
+  const factory({
     required double x,
     required double y,
     required double z,
     Key? key,
   }) = SensorAccelCard._;
 
-  const SensorAccelCard._({
-    required this.x,
-    required this.y,
-    required this.z,
-    super.key,
-  });
+  const new _({required this.x, required this.y, required this.z, super.key});
 
   /// X axis value.
   final double x;

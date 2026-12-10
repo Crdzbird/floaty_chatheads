@@ -11,9 +11,9 @@ import 'location/is_gps_available.dart';
 final class LocationService {
   /// Creates a service that starts in simulation mode when [useSimulation]
   /// is true (default false).
-  factory LocationService({bool useSimulation}) = LocationService._;
+  factory({bool useSimulation}) = LocationService._;
 
-  LocationService._({this._useSimulation = false});
+  new _({this._useSimulation = false});
 
   static const _center = LatLng(12.1364, -86.2514);
   static const _radius = 0.005;

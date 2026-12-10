@@ -48,9 +48,8 @@ void main() {
           snap: SnapConfig(edge: SnapEdge.left),
         ),
       );
-      final captured = verify(
-        () => platform.showChatHead(captureAny()),
-      ).captured;
+      final captured = verify(() => platform.showChatHead(captureAny()))
+          .captured;
       final config = captured.first as ChatHeadConfig;
       expect(config.entryPoint, equals('myOverlay'));
       expect(config.contentWidth, equals(300));
@@ -63,9 +62,8 @@ void main() {
     test('showWith defaults panelAnchor to below', () async {
       when(() => platform.showChatHead(any())).thenAnswer((_) async {});
       await Floaty.showWith();
-      final captured = verify(
-        () => platform.showChatHead(captureAny()),
-      ).captured;
+      final captured = verify(() => platform.showChatHead(captureAny()))
+          .captured;
       final config = captured.first as ChatHeadConfig;
       expect(config.panelAnchor, equals(PanelAnchor.below));
     });

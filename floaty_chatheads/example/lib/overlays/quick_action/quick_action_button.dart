@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Round colored button used for each quick action.
 final class QuickActionButton extends StatelessWidget {
   /// Creates a round button with [icon] on a [color] circle.
-  const factory QuickActionButton({
+  const factory({
     required IconData icon,
     required Color color,
     required String label,
@@ -11,7 +11,7 @@ final class QuickActionButton extends StatelessWidget {
     Key? key,
   }) = QuickActionButton._;
 
-  const QuickActionButton._({
+  const new _({
     required this.icon,
     required this.color,
     required this.label,

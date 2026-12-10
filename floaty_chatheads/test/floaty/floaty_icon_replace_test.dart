@@ -24,9 +24,8 @@ void main() {
     group('icon animation state', () {
       testWidgets('showWith replaces previous animation', (tester) async {
         when(() => platform.showChatHead(any())).thenAnswer((_) async {});
-        when(
-          () => platform.updateChatHeadIcon(any(), any(), any(), any()),
-        ).thenAnswer((_) async {});
+        when(() => platform.updateChatHeadIcon(any(), any(), any(), any()))
+            .thenAnswer((_) async {});
 
         await Floaty.showWith(
           FloatyOptions(

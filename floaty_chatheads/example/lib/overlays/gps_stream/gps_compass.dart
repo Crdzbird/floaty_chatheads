@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'gps_compass_painter.dart';
 
 /// Small compass dial with the heading in degrees at its center.
 final class GpsCompass extends StatelessWidget {
   /// Creates a compass pointing at [heading] degrees.
-  const factory GpsCompass({required double heading, Key? key}) = GpsCompass._;
+  const factory({required double heading, Key? key}) = GpsCompass._;
 
-  const GpsCompass._({required this.heading, super.key});
+  const new _({required this.heading, super.key});
 
   /// Heading in degrees, 0 is north.
   final double heading;
@@ -21,7 +21,7 @@ final class GpsCompass extends StatelessWidget {
         painter: GpsCompassPainter(heading: heading),
         child: Center(
           child: Text(
-            '${heading.toStringAsFixed(0)}°',
+            '${heading.toStringAsFixed(0)}\u00B0',
             style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.bold,

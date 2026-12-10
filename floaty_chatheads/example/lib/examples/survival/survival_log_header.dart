@@ -1,19 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Header above the action log with a count and a clear button.
 final class SurvivalLogHeader extends StatelessWidget {
   /// Creates the header for a log with [count] entries.
-  const factory SurvivalLogHeader({
-    required int count,
-    required VoidCallback onClear,
-    Key? key,
-  }) = SurvivalLogHeader._;
+  const factory({required int count, required VoidCallback onClear, Key? key}) =
+      SurvivalLogHeader._;
 
-  const SurvivalLogHeader._({
-    required this.count,
-    required this.onClear,
-    super.key,
-  });
+  const new _({required this.count, required this.onClear, super.key});
 
   /// Number of log entries.
   final int count;

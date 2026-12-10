@@ -44,9 +44,8 @@ void main() {
           ),
         );
 
-        final captured = verify(
-          () => platform.showChatHead(captureAny()),
-        ).captured;
+        final captured = verify(() => platform.showChatHead(captureAny()))
+            .captured;
         final config = captured.first as ChatHeadConfig;
         expect(config.assets!.closeIcon, const IconSource.asset('a_close.png'));
       });
@@ -54,9 +53,8 @@ void main() {
       testWidgets('closeChatHead disposes animation', (tester) async {
         when(() => platform.showChatHead(any())).thenAnswer((_) async {});
         when(() => platform.closeChatHead()).thenAnswer((_) async {});
-        when(
-          () => platform.updateChatHeadIcon(any(), any(), any(), any()),
-        ).thenAnswer((_) async {});
+        when(() => platform.updateChatHeadIcon(any(), any(), any(), any()))
+            .thenAnswer((_) async {});
 
         await Floaty.showWith(
           FloatyOptions(

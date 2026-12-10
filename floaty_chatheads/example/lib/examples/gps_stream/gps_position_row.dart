@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Row showing the current simulated position and the streaming status.
 final class GpsPositionRow extends StatelessWidget {
   /// Creates the row for the position [lat], [lng].
-  const factory GpsPositionRow({
+  const factory({
     required double lat,
     required double lng,
     required bool active,
@@ -11,7 +11,7 @@ final class GpsPositionRow extends StatelessWidget {
     Key? key,
   }) = GpsPositionRow._;
 
-  const GpsPositionRow._({
+  const new _({
     required this.lat,
     required this.lng,
     required this.active,

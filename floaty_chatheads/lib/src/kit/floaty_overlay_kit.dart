@@ -26,7 +26,7 @@ import 'package:floaty_chatheads/src/kit/kit_assembly.dart';
 /// next to it throw. Untyped data goes through `FloatyOverlay.shareData`.
 final class FloatyOverlayKit<S> with FloatyKitMembers<S> {
   /// Creates the overlay kit and its components.
-  factory FloatyOverlayKit({
+  factory({
     required Map<String, dynamic> Function(S state) stateToJson,
     required S Function(Map<String, dynamic> json) stateFromJson,
     required S initialState,
@@ -35,7 +35,7 @@ final class FloatyOverlayKit<S> with FloatyKitMembers<S> {
     Duration proxyTimeout,
   }) = FloatyOverlayKit<S>._;
 
-  FloatyOverlayKit._({
+  new _({
     required Map<String, dynamic> Function(S state) stateToJson,
     required S Function(Map<String, dynamic> json) stateFromJson,
     required S initialState,
@@ -59,7 +59,7 @@ final class FloatyOverlayKit<S> with FloatyKitMembers<S> {
          ),
        );
 
-  FloatyOverlayKit._parts(
+  new _parts(
     (FloatyActionRouter, FloatyStateChannel<S>, FloatyProxyClient) parts,
   ) : router = parts.$1,
       stateChannel = parts.$2,

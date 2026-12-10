@@ -26,7 +26,8 @@ an optional extra.
 
 ## Quick start
 
-Add `floaty_chatheads: ^4.0.0` to your dependencies, then:
+Add `floaty_chatheads: ^4.0.0` and `material_ui: ^1.13.0` to your
+dependencies (Flutter 3.47 or later, Dart 3.13), then:
 
 ```dart
 @pragma('vm:entry-point')

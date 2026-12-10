@@ -1,14 +1,13 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Paints a compass ring with cardinal ticks and a red heading needle.
 final class GpsCompassPainter extends CustomPainter {
   /// Creates a painter for [heading] degrees.
-  factory GpsCompassPainter({required double heading}) =>
-      GpsCompassPainter._(heading: heading);
+  factory({required double heading}) => GpsCompassPainter._(heading: heading);
 
-  GpsCompassPainter._({required this.heading});
+  new _({required this.heading});
 
   /// Heading in degrees, 0 is north.
   final double heading;

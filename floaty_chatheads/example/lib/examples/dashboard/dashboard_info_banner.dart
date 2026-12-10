@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Light blue banner with an info icon explaining how to start the demo.
 final class DashboardInfoBanner extends StatelessWidget {
   /// Creates a banner showing [text].
-  const factory DashboardInfoBanner({required String text, Key? key}) =
-      DashboardInfoBanner._;
+  const factory({required String text, Key? key}) = DashboardInfoBanner._;
 
-  const DashboardInfoBanner._({required this.text, super.key});
+  const new _({required this.text, super.key});
 
   /// The hint text.
   final String text;

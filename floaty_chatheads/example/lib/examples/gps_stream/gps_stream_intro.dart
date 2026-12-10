@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Banner explaining what the GPS proxy stream example does.
 final class GpsStreamIntro extends StatelessWidget {
   /// Creates the explanation banner.
-  const factory GpsStreamIntro({Key? key}) = GpsStreamIntro._;
+  const factory({Key? key}) = GpsStreamIntro._;
 
-  const GpsStreamIntro._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

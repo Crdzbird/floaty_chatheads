@@ -23,7 +23,7 @@ import 'package:floaty_chatheads/src/floaty_channel.dart';
 /// shallow merge of top-level keys; nested objects are replaced.
 final class FloatyStateChannel<S> {
   /// Creates a state channel for the main app side.
-  factory FloatyStateChannel({
+  factory({
     required Map<String, dynamic> Function(S state) toJson,
     required S Function(Map<String, dynamic> json) fromJson,
     required S initialState,
@@ -33,13 +33,13 @@ final class FloatyStateChannel<S> {
   ///
   /// Functionally identical to the unnamed constructor; the named variant
   /// exists for symmetry with `FloatyActionRouter.overlay()`.
-  factory FloatyStateChannel.overlay({
+  factory overlay({
     required Map<String, dynamic> Function(S state) toJson,
     required S Function(Map<String, dynamic> json) fromJson,
     required S initialState,
   }) = FloatyStateChannel<S>._;
 
-  FloatyStateChannel._({
+  new _({
     required this._toJson,
     required this._fromJson,
     required S initialState,

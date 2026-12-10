@@ -9,14 +9,14 @@ import 'package:floaty_chatheads/src/icons/icon_loop_sender.dart';
 /// as one pre-rendered cycle that native code repeats.
 final class IconAnimationDriver {
   /// Creates a driver for chathead [id].
-  factory IconAnimationDriver({
+  factory({
     required String id,
     required double size,
     required double pixelRatio,
     required bool loop,
   }) = IconAnimationDriver._;
 
-  IconAnimationDriver._({
+  new _({
     required String id,
     required double size,
     required double pixelRatio,

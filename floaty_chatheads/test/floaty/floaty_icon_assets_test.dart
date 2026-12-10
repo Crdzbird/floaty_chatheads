@@ -39,9 +39,8 @@ void main() {
             ),
           );
 
-          final captured = verify(
-            () => platform.showChatHead(captureAny()),
-          ).captured;
+          final captured = verify(() => platform.showChatHead(captureAny()))
+              .captured;
           final config = captured.first as ChatHeadConfig;
           expect(config.assets, isNotNull);
           expect(config.assets!.icon, isNotNull);
@@ -72,9 +71,8 @@ void main() {
             ),
           );
 
-          final captured = verify(
-            () => platform.showChatHead(captureAny()),
-          ).captured;
+          final captured = verify(() => platform.showChatHead(captureAny()))
+              .captured;
           final config = captured.first as ChatHeadConfig;
           expect(
             config.assets!.icon,

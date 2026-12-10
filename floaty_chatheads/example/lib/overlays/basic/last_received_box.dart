@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Translucent box showing the last payload the overlay received.
 final class LastReceivedBox extends StatelessWidget {
   /// Creates the box showing [text].
-  const factory LastReceivedBox({required String text, Key? key}) =
-      LastReceivedBox._;
+  const factory({required String text, Key? key}) = LastReceivedBox._;
 
-  const LastReceivedBox._({required this.text, super.key});
+  const new _({required this.text, super.key});
 
   /// The text to show, clipped to two lines.
   final String text;

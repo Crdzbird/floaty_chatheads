@@ -1,16 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'survival_action_button.dart';
 
 /// The +1, +5 and +10 buttons of the survival overlay.
 final class SurvivalCounterButtons extends StatelessWidget {
   /// Creates the button row; [onIncrement] receives the tapped amount.
-  const factory SurvivalCounterButtons({
-    required ValueChanged<int> onIncrement,
-    Key? key,
-  }) = SurvivalCounterButtons._;
+  const factory({required ValueChanged<int> onIncrement, Key? key}) =
+      SurvivalCounterButtons._;
 
-  const SurvivalCounterButtons._({required this.onIncrement, super.key});
+  const new _({required this.onIncrement, super.key});
 
   /// Called with the amount of the tapped button.
   final ValueChanged<int> onIncrement;

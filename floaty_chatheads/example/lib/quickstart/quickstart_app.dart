@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'quickstart_home.dart';
 
@@ -9,9 +9,9 @@ import 'quickstart_home.dart';
 /// [QuickstartHome].
 final class QuickstartApp extends StatelessWidget {
   /// Creates the quickstart app.
-  const factory QuickstartApp({Key? key}) = QuickstartApp._;
+  const factory({Key? key}) = QuickstartApp._;
 
-  const QuickstartApp._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

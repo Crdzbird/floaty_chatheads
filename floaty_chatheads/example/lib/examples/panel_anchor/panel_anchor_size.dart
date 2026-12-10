@@ -4,17 +4,13 @@ import 'package:flutter/foundation.dart';
 @immutable
 final class PanelAnchorSize {
   /// Creates a size preset called [label] of [width] by [height].
-  const factory PanelAnchorSize({
+  const factory({
     required String label,
     required int width,
     required int height,
   }) = PanelAnchorSize._;
 
-  const PanelAnchorSize._({
-    required this.label,
-    required this.width,
-    required this.height,
-  });
+  const new _({required this.label, required this.width, required this.height});
 
   /// Name shown on the segment.
   final String label;

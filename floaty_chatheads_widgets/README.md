@@ -21,7 +21,10 @@ in 4.0.0 without API changes.
 dependencies:
   floaty_chatheads: ^4.0.0
   floaty_chatheads_widgets: ^4.0.0
+  material_ui: ^1.13.0
 ```
+
+Requires Flutter 3.47 or later and Dart 3.13.
 
 ## Mini player
 
@@ -33,7 +36,7 @@ import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
 import 'package:floaty_chatheads_widgets/floaty_chatheads_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 @pragma('vm:entry-point')
 void overlayMain() => FloatyOverlayApp.run(
@@ -61,7 +64,7 @@ import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
 import 'package:floaty_chatheads_widgets/floaty_chatheads_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 @pragma('vm:entry-point')
 void notificationMain() => FloatyOverlayApp.run(

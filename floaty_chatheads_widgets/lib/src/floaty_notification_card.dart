@@ -1,5 +1,5 @@
 import 'package:floaty_chatheads_widgets/src/floaty_notification_action.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'notification_card/notification_card_actions.dart';
 part 'notification_card/notification_card_header.dart';
@@ -15,7 +15,7 @@ part 'notification_card/notification_card_surface.dart';
 /// ```
 final class FloatyNotificationCard extends StatelessWidget {
   /// Creates a notification card showing [title].
-  const factory FloatyNotificationCard({
+  const factory({
     required String title,
     Key? key,
     String? body,
@@ -30,7 +30,7 @@ final class FloatyNotificationCard extends StatelessWidget {
     double elevation,
   }) = FloatyNotificationCard._;
 
-  const FloatyNotificationCard._({
+  const new _({
     required this.title,
     super.key,
     this.body,

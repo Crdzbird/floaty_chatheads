@@ -25,21 +25,16 @@ part 'proxy/floaty_proxy_stream_registry.dart';
 /// collide with the state channel, action router or proxy.
 final class FloatyProxyStream<T> {
   /// Creates the main app side (producer) for [key].
-  factory FloatyProxyStream(StreamKey<T> key) = FloatyProxyStream<T>._producer;
+  factory(StreamKey<T> key) = FloatyProxyStream<T>._producer;
 
   /// Creates the overlay side (consumer) for [key].
-  factory FloatyProxyStream.overlay(StreamKey<T> key) =
-      FloatyProxyStream<T>._consumer;
+  factory overlay(StreamKey<T> key) = FloatyProxyStream<T>._consumer;
 
-  FloatyProxyStream._producer(this._key)
-    : _toJson = _key.toJson,
-      _fromJson = null {
+  new _producer(this._key) : _toJson = _key.toJson, _fromJson = null {
     _Registry._register(this);
   }
 
-  FloatyProxyStream._consumer(this._key)
-    : _toJson = null,
-      _fromJson = _key.fromJson {
+  new _consumer(this._key) : _toJson = null, _fromJson = _key.fromJson {
     _Registry._register(this);
   }
 

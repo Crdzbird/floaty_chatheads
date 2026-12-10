@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Pill shaped "Send to Main" button of the multi-chat overlay.
 final class MultiChatSendButton extends StatelessWidget {
   /// Creates the button; [onTap] sends the message.
-  const factory MultiChatSendButton({required VoidCallback onTap, Key? key}) =
+  const factory({required VoidCallback onTap, Key? key}) =
       MultiChatSendButton._;
 
-  const MultiChatSendButton._({required this.onTap, super.key});
+  const new _({required this.onTap, super.key});
 
   /// Called when the button is tapped.
   final VoidCallback onTap;

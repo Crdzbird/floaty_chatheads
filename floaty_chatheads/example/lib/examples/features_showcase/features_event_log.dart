@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Event log entries of the features showcase, or a hint when empty.
 final class FeaturesEventLog extends StatelessWidget {
   /// Creates the log for [events], newest first.
-  const factory FeaturesEventLog({required List<String> events, Key? key}) =
-      FeaturesEventLog._;
+  const factory({required List<String> events, Key? key}) = FeaturesEventLog._;
 
-  const FeaturesEventLog._({required this.events, super.key});
+  const new _({required this.events, super.key});
 
   /// Log entries, newest first.
   final List<String> events;
