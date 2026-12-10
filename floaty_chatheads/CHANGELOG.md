@@ -23,6 +23,9 @@ together.
   or less fills it. On iOS these values used to give a broken panel size.
 - Android and iOS details are in `floaty_chatheads_android` 3.2.0 and
   `floaty_chatheads_ios` 3.2.0.
+- The minimum is Flutter 3.47 and Dart 3.13. Material widgets come from
+  the material_ui package, which replaces the deprecated
+  `package:flutter/material.dart`.
 
 ## 3.1.0
 
