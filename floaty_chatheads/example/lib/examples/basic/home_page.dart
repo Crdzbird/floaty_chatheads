@@ -10,7 +10,8 @@ import 'received_list.dart';
 part 'home_page_state.dart';
 
 /// Basic example: shows and closes the chathead, sends data both ways and
-/// lists the messages received from the overlay.
+/// lists the messages received from the overlay. The overlay engine is
+/// warmed up when the page opens, so Show skips engine startup.
 final class HomePage extends StatefulWidget {
   /// Creates the basic example page.
   const factory HomePage({Key? key}) = HomePage._;

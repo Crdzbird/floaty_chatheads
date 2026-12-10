@@ -40,6 +40,9 @@ object Constants {
     const val THEME_PREFIX = "_floaty_theme"
     const val CLOSED_PREFIX = "_floaty_closed"
 
+    /** Announcement that an overlay isolate listens for messages. */
+    const val READY_PREFIX = "_floaty_ready"
+
     /** Reply the overlay isolate sends to a readiness ping once it is listening. */
     const val PONG = "_floaty_pong"
 

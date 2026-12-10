@@ -1,5 +1,6 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/services.dart';
+import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart'
+    show FloatyChannels;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -32,7 +33,7 @@ void main() {
         ),
       );
 
-      final encoded = const JSONMessageCodec().encodeMessage({
+      final encoded = FloatyChannels.codec.encodeMessage({
         '__floaty__': '_floaty_connection',
         '_floaty_connection': {'connected': false},
       });
@@ -45,7 +46,7 @@ void main() {
       await tester.pump();
       expect(data!.isMainAppConnected, isFalse);
 
-      final encoded2 = const JSONMessageCodec().encodeMessage({
+      final encoded2 = FloatyChannels.codec.encodeMessage({
         '__floaty__': '_floaty_connection',
         '_floaty_connection': {'connected': true},
       });

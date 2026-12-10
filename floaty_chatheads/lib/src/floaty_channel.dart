@@ -24,7 +24,7 @@ final class FloatyChannel {
   static const BasicMessageChannel<Object?> _messenger =
       BasicMessageChannel<Object?>(
         FloatyChannels.messenger,
-        JSONMessageCodec(),
+        FloatyChannels.codec,
       );
 
   static final FloatyHandlerRegistry _registry = FloatyHandlerRegistry();
@@ -86,12 +86,14 @@ final class FloatyChannel {
   }
 
   static Future<Object?> _onMessage(Object? message) async {
-    if (message is Map &&
-        message[FloatyChannels.envelope] == FloatyChannels.ping) {
+    final prefix = message is Map ? message[FloatyChannels.envelope] : null;
+    if (prefix == FloatyChannels.ping) return FloatyChannels.pong;
+    if (prefix == FloatyChannels.ready) {
+      OverlayReadiness.markReady();
       return FloatyChannels.pong;
     }
-    if (message is Map && _registry.route(message)) return message;
+    if (message is Map && _registry.route(message)) return null;
     _raw.emit(message);
-    return message;
+    return null;
   }
 }

@@ -30,6 +30,7 @@ final class ChatHeadConfig extends _ChatHeadConfigGroups {
     NotificationConfig? notification,
     SnapConfig? snap,
     Duration readyTimeout,
+    Duration? keepEngineWarm,
   }) = ChatHeadConfig._;
 
   const ChatHeadConfig._({
@@ -50,6 +51,7 @@ final class ChatHeadConfig extends _ChatHeadConfigGroups {
     super.notification,
     super.snap,
     this.readyTimeout = const Duration(seconds: 10),
+    super.keepEngineWarm,
   });
 
   /// Name of the `vm:entry-point` function run in the overlay isolate.

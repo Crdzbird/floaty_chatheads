@@ -22,17 +22,14 @@ final class FloatyChatheads {
   /// Whether an animated icon render loop is currently running.
   static bool get isIconAnimating => FloatyIconAnimation.isRunning;
 
-  /// Stops the icon animation, keeping the last frame; resume it with
-  /// [startIconAnimation].
+  /// Stops the icon animation, keeping the last frame.
   static void stopIconAnimation() => FloatyIconAnimation.stop();
 
-  /// Starts the icon animation configured via [showChatHead]. No-op when
-  /// none was configured or it is already running.
+  /// Starts the icon animation configured via [showChatHead], if any.
   static void startIconAnimation() => FloatyIconAnimation.start();
 
   /// {@template floaty_chatheads.on_closed}
-  /// Stream that emits the chathead ID when the overlay is closed by the
-  /// native gesture (drag-to-close) or from the overlay itself.
+  /// Emits the chathead ID when the overlay closes natively or itself.
   /// {@endtemplate}
   static Stream<String> get onClosed => FloatyClosedEvents.stream;
 
@@ -47,11 +44,10 @@ final class FloatyChatheads {
 
   /// {@macro floaty_chatheads_platform.show_chat_head}
   ///
-  /// Pass `iconWidget` to render any widget as the bubble, or
-  /// `iconBuilder` (receives a 0.0 to 1.0 value) with `animateIcon: true`
-  /// for an animated icon. `closeIconWidget` and `closeBackgroundWidget`
-  /// do the same for the close target. Priority: iconBuilder, iconWidget,
-  /// assets, defaults.
+  /// `iconWidget` renders any widget as the bubble; `iconBuilder` (gets a
+  /// 0.0 to 1.0 value) with `animateIcon: true` animates it, natively looped
+  /// with `iconAnimationLoop: true`. `keepEngineWarm` keeps the engine
+  /// after close. Icon priority: iconBuilder, iconWidget, assets, defaults.
   static const ShowChatHeadFunction showChatHead = FloatyShowChatHead.show;
 
   /// {@macro floaty_chatheads_platform.close_chat_head}
@@ -60,12 +56,17 @@ final class FloatyChatheads {
     return _platform.closeChatHead();
   }
 
+  /// {@macro floaty_chatheads_platform.prewarm}
+  static Future<void> prewarm({
+    String entryPoint = 'overlayMain',
+    String? entryPointLibrary,
+  }) => _platform.prewarm(entryPoint, entryPointLibrary: entryPointLibrary);
+
   /// {@macro floaty_chatheads_platform.is_active}
   static Future<bool> isActive() => _platform.isActive();
 
-  /// {@macro floaty_chatheads_platform.add_chat_head}
-  ///
-  /// Pass `iconSource` or `iconWidget`, rendered at `iconSize`.
+  /// {@macro floaty_chatheads_platform.add_chat_head} Takes `iconSource`
+  /// or `iconWidget`, rendered at `iconSize`.
   static const AddChatHeadFunction addChatHead = FloatyAddChatHead.add;
 
   /// {@macro floaty_chatheads_platform.remove_chat_head}
@@ -91,8 +92,7 @@ final class FloatyChatheads {
   /// Sends data from the main app to the overlay isolate.
   static Future<void> shareData(Object? data) => FloatyChannel.send(data);
 
-  /// Stops any icon animation and detaches the close handler. Safe to call
-  /// multiple times.
+  /// Stops any icon animation and detaches the close handler.
   static void dispose() {
     FloatyIconAnimation.dispose();
     FloatyClosedEvents.reset();

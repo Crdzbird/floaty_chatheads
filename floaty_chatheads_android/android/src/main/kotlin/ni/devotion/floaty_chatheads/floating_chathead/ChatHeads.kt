@@ -8,9 +8,13 @@ import android.os.Looper
 import android.view.*
 import android.widget.FrameLayout
 import android.view.VelocityTracker
+import android.view.accessibility.AccessibilityManager
+import com.facebook.rebound.BaseSpringSystem
 import com.facebook.rebound.Spring
 import com.facebook.rebound.SimpleSpringListener
 import com.facebook.rebound.SpringChain
+import com.facebook.rebound.SpringSystem
+import com.facebook.rebound.SpringSystemListener
 import java.util.*
 import kotlin.math.*
 import ni.devotion.floaty_chatheads.FlutterContentPanel
@@ -20,6 +24,16 @@ import ni.devotion.floaty_chatheads.utils.OverlayConfig
 import ni.devotion.floaty_chatheads.utils.PanelAnchor
 
 
+/**
+ * Full-screen overlay window holding the bubbles' views, the content
+ * panel and the close target. The collapsed bubbles are drawn by the
+ * separate [BubbleWindow].
+ *
+ * While collapsed and idle this window's root is set to GONE, so it has
+ * no surface, costs nothing to compose and cannot obscure touches. It is
+ * shown again when a drag passes the touch slop, on expand and when a
+ * bubble is added.
+ */
 class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
     companion object {
         val CHAT_HEAD_OUT_OF_SCREEN_X: Int = WindowManagerHelper.dpToPx(10f)
@@ -33,7 +47,10 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
         const val CHAT_HEAD_DRAG_TOLERANCE: Float = 20f
         private const val CLOSE_DELAY_MS = 200L
         private const val HIDE_DELAY_MS = 300L
-        private const val EXPAND_CONTENT_DELAY_MS = 200L
+        private const val MOVING_OUT_OF_CLOSE_MS = 100L
+
+        /** Delay before an idle check after a change that fires no spring rest. */
+        private const val SLEEP_CHECK_DELAY_MS = 300L
 
         /** Units passed to [VelocityTracker.computeCurrentVelocity]: px per second. */
         private const val VELOCITY_UNITS_PX_PER_SECOND = 1000
@@ -51,6 +68,19 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
             return ((x1 - x2).pow(2) + (y1-y2).pow(2))
         }
     }
+    /** Spring system shared by every bubble, the close target and the panel. */
+    internal val springSystem: SpringSystem = SpringSystem.create()
+
+    /** Runs this window's delayed work; cleared in [cleanup]. */
+    private val uiHandler = Handler(Looper.getMainLooper())
+    private val sleepCheck = Runnable { sleepIfIdle() }
+
+    /** True while the root is GONE because the overlay is collapsed and idle. */
+    private var asleep = false
+
+    /** True when the bubble position changed and is saved once its springs rest. */
+    private var positionDirty = false
+
     var wasMoving = false
     var captured = false
     var movingOutOfClose = false
@@ -79,7 +109,7 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
     private val windowOrigin = IntArray(2)
     private val bubbleWindow = BubbleWindow(this)
     var topChatHead: ChatHead? = null
-    var content = FlutterContentPanel(context)
+    var content = FlutterContentPanel(context, springSystem)
     private var close = Close(this)
     var chatHeads = ArrayList<ChatHead>()
 
@@ -95,6 +125,15 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
 
     private var debugOverlayView: DebugOverlayView? = null
 
+    /** Pushes the bubble window move once per frame, after the springs advanced. */
+    private val frameListener = object : SpringSystemListener {
+        override fun onBeforeIntegrate(springSystem: BaseSpringSystem) {}
+
+        override fun onAfterIntegrate(springSystem: BaseSpringSystem) {
+            bubbleWindow.flush()
+        }
+    }
+
     init {
         context.setTheme(android.R.style.Theme_DeviceDefault_Light_NoActionBar)
         params.gravity = Gravity.START or Gravity.TOP
@@ -102,6 +141,8 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
         FloatyContentJobService.instance?.windowManager?.addView(bubbleWindow, bubbleWindow.params)
         FloatyContentJobService.instance?.windowManager?.addView(this, params)
         this.addView(content)
+        content.onHidden = { sleepIfIdle() }
+        springSystem.addListener(frameListener)
 
         if (OverlayConfig.debugMode) {
             debugOverlayView = DebugOverlayView(this)
@@ -145,7 +186,8 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
             topChatHead!!.springX.currentValue = newX
             topChatHead!!.springY.currentValue = newY
         }
-        positionStore.save(newX, newY, isOnRight)
+        positionDirty = true
+        topChatHead?.let(::onHeadAtRest)
     }
 
     private fun destroySpringChains() {
@@ -201,7 +243,8 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
     }
 
     fun add(id: String = "default", icon: android.graphics.Bitmap? = null): ChatHead {
-        OverlayConfig.logD("add() id=$id, entranceAnim=${OverlayConfig.entranceAnimation}, childCount=$childCount")
+        OverlayConfig.logD { "add() id=$id, entranceAnim=${OverlayConfig.entranceAnimation}, childCount=$childCount" }
+        wake()
         chatHeads.forEach {
             it.visibility = View.VISIBLE
         }
@@ -266,6 +309,7 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
         bubbleWindow.params.flags = bubbleWindow.params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
         bubbleWindow.apply()
         onBubbleChanged()
+        scheduleSleepCheck()
 
         return chatHead
     }
@@ -303,6 +347,7 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
 
         chatHeads.remove(chatHead)
         removeView(chatHead)
+        chatHead.destroySprings()
 
         if (chatHeads.isEmpty()) {
             FloatyContentJobService.instance?.closeWindow(true)
@@ -322,16 +367,65 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
         resetSpringChains()
         fixPositions()
         onBubbleChanged()
+        scheduleSleepCheck()
     }
 
     /**
      * Keeps [bubbleWindow] on the collapsed stack. Called whenever a bubble
-     * moves, scales, fades or redraws.
+     * moves, scales, fades or redraws; [contentChanged] is false for pure
+     * moves, which do not need a redraw.
      */
-    fun onBubbleChanged() {
+    fun onBubbleChanged(contentChanged: Boolean = true) {
         if (toggled) return
         val top = topChatHead ?: return
-        bubbleWindow.follow(top, chatHeads.size, isOnRight)
+        bubbleWindow.follow(top, chatHeads.size, isOnRight, contentChanged)
+    }
+
+    /**
+     * Called when a spring of [head] comes to rest. Once the top bubble
+     * rests while collapsed this clears a stale collapse, saves a changed
+     * position and lets the window sleep.
+     */
+    internal fun onHeadAtRest(head: ChatHead) {
+        val top = topChatHead ?: return
+        if (head !== top || toggled) return
+        if (!top.springX.isAtRest || !top.springY.isAtRest) return
+        collapsing = false
+        if (positionDirty && !moving && !captured) {
+            positionDirty = false
+            positionStore.save(top.springX.currentValue, top.springY.currentValue, isOnRight)
+        }
+        sleepIfIdle()
+    }
+
+    /** Shows the root again after [sleepIfIdle] hid it. */
+    private fun wake() {
+        uiHandler.removeCallbacks(sleepCheck)
+        if (!asleep) return
+        asleep = false
+        visibility = View.VISIBLE
+    }
+
+    /** Hides the root while the overlay is collapsed and nothing in it moves. */
+    internal fun sleepIfIdle() {
+        if (asleep || !isIdle()) return
+        asleep = true
+        visibility = View.GONE
+    }
+
+    private fun isIdle(): Boolean {
+        val top = topChatHead ?: return false
+        if (toggled || moving || captured) return false
+        if (content.visibility != View.GONE || !close.isSettledHidden) return false
+        if (!top.springX.isAtRest || !top.springY.isAtRest) return false
+        if (OverlayConfig.debugMode) return false
+        val accessibility = context.getSystemService(AccessibilityManager::class.java)
+        return accessibility?.isTouchExplorationEnabled != true
+    }
+
+    private fun scheduleSleepCheck() {
+        uiHandler.removeCallbacks(sleepCheck)
+        uiHandler.postDelayed(sleepCheck, SLEEP_CHECK_DELAY_MS)
     }
 
     /** Moves bubble drawing between [bubbleWindow] and this window after a
@@ -341,11 +435,20 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
         bubbleWindow.invalidate()
     }
 
-    /** Remove the bubble window and spring chains that live outside this view. */
+    /**
+     * Cancels pending callbacks, destroys every spring and removes the
+     * bubble window that lives outside this view.
+     */
     fun cleanup() {
+        uiHandler.removeCallbacksAndMessages(null)
         debugOverlayView?.stop()
         debugOverlayView = null
         destroySpringChains()
+        chatHeads.forEach { it.destroySprings() }
+        close.destroySprings()
+        content.release()
+        springSystem.removeAllListeners()
+        bubbleWindow.release()
         try {
             FloatyContentJobService.instance?.windowManager?.removeView(bubbleWindow)
         } catch (_: Exception) {
@@ -354,7 +457,7 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
 
     fun hideChatHeads(isClosed: Boolean = false) {
         close.hide()
-        postDelayed({
+        uiHandler.postDelayed({
             topChatHead?.let {
                 it.springY.currentValue = 0.0
                 it.springX.currentValue = 0.0
@@ -367,7 +470,7 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
 
     /** Programmatically expand the chathead and show the content panel. */
     fun expand() {
-        OverlayConfig.logD("expand() called. toggled=$toggled, topChatHead=${topChatHead?.id}")
+        OverlayConfig.logD { "expand() called. toggled=$toggled, topChatHead=${topChatHead?.id}" }
         if (toggled || topChatHead == null) return
         performExpand()
     }
@@ -375,11 +478,13 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
     /**
      * Shared expand body used by [expand] and the tap handler: snaps the
      * bubbles into the anchored row, makes the overlay touchable, and
-     * schedules the content reveal. Callers must ensure `!toggled` and a
-     * non-null [topChatHead].
+     * starts the content reveal together with the expand springs. Callers
+     * must ensure `!toggled` and a non-null [topChatHead].
      */
     private fun performExpand() {
+        wake()
         toggled = true
+        collapsing = false
         effectiveAnchor = resolveAnchor()
         val rowY = expandedRowY()
         chatHeads.forEachIndexed { index, it ->
@@ -390,18 +495,14 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
         }
         setExpandedTouchRouting(expanded = true)
         redrawBubbles()
-        topChatHead!!.isActive = true
+        val top = topChatHead!!
+        top.isActive = true
         changeContent()
-        OverlayConfig.logD("EXPAND: anchor=$effectiveAnchor, rowY=$rowY, scheduling showContent() in ${EXPAND_CONTENT_DELAY_MS}ms")
-        Handler(Looper.getMainLooper()).postDelayed(
-            {
-                content.showContent()
-                announceForAccessibility("Chat expanded")
-                content.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_FOCUSED)
-
-                FloatyContentJobService.instance?.notifyChatHeadExpanded(topChatHead?.id ?: "default")
-            }, EXPAND_CONTENT_DELAY_MS
-        )
+        OverlayConfig.logD { "EXPAND: anchor=$effectiveAnchor, rowY=$rowY, showing content" }
+        content.showContent()
+        positionPanel(top)
+        announceForAccessibility("Chat expanded")
+        FloatyContentJobService.instance?.notifyChatHeadExpanded(top.id)
     }
 
     /** X position of the bubble at [index] in the expanded row (right-aligned). */
@@ -511,28 +612,15 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
                 verticalSpringChain?.controlSpring?.let { it.currentValue = spring.currentValue }
             }
         }
-        val tmpChatHead = if (collapsing) top else if (chatHead.isActive) chatHead else null
-        if (tmpChatHead != null) {
-            val panelWidth = contentWidthPx()
-            val panelHeight = contentHeightPx()
-            val bubbleX = tmpChatHead.springX.currentValue.toFloat()
-            val bubbleY = tmpChatHead.springY.currentValue.toFloat()
-            val rawX = bubbleX + tmpChatHead.width - panelWidth
-            val maxX = (overlayWidthPx() - panelWidth).toFloat().coerceAtLeast(0f)
-            val rawY = when (effectiveAnchor) {
-                PanelAnchor.ABOVE ->
-                    bubbleY - CHAT_HEAD_EXPANDED_MARGIN_TOP - panelHeight
-                else ->
-                    bubbleY + tmpChatHead.height + CHAT_HEAD_EXPANDED_MARGIN_TOP
-            }
-            val maxY = (overlayHeightPx() - panelHeight).toFloat().coerceAtLeast(0f)
-            content.x = rawX.coerceIn(0f, maxX)
-            content.y = rawY.coerceIn(0f, maxY)
-            content.pivotX = (bubbleX + tmpChatHead.width / 2f - content.x)
-                .coerceIn(0f, panelWidth.toFloat())
-            content.pivotY = if (effectiveAnchor == PanelAnchor.ABOVE) panelHeight.toFloat() else 0f
+        val drivesPanel = if (collapsing) chatHead === top else chatHead.isActive
+        if (drivesPanel && content.visibility != View.GONE) {
+            positionPanel(chatHead)
             if (toggled && totalVelocity % 100 == 0) {
-                OverlayConfig.logD("onSpringUpdate: content.x=${content.x}, content.y=${content.y}, anchor=$effectiveAnchor, content.visibility=${content.visibility}, content.scaleX=${content.scaleX}, content.scaleY=${content.scaleY}, content.w=${content.width}, content.h=${content.height}")
+                OverlayConfig.logD {
+                    "onSpringUpdate: content.x=${content.x}, content.y=${content.y}, " +
+                        "anchor=$effectiveAnchor, content.visibility=${content.visibility}, " +
+                        "content.scale=${content.scaleX}, content.w=${content.width}, content.h=${content.height}"
+                }
             }
         }
         if (!moving && distance(close.x, top.springX.currentValue.toFloat(), close.y, top.springY.currentValue.toFloat()) < CLOSE_CAPTURE_DISTANCE * CLOSE_CAPTURE_DISTANCE && !captured && close.visibility == View.VISIBLE) {
@@ -540,7 +628,7 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
             top.springY.springConfig = SpringConfigs.CAPTURING
             top.springX.endValue = close.springX.endValue
             top.springY.endValue = close.springY.endValue
-            postDelayed({
+            uiHandler.postDelayed({
                 hideChatHeads(false)
             }, HIDE_DELAY_MS)
             captured = true
@@ -569,13 +657,13 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
                         chatHead.springX.springConfig = SpringConfigs.NOT_DRAGGING
                         chatHead.springX.endValue = snapX
                         isOnRight = snapRight
-                        positionStore.save(snapX, chatHead.springY.currentValue, isOnRight)
+                        positionDirty = true
                     } else if (xPosition < 0 && chatHead.springX.velocity < 0) {
                         val (snapX, snapRight) = ChatHeadSnapResolver.resolve(xPosition, chatHead.width)
                         chatHead.springX.springConfig = SpringConfigs.NOT_DRAGGING
                         chatHead.springX.endValue = snapX
                         isOnRight = snapRight
-                        positionStore.save(snapX, chatHead.springY.currentValue, isOnRight)
+                        positionDirty = true
                     }
                 } else if (spring === chatHead.springY) {
                     val yPosition = chatHead.springY.currentValue
@@ -591,6 +679,28 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
                 }
             }
         }
+    }
+
+    /** Places the panel next to [anchor] for the resolved panel anchor. */
+    private fun positionPanel(anchor: ChatHead) {
+        val panelWidth = contentWidthPx()
+        val panelHeight = contentHeightPx()
+        val bubbleX = anchor.springX.currentValue.toFloat()
+        val bubbleY = anchor.springY.currentValue.toFloat()
+        val rawX = bubbleX + anchor.width - panelWidth
+        val maxX = (overlayWidthPx() - panelWidth).toFloat().coerceAtLeast(0f)
+        val rawY = when (effectiveAnchor) {
+            PanelAnchor.ABOVE ->
+                bubbleY - CHAT_HEAD_EXPANDED_MARGIN_TOP - panelHeight
+            else ->
+                bubbleY + anchor.height + CHAT_HEAD_EXPANDED_MARGIN_TOP
+        }
+        val maxY = (overlayHeightPx() - panelHeight).toFloat().coerceAtLeast(0f)
+        content.x = rawX.coerceIn(0f, maxX)
+        content.y = rawY.coerceIn(0f, maxY)
+        content.pivotX = (bubbleX + anchor.width / 2f - content.x)
+            .coerceIn(0f, panelWidth.toFloat())
+        content.pivotY = if (effectiveAnchor == PanelAnchor.ABOVE) panelHeight.toFloat() else 0f
     }
 
     /** Feeds [event] to the velocity tracker in screen coordinates, since
@@ -625,7 +735,7 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
         top.springX.endValue = snapX
         top.springY.endValue = top.y.toDouble()
         isOnRight = snapRight
-        positionStore.save(snapX, top.y.toDouble(), isOnRight)
+        positionDirty = true
         FloatyContentJobService.instance?.notifyChatHeadDragEnd(
             top.id,
             top.springX.currentValue,
@@ -665,7 +775,7 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
             }
             MotionEvent.ACTION_UP -> {
                 if (moving) wasMoving = true
-                postDelayed({
+                uiHandler.postDelayed({
                     close.hide()
                     if (captured) {
                         hideChatHeads(true)
@@ -674,13 +784,14 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
                 if (captured) return true
                 if (!moving) {
                     if (!toggled) {
-                        OverlayConfig.logD("EXPAND: toggled=false, entering expand flow. topChatHead=${topChatHead?.id}, chatHeads.size=${chatHeads.size}")
+                        OverlayConfig.logD { "EXPAND: toggled=false, entering expand flow. topChatHead=${topChatHead?.id}, chatHeads.size=${chatHeads.size}" }
                         performExpand()
                     } else {
-                        OverlayConfig.logD("EXPAND: toggled=true, already expanded, skipping")
+                        OverlayConfig.logD { "EXPAND: toggled=true, already expanded, skipping" }
                     }
                 } else if (!toggled) {
                     moving = false
+                    positionDirty = true
                     val vt = velocityTracker ?: return true
                     trackVelocity(event)
                     vt.computeCurrentVelocity(VELOCITY_UNITS_PX_PER_SECOND)
@@ -714,7 +825,6 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
                         )
                         topChatHead!!.springX.endValue = snapX
                         isOnRight = snapRight
-                        positionStore.save(snapX, topChatHead!!.springY.currentValue, isOnRight)
                     } else {
                         topChatHead!!.springX.springConfig = SpringConfigs.NOT_DRAGGING
                         topChatHead!!.springY.springConfig = SpringConfigs.NOT_DRAGGING
@@ -725,7 +835,6 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
                         topChatHead!!.springX.endValue = snapX
                         topChatHead!!.springY.endValue = topChatHead!!.y.toDouble()
                         isOnRight = snapRight
-                        positionStore.save(snapX, topChatHead!!.y.toDouble(), isOnRight)
                     }
                     if (xVelocity < 0) {
                         topChatHead!!.springX.velocity = max(xVelocity, maxVelocityX)
@@ -743,6 +852,7 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
             MotionEvent.ACTION_MOVE -> {
                 if (distance(initialTouchX, event.rawX, initialTouchY, event.rawY) > CHAT_HEAD_DRAG_TOLERANCE.pow(2)) {
                     if (!moving) {
+                        wake()
                         close.show()
                         announceForAccessibility("Dragging chat bubble")
                         FloatyContentJobService.instance?.notifyChatHeadDragStart(
@@ -772,7 +882,7 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
                         topChatHead!!.springY.endValue = initialY + (event.rawY - initialTouchY).toDouble()
                         captured = false
                         movingOutOfClose = true
-                        postDelayed({ movingOutOfClose = false }, 100)
+                        uiHandler.postDelayed({ movingOutOfClose = false }, MOVING_OUT_OF_CLOSE_MS)
                     } else if (!movingOutOfClose) {
                         topChatHead!!.springX.springConfig = SpringConfigs.DRAGGING
                         topChatHead!!.springY.springConfig = SpringConfigs.DRAGGING

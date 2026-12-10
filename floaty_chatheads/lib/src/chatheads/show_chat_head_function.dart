@@ -31,4 +31,6 @@ typedef ShowChatHeadFunction =
       double iconPixelRatio,
       Duration iconAnimationDuration,
       Duration readyTimeout,
+      bool iconAnimationLoop,
+      Duration? keepEngineWarm,
     });

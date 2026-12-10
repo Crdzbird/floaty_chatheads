@@ -477,7 +477,13 @@ data class ChatHeadConfig (
   /** Multi-source close background (takes precedence over [closeBackgroundAsset]). */
   val closeBackgroundSource: IconSourceMessage? = null,
   /** Body text for the foreground-service notification. */
-  val notificationDescription: String? = null
+  val notificationDescription: String? = null,
+  /**
+   * How long, in milliseconds, to keep the overlay engine alive after the
+   * chathead closes so the next show of the same entry point is instant.
+   * Null or 0 destroys the engine on close.
+   */
+  val keepEngineWarmMs: Long? = null
 )
  {
   companion object {
@@ -507,7 +513,8 @@ data class ChatHeadConfig (
       val closeIconSource = pigeonVar_list[22] as IconSourceMessage?
       val closeBackgroundSource = pigeonVar_list[23] as IconSourceMessage?
       val notificationDescription = pigeonVar_list[24] as String?
-      return ChatHeadConfig(entryPoint, entryPointLibrary, contentWidth, contentHeight, chatheadIconAsset, closeIconAsset, closeBackgroundAsset, notificationTitle, notificationIconAsset, flag, enableDrag, notificationVisibility, snapEdge, snapMargin, persistPosition, entranceAnimation, panelAnchor, theme, debugMode, autoLaunchOnBackground, persistOnAppClose, chatheadIconSource, closeIconSource, closeBackgroundSource, notificationDescription)
+      val keepEngineWarmMs = pigeonVar_list[25] as Long?
+      return ChatHeadConfig(entryPoint, entryPointLibrary, contentWidth, contentHeight, chatheadIconAsset, closeIconAsset, closeBackgroundAsset, notificationTitle, notificationIconAsset, flag, enableDrag, notificationVisibility, snapEdge, snapMargin, persistPosition, entranceAnimation, panelAnchor, theme, debugMode, autoLaunchOnBackground, persistOnAppClose, chatheadIconSource, closeIconSource, closeBackgroundSource, notificationDescription, keepEngineWarmMs)
     }
   }
   fun toList(): List<Any?> {
@@ -537,6 +544,7 @@ data class ChatHeadConfig (
       closeIconSource,
       closeBackgroundSource,
       notificationDescription,
+      keepEngineWarmMs,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -547,7 +555,7 @@ data class ChatHeadConfig (
       return true
     }
     val other = other as ChatHeadConfig
-    return FloatyChatheadsApiPigeonUtils.deepEquals(this.entryPoint, other.entryPoint) && FloatyChatheadsApiPigeonUtils.deepEquals(this.entryPointLibrary, other.entryPointLibrary) && FloatyChatheadsApiPigeonUtils.deepEquals(this.contentWidth, other.contentWidth) && FloatyChatheadsApiPigeonUtils.deepEquals(this.contentHeight, other.contentHeight) && FloatyChatheadsApiPigeonUtils.deepEquals(this.chatheadIconAsset, other.chatheadIconAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeIconAsset, other.closeIconAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeBackgroundAsset, other.closeBackgroundAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.notificationTitle, other.notificationTitle) && FloatyChatheadsApiPigeonUtils.deepEquals(this.notificationIconAsset, other.notificationIconAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.flag, other.flag) && FloatyChatheadsApiPigeonUtils.deepEquals(this.enableDrag, other.enableDrag) && FloatyChatheadsApiPigeonUtils.deepEquals(this.notificationVisibility, other.notificationVisibility) && FloatyChatheadsApiPigeonUtils.deepEquals(this.snapEdge, other.snapEdge) && FloatyChatheadsApiPigeonUtils.deepEquals(this.snapMargin, other.snapMargin) && FloatyChatheadsApiPigeonUtils.deepEquals(this.persistPosition, other.persistPosition) && FloatyChatheadsApiPigeonUtils.deepEquals(this.entranceAnimation, other.entranceAnimation) && FloatyChatheadsApiPigeonUtils.deepEquals(this.panelAnchor, other.panelAnchor) && FloatyChatheadsApiPigeonUtils.deepEquals(this.theme, other.theme) && FloatyChatheadsApiPigeonUtils.deepEquals(this.debugMode, other.debugMode) && FloatyChatheadsApiPigeonUtils.deepEquals(this.autoLaunchOnBackground, other.autoLaunchOnBackground) && FloatyChatheadsApiPigeonUtils.deepEquals(this.persistOnAppClose, other.persistOnAppClose) && FloatyChatheadsApiPigeonUtils.deepEquals(this.chatheadIconSource, other.chatheadIconSource) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeIconSource, other.closeIconSource) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeBackgroundSource, other.closeBackgroundSource) && FloatyChatheadsApiPigeonUtils.deepEquals(this.notificationDescription, other.notificationDescription)
+    return FloatyChatheadsApiPigeonUtils.deepEquals(this.entryPoint, other.entryPoint) && FloatyChatheadsApiPigeonUtils.deepEquals(this.entryPointLibrary, other.entryPointLibrary) && FloatyChatheadsApiPigeonUtils.deepEquals(this.contentWidth, other.contentWidth) && FloatyChatheadsApiPigeonUtils.deepEquals(this.contentHeight, other.contentHeight) && FloatyChatheadsApiPigeonUtils.deepEquals(this.chatheadIconAsset, other.chatheadIconAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeIconAsset, other.closeIconAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeBackgroundAsset, other.closeBackgroundAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.notificationTitle, other.notificationTitle) && FloatyChatheadsApiPigeonUtils.deepEquals(this.notificationIconAsset, other.notificationIconAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.flag, other.flag) && FloatyChatheadsApiPigeonUtils.deepEquals(this.enableDrag, other.enableDrag) && FloatyChatheadsApiPigeonUtils.deepEquals(this.notificationVisibility, other.notificationVisibility) && FloatyChatheadsApiPigeonUtils.deepEquals(this.snapEdge, other.snapEdge) && FloatyChatheadsApiPigeonUtils.deepEquals(this.snapMargin, other.snapMargin) && FloatyChatheadsApiPigeonUtils.deepEquals(this.persistPosition, other.persistPosition) && FloatyChatheadsApiPigeonUtils.deepEquals(this.entranceAnimation, other.entranceAnimation) && FloatyChatheadsApiPigeonUtils.deepEquals(this.panelAnchor, other.panelAnchor) && FloatyChatheadsApiPigeonUtils.deepEquals(this.theme, other.theme) && FloatyChatheadsApiPigeonUtils.deepEquals(this.debugMode, other.debugMode) && FloatyChatheadsApiPigeonUtils.deepEquals(this.autoLaunchOnBackground, other.autoLaunchOnBackground) && FloatyChatheadsApiPigeonUtils.deepEquals(this.persistOnAppClose, other.persistOnAppClose) && FloatyChatheadsApiPigeonUtils.deepEquals(this.chatheadIconSource, other.chatheadIconSource) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeIconSource, other.closeIconSource) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeBackgroundSource, other.closeBackgroundSource) && FloatyChatheadsApiPigeonUtils.deepEquals(this.notificationDescription, other.notificationDescription) && FloatyChatheadsApiPigeonUtils.deepEquals(this.keepEngineWarmMs, other.keepEngineWarmMs)
   }
 
   override fun hashCode(): Int {
@@ -577,10 +585,11 @@ data class ChatHeadConfig (
     result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.closeIconSource)
     result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.closeBackgroundSource)
     result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.notificationDescription)
+    result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.keepEngineWarmMs)
     return result
   }
   override fun toString(): String {
-    return "ChatHeadConfig(entryPoint=$entryPoint, entryPointLibrary=$entryPointLibrary, contentWidth=$contentWidth, contentHeight=$contentHeight, chatheadIconAsset=$chatheadIconAsset, closeIconAsset=$closeIconAsset, closeBackgroundAsset=$closeBackgroundAsset, notificationTitle=$notificationTitle, notificationIconAsset=$notificationIconAsset, flag=$flag, enableDrag=$enableDrag, notificationVisibility=$notificationVisibility, snapEdge=$snapEdge, snapMargin=$snapMargin, persistPosition=$persistPosition, entranceAnimation=$entranceAnimation, panelAnchor=$panelAnchor, theme=$theme, debugMode=$debugMode, autoLaunchOnBackground=$autoLaunchOnBackground, persistOnAppClose=$persistOnAppClose, chatheadIconSource=$chatheadIconSource, closeIconSource=$closeIconSource, closeBackgroundSource=$closeBackgroundSource, notificationDescription=$notificationDescription)"
+    return "ChatHeadConfig(entryPoint=$entryPoint, entryPointLibrary=$entryPointLibrary, contentWidth=$contentWidth, contentHeight=$contentHeight, chatheadIconAsset=$chatheadIconAsset, closeIconAsset=$closeIconAsset, closeBackgroundAsset=$closeBackgroundAsset, notificationTitle=$notificationTitle, notificationIconAsset=$notificationIconAsset, flag=$flag, enableDrag=$enableDrag, notificationVisibility=$notificationVisibility, snapEdge=$snapEdge, snapMargin=$snapMargin, persistPosition=$persistPosition, entranceAnimation=$entranceAnimation, panelAnchor=$panelAnchor, theme=$theme, debugMode=$debugMode, autoLaunchOnBackground=$autoLaunchOnBackground, persistOnAppClose=$persistOnAppClose, chatheadIconSource=$chatheadIconSource, closeIconSource=$closeIconSource, closeBackgroundSource=$closeBackgroundSource, notificationDescription=$notificationDescription, keepEngineWarmMs=$keepEngineWarmMs)"
   }
 }
 
@@ -759,6 +768,18 @@ interface FloatyHostApi {
    * the bitmap is ready.
    */
   fun updateChatHeadIcon(id: String, rgbaBytes: ByteArray, width: Long, height: Long)
+  /**
+   * Starts an overlay engine for [entryPoint] ahead of `showChatHead`, so
+   * the next show skips engine startup. Does nothing when an engine for
+   * that entry point is already running.
+   */
+  fun prewarmEngine(entryPoint: String, entryPointLibrary: String?)
+  /**
+   * Replaces the chathead icon with a looping animation: [frames] are raw
+   * RGBA images of [width] x [height], shown every [frameIntervalMs]
+   * milliseconds until the icon changes or the chathead closes.
+   */
+  fun setChatHeadIconLoop(id: String, frames: List<ByteArray>, width: Long, height: Long, frameIntervalMs: Long)
 
   companion object {
     /** The codec used by FloatyHostApi. */
@@ -769,6 +790,7 @@ interface FloatyHostApi {
     @JvmOverloads
     fun setUp(binaryMessenger: BinaryMessenger, api: FloatyHostApi?, messageChannelSuffix: String = "") {
       val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      val taskQueue = binaryMessenger.makeBackgroundTaskQueue()
       run {
         val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.checkPermission$separatedMessageChannelSuffix", codec)
         if (api != null) {
@@ -940,7 +962,7 @@ interface FloatyHostApi {
         }
       }
       run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.updateChatHeadIcon$separatedMessageChannelSuffix", codec)
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.updateChatHeadIcon$separatedMessageChannelSuffix", codec, taskQueue)
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
@@ -950,6 +972,47 @@ interface FloatyHostApi {
             val heightArg = args[3] as Long
             val wrapped: List<Any?> = try {
               api.updateChatHeadIcon(idArg, rgbaBytesArg, widthArg, heightArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              FloatyChatheadsApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.prewarmEngine$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val entryPointArg = args[0] as String
+            val entryPointLibraryArg = args[1] as String?
+            val wrapped: List<Any?> = try {
+              api.prewarmEngine(entryPointArg, entryPointLibraryArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              FloatyChatheadsApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.setChatHeadIconLoop$separatedMessageChannelSuffix", codec, taskQueue)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val idArg = args[0] as String
+            val framesArg = args[1] as List<ByteArray>
+            val widthArg = args[2] as Long
+            val heightArg = args[3] as Long
+            val frameIntervalMsArg = args[4] as Long
+            val wrapped: List<Any?> = try {
+              api.setChatHeadIconLoop(idArg, framesArg, widthArg, heightArg, frameIntervalMsArg)
               listOf(null)
             } catch (exception: Throwable) {
               FloatyChatheadsApiPigeonUtils.wrapError(exception)

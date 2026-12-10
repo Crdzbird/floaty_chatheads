@@ -94,9 +94,8 @@ class ChatHead(var chatHeads: ChatHeads, val id: String = "default", var iconBit
         0,
         PixelFormat.TRANSLUCENT
     )
-    var springSystem = SpringSystem.create()
-    var springX = springSystem.createSpring()
-    var springY = springSystem.createSpring()
+    var springX: Spring = chatHeads.springSystem.createSpring()
+    var springY: Spring = chatHeads.springSystem.createSpring()
     val paint = Paint()
     private var initialX = 0.0f
     private var initialY = 0.0f
@@ -105,7 +104,9 @@ class ChatHead(var chatHeads: ChatHeads, val id: String = "default", var iconBit
     private var moving = false
     override fun onSpringEndStateChange(spring: Spring?) {}
 
-    override fun onSpringAtRest(spring: Spring?) {}
+    override fun onSpringAtRest(spring: Spring?) {
+        if (ready) chatHeads.onHeadAtRest(this)
+    }
 
     override fun onSpringActivate(spring: Spring?) {}
 
@@ -157,12 +158,12 @@ class ChatHead(var chatHeads: ChatHeads, val id: String = "default", var iconBit
 
     override fun setTranslationX(translationX: Float) {
         super.setTranslationX(translationX)
-        notifyChanged()
+        notifyMoved()
     }
 
     override fun setTranslationY(translationY: Float) {
         super.setTranslationY(translationY)
-        notifyChanged()
+        notifyMoved()
     }
 
     override fun setScaleX(scaleX: Float) {
@@ -185,8 +186,18 @@ class ChatHead(var chatHeads: ChatHeads, val id: String = "default", var iconBit
         notifyChanged()
     }
 
+    private fun notifyMoved() {
+        if (ready) chatHeads.onBubbleChanged(contentChanged = false)
+    }
+
     private fun notifyChanged() {
-        if (ready) chatHeads.onBubbleChanged()
+        if (ready) chatHeads.onBubbleChanged(contentChanged = true)
+    }
+
+    /** Destroys both position springs; the view must not move afterwards. */
+    fun destroySprings() {
+        springX.destroy()
+        springY.destroy()
     }
 
     private fun updateAccessibilityDescription() {

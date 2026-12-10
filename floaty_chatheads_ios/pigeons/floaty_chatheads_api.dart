@@ -109,6 +109,7 @@ class ChatHeadConfig {
     required this.debugMode,
     required this.autoLaunchOnBackground,
     required this.persistOnAppClose,
+    this.keepEngineWarmMs,
   });
 
   final String entryPoint;
@@ -154,6 +155,11 @@ class ChatHeadConfig {
 
   /// Whether the chathead overlay survives after the main app is killed.
   final bool persistOnAppClose;
+
+  /// How long, in milliseconds, to keep the overlay engine alive after the
+  /// chathead closes so the next show of the same entry point is instant.
+  /// Null or 0 destroys the engine on close.
+  final int? keepEngineWarmMs;
 }
 
 class AddChatHeadConfig {
@@ -203,6 +209,12 @@ abstract class FloatyHostApi {
     int width,
     int height,
   );
+
+  /// Starts an overlay engine for [entryPoint] ahead of `showChatHead`, so
+  /// the next show skips engine startup. Does nothing when an engine for
+  /// that entry point is already running.
+  void prewarmEngine(String entryPoint, String? entryPointLibrary);
+
 }
 
 @HostApi()

@@ -142,6 +142,7 @@ class ChatHeadConfig {
     this.chatheadIconSource,
     this.closeIconSource,
     this.closeBackgroundSource,
+    this.keepEngineWarmMs,
   });
 
   final String entryPoint;
@@ -199,6 +200,11 @@ class ChatHeadConfig {
 
   /// Body text for the foreground-service notification.
   final String? notificationDescription;
+
+  /// How long, in milliseconds, to keep the overlay engine alive after the
+  /// chathead closes so the next show of the same entry point is instant.
+  /// Null or 0 destroys the engine on close.
+  final int? keepEngineWarmMs;
 }
 
 class AddChatHeadConfig {
@@ -245,11 +251,29 @@ abstract class FloatyHostApi {
   /// Bitmap creation from [rgbaBytes] runs off the main thread
   /// (Dispatchers.Default). The view is invalidated on main after
   /// the bitmap is ready.
+  @TaskQueue(type: TaskQueueType.serialBackgroundThread)
   void updateChatHeadIcon(
     String id,
     Uint8List rgbaBytes,
     int width,
     int height,
+  );
+
+  /// Starts an overlay engine for [entryPoint] ahead of `showChatHead`, so
+  /// the next show skips engine startup. Does nothing when an engine for
+  /// that entry point is already running.
+  void prewarmEngine(String entryPoint, String? entryPointLibrary);
+
+  /// Replaces the chathead icon with a looping animation: [frames] are raw
+  /// RGBA images of [width] x [height], shown every [frameIntervalMs]
+  /// milliseconds until the icon changes or the chathead closes.
+  @TaskQueue(type: TaskQueueType.serialBackgroundThread)
+  void setChatHeadIconLoop(
+    String id,
+    List<Uint8List> frames,
+    int width,
+    int height,
+    int frameIntervalMs,
   );
 }
 

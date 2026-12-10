@@ -4,6 +4,8 @@ import 'package:flutter/material.dart' show Theme, ThemeData;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+final ThemeData _iconTheme = ThemeData.light();
+
 /// Renders [widget] into a [ui.Image] via an offscreen pipeline.
 ///
 /// The widget is laid out in a [size] x [size] logical-pixel box inside a
@@ -45,7 +47,7 @@ Future<ui.Image> renderWidgetToImage(
   final rootElement = RenderObjectToWidgetAdapter<RenderBox>(
     container: repaintBoundary,
     child: Theme(
-      data: ThemeData.light(),
+      data: _iconTheme,
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: MediaQuery(data: MediaQueryData.fromView(view), child: widget),

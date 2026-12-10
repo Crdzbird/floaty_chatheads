@@ -20,10 +20,12 @@ internal class IconFrame(val rgba: ByteArray, val width: Int, val height: Int)
  * without per-frame allocations.
  *
  * The shadow silhouette is identical for every frame, so it is blurred
- * once. Frames rotate through [BUFFER_COUNT] output bitmaps, so the bitmap
- * currently on screen is never written. The renderer owns its bitmaps:
- * views must not recycle them. Not thread-safe; the plugin renders one
- * frame at a time.
+ * once. [render] draws into one of [BUFFER_COUNT] ring buffers that is
+ * neither on screen nor waiting to be shown, so a bitmap a view draws is
+ * never written. The renderer owns those bitmaps: views must not recycle
+ * them. [render] and [renderStandalone] run on one background thread at a
+ * time; [takeQueued] runs on the main thread. May be built off the main
+ * thread.
  */
 internal class IconFrameRenderer {
     companion object {
@@ -45,9 +47,7 @@ internal class IconFrameRenderer {
     private val left = ((size + PAD_X) / 2 - size / 2).toFloat()
     private val top = ((size + PAD_Y) / 2 - size / 2).toFloat()
     private val radius = size / 2f
-    private val outputs = Array(BUFFER_COUNT) {
-        Bitmap.createBitmap(size + PAD_X, size + PAD_Y, Bitmap.Config.ARGB_8888)
-    }
+    private val outputs = List(BUFFER_COUNT) { newOutput() }
     private val canvas = Canvas()
     private val matrix = Matrix()
     private val shadowOffset = IntArray(2)
@@ -55,14 +55,44 @@ internal class IconFrameRenderer {
     private val shadowPaint = Paint().apply { color = OverlayConfig.bubbleShadowColor }
     private val iconPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private var input: Bitmap? = null
-    private var next = 0
 
-    /** Renders [frame] into the next output buffer and returns it. */
+    private val lock = Any()
+    private var shown: Bitmap? = null
+    private var queued: Bitmap? = null
+
+    /**
+     * Renders [frame] into a free ring buffer, marks it as the next bitmap
+     * to show and returns it. A frame still queued and not yet shown is
+     * dropped in favour of this one.
+     */
     fun render(frame: IconFrame): Bitmap {
+        val out = synchronized(lock) { IconBufferSlots.firstFree(outputs, shown, queued) }
+        draw(frame, out)
+        synchronized(lock) { queued = out }
+        return out
+    }
+
+    /** Renders [frame] into a new bitmap that the caller owns. */
+    fun renderStandalone(frame: IconFrame): Bitmap {
+        val out = newOutput()
+        draw(frame, out)
+        return out
+    }
+
+    /**
+     * Returns the latest bitmap from [render] that is not shown yet and
+     * records it as shown, or null when nothing new is queued.
+     */
+    fun takeQueued(): Bitmap? = synchronized(lock) {
+        val next = queued ?: return@synchronized null
+        queued = null
+        shown = next
+        next
+    }
+
+    private fun draw(frame: IconFrame, out: Bitmap) {
         val source = inputFor(frame.width, frame.height)
         source.copyPixelsFromBuffer(ByteBuffer.wrap(frame.rgba))
-        val out = outputs[next]
-        next = (next + 1) % BUFFER_COUNT
         out.eraseColor(Color.TRANSPARENT)
         canvas.setBitmap(out)
         canvas.drawBitmap(
@@ -76,8 +106,10 @@ internal class IconFrameRenderer {
         iconPaint.shader?.setLocalMatrix(matrix)
         canvas.drawCircle(left + radius, top + radius, radius, iconPaint)
         canvas.setBitmap(null)
-        return out
     }
+
+    private fun newOutput(): Bitmap =
+        Bitmap.createBitmap(size + PAD_X, size + PAD_Y, Bitmap.Config.ARGB_8888)
 
     private fun inputFor(width: Int, height: Int): Bitmap {
         val cached = input

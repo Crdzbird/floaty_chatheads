@@ -5,6 +5,7 @@ import 'package:floaty_chatheads_platform_interface/src/method_channel_floaty_ch
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 part 'floaty_chatheads_platform_controls.dart';
+part 'floaty_chatheads_platform_engine.dart';
 
 /// {@template floaty_chatheads_platform}
 /// The interface that implementations of floaty_chatheads must implement.
@@ -12,7 +13,7 @@ part 'floaty_chatheads_platform_controls.dart';
 /// Platform implementations should extend this class rather than implement it.
 /// {@endtemplate}
 abstract class FloatyChatheadsPlatform extends PlatformInterface
-    with _FloatyChatheadsControls {
+    with _FloatyChatheadsControls, _FloatyChatheadsEngine {
   /// {@macro floaty_chatheads_platform}
   FloatyChatheadsPlatform() : super(token: _token);
 

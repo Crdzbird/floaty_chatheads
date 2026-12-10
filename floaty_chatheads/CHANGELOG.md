@@ -1,5 +1,55 @@
 # Changelog
 
+## 3.1.0
+
+Latency and performance release. No breaking API changes; all four
+packages must be on 3.1.0 together because the message wire format
+changed. Numbers below are medians from `doc/benchmarks.md`.
+
+### Faster
+
+- Messages between the app and the overlay use `StandardMessageCodec` and
+  are forwarded natively as raw bytes instead of being decoded and
+  re-encoded as JSON, and handlers no longer echo every message back. A
+  100 KB round trip drops from 9.9 ms to about 2 ms on Android and from
+  4.1 ms to 0.5 ms on iOS.
+- Expanding the panel no longer waits a fixed 200 ms on Android (234 ms to
+  24 ms), and iOS reports expand and collapse as soon as the state changes
+  (330 ms to 14 ms).
+- `showChatHead` returns as soon as a new overlay announces it is
+  listening, instead of polling, and starts the overlay engine while
+  widget icons render. The overlay repeats the announcement until the
+  main app acknowledges it, so it is never lost while the native relay is
+  still being attached. On Android a show takes about 28 ms instead of
+  42 to 46 ms, and the first show of a session 76 ms instead of 92 ms.
+- Concurrent `showChatHead` calls share one show instead of racing.
+- Widget icons render in parallel.
+- `FloatyScope.messages` keeps the last 200 messages instead of growing
+  without limit.
+
+### New, opt-in
+
+- `Floaty.prewarm` and `FloatyChatheads.prewarm` start the overlay engine
+  ahead of time. A prewarmed show takes about 11 ms on Android and about
+  20 ms on iOS, where a normal show takes about 350 ms.
+- `keepEngineWarm` on `showChatHead`, `Floaty.show` and `Floaty.toggle`
+  keeps the engine alive after close, so showing again is instant.
+- `iconAnimationLoop` on the same calls (and `loop` on
+  `AnimatedWidgetIcon`) renders one animation cycle once and lets the
+  Android bubble repeat it, so no frames cross the channel while it
+  runs.
+
+### Behaviour changes
+
+- Doubles stay doubles (`2.0` used to arrive as `2`), maps with
+  non-`String` keys keep their keys, and `Uint8List` can be sent
+  directly. Maps with `String` keys still arrive as `Map<String, dynamic>`.
+- `FloatyScope.messages` is capped at 200 entries.
+
+### Tooling
+
+- The benchmark measures prewarmed shows and looped icons.
+
 ## 3.0.1
 
 Bug-fix release. No public API changes. Measured on an Android API 24

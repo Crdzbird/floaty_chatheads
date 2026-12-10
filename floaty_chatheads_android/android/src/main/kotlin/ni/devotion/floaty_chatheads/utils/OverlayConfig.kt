@@ -72,20 +72,43 @@ object OverlayConfig {
 
     var debugMode: Boolean = false
 
-    private const val TAG = "FloatyDebug"
+    /**
+     * How long, in ms, the overlay engine stays alive after the chathead
+     * closes so the same entry point can be shown again instantly. Zero
+     * destroys the engine on close.
+     */
+    var keepEngineWarmMs: Long = 0L
 
-    /** Logs a debug message only when [debugMode] is enabled. */
-    fun logD(message: String) {
-        if (debugMode) Log.d(TAG, message)
+    /**
+     * Drops the decoded chathead, close and notification icons so their
+     * memory can be reclaimed once the overlay is closed for good.
+     */
+    fun releaseIcons() {
+        floatingIcon = null
+        closeIcon = null
+        backgroundCloseIcon = null
+        notificationIcon = null
+        closeIconIsWidget = false
     }
 
-    /** Logs a warning only when [debugMode] is enabled. */
-    fun logW(message: String) {
-        if (debugMode) Log.w(TAG, message)
+    /** Log tag used by the debug helpers. */
+    const val TAG = "FloatyDebug"
+
+    /**
+     * Logs a debug message only when [debugMode] is enabled. The message
+     * is built lazily, so nothing is allocated when debug is off.
+     */
+    inline fun logD(message: () -> String) {
+        if (debugMode) Log.d(TAG, message())
     }
 
-    /** Logs an error only when [debugMode] is enabled. */
-    fun logE(message: String) {
-        if (debugMode) Log.e(TAG, message)
+    /** Logs a warning only when [debugMode] is enabled; built lazily. */
+    inline fun logW(message: () -> String) {
+        if (debugMode) Log.w(TAG, message())
+    }
+
+    /** Logs an error only when [debugMode] is enabled; built lazily. */
+    inline fun logE(message: () -> String) {
+        if (debugMode) Log.e(TAG, message())
     }
 }

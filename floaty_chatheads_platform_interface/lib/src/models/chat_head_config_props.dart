@@ -19,5 +19,6 @@ extension _ChatHeadConfigProps on ChatHeadConfig {
     notification,
     snap,
     readyTimeout,
+    keepEngineWarm,
   ];
 }

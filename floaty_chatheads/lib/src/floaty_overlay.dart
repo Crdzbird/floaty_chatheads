@@ -6,6 +6,7 @@ import 'package:floaty_chatheads/src/generated/floaty_chatheads_overlay_api.g.da
 import 'package:floaty_chatheads/src/overlay/chat_head_drag_event.dart';
 import 'package:floaty_chatheads/src/overlay/floaty_overlay_events.dart';
 import 'package:floaty_chatheads/src/overlay/floaty_overlay_host.dart';
+import 'package:floaty_chatheads/src/overlay/overlay_ready_announcer.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart'
     show OverlayFlag, OverlayPosition;
 import 'package:flutter/services.dart';
@@ -15,8 +16,7 @@ export 'package:floaty_chatheads/src/overlay/chat_head_drag_event.dart';
 part 'overlay/floaty_overlay_palette_store.dart';
 part 'overlay/overlay_color_palette.dart';
 
-/// Overlay-side API for talking to the main app. Call [setUp] once in the
-/// overlay entry point, or use `FloatyOverlayApp.run`, which does it.
+/// Overlay-side API. Call [setUp] once, or use `FloatyOverlayApp.run`.
 final class FloatyOverlay {
   FloatyOverlay._();
 
@@ -32,6 +32,7 @@ final class FloatyOverlay {
     FloatyConnectionState.setUp();
     FloatyChannel.ensureListening();
     _isSetUp = true;
+    unawaited(OverlayReadyAnnouncer.announce());
   }
 
   /// Stream of messages sent from the main app.
@@ -87,8 +88,8 @@ final class FloatyOverlay {
   static Future<Map<String, Object?>> getDebugInfo() =>
       FloatyOverlayHost.debugInfo();
 
-  /// Sends data from the overlay to the main app over a
-  /// [BasicMessageChannel] with [JSONMessageCodec].
+  /// Sends data from the overlay to the main app. Supports the types of
+  /// [StandardMessageCodec], including `Uint8List` and exact doubles.
   static Future<void> shareData(Object? data) => FloatyChannel.send(data);
 
   /// Detaches the palette handler; [setUp] can attach everything again.

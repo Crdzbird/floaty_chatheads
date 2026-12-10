@@ -32,4 +32,6 @@ typedef FloatyShowFunction =
       double iconPixelRatio,
       Duration iconAnimationDuration,
       Duration readyTimeout,
+      bool iconAnimationLoop,
+      Duration? keepEngineWarm,
     });

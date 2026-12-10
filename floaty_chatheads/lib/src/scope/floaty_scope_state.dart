@@ -1,6 +1,8 @@
 part of '../floaty_scope.dart';
 
 final class _FloatyScopeState extends State<FloatyScope> {
+  static const int _maxMessages = 200;
+
   Object? _lastMessage;
   String? _lastTappedId;
   String? _lastClosedId;
@@ -21,6 +23,7 @@ final class _FloatyScopeState extends State<FloatyScope> {
     _listen(FloatyOverlay.onData, (data) {
       _lastMessage = data;
       _messages.add(data);
+      if (_messages.length > _maxMessages) _messages.removeAt(0);
     });
     _listen(FloatyOverlay.onTapped, (id) => _lastTappedId = id);
     _listen(FloatyOverlay.onClosed, (id) => _lastClosedId = id);

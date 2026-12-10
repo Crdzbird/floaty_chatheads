@@ -9,6 +9,7 @@ abstract class _ChatHeadConfigGroups {
     this.assets,
     this.notification,
     this.snap,
+    this.keepEngineWarm,
   });
 
   /// Optional badge, border, shadow, close tint and overlay palette colors.
@@ -25,4 +26,9 @@ abstract class _ChatHeadConfigGroups {
 
   /// Snap edge, margin and position persistence settings.
   final SnapConfig? snap;
+
+  /// How long the overlay engine stays alive after the chathead closes, so
+  /// showing the same entry point again within that time is instant. Null
+  /// destroys the engine on close.
+  final Duration? keepEngineWarm;
 }

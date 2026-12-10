@@ -1,7 +1,6 @@
 import 'package:floaty_chatheads/src/animated_widget_icon.dart';
-import 'package:floaty_chatheads/src/chatheads/floaty_closed_events.dart';
-import 'package:floaty_chatheads/src/chatheads/floaty_icon_animation.dart';
-import 'package:floaty_chatheads/src/chatheads/floaty_icon_resolver.dart';
+import 'package:floaty_chatheads/src/chatheads/floaty_icon_request.dart';
+import 'package:floaty_chatheads/src/chatheads/floaty_show_run.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 import 'package:flutter/widgets.dart';
 
@@ -10,7 +9,7 @@ final class FloatyShowChatHead {
   FloatyShowChatHead._();
 
   /// Resolves widget icons, shows the chathead, then starts the icon
-  /// animation when [animateIcon] is set.
+  /// animation when [animateIcon] is set. See [FloatyShowRun].
   static Future<void> show({
     String entryPoint = 'overlayMain',
     String? entryPointLibrary,
@@ -38,44 +37,41 @@ final class FloatyShowChatHead {
     double iconPixelRatio = 3.0,
     Duration iconAnimationDuration = const Duration(seconds: 1),
     Duration readyTimeout = const Duration(seconds: 10),
-  }) async {
-    final platform = FloatyChatheadsPlatform.instance;
-    FloatyIconAnimation.dispose();
-    FloatyClosedEvents.attach();
-    final effectiveAssets = !platform.supportsNativeIcons
-        ? assets
-        : await FloatyIconResolver.resolve(
-            assets: assets,
-            iconWidget: iconWidget,
-            iconBuilder: iconBuilder,
-            closeIconWidget: closeIconWidget,
-            closeBackgroundWidget: closeBackgroundWidget,
-            iconSize: iconSize,
-            iconPixelRatio: iconPixelRatio,
-            iconAnimationFps: iconAnimationFps,
-            iconAnimationDuration: iconAnimationDuration,
-          );
-    await platform.showChatHead(
-      ChatHeadConfig(
-        entryPoint: entryPoint,
-        entryPointLibrary: entryPointLibrary,
-        contentWidth: contentWidth,
-        contentHeight: contentHeight,
-        flag: flag,
-        enableDrag: enableDrag,
-        entranceAnimation: entranceAnimation,
-        panelAnchor: panelAnchor,
-        theme: theme,
-        sizePreset: sizePreset,
-        debugMode: debugMode,
-        autoLaunchOnBackground: autoLaunchOnBackground,
-        persistOnAppClose: persistOnAppClose,
-        assets: effectiveAssets,
-        notification: notification,
-        snap: snap,
-        readyTimeout: readyTimeout,
-      ),
-    );
-    if (animateIcon) FloatyIconAnimation.start();
-  }
+    bool iconAnimationLoop = false,
+    Duration? keepEngineWarm,
+  }) => FloatyShowRun.run(
+    assets: assets,
+    icons: FloatyIconRequest(
+      iconWidget: iconWidget,
+      iconBuilder: iconBuilder,
+      closeIconWidget: closeIconWidget,
+      closeBackgroundWidget: closeBackgroundWidget,
+      animateIcon: animateIcon,
+      loop: iconAnimationLoop,
+      fps: iconAnimationFps,
+      size: iconSize,
+      pixelRatio: iconPixelRatio,
+      duration: iconAnimationDuration,
+    ),
+    config: (resolved) => ChatHeadConfig(
+      entryPoint: entryPoint,
+      entryPointLibrary: entryPointLibrary,
+      contentWidth: contentWidth,
+      contentHeight: contentHeight,
+      flag: flag,
+      enableDrag: enableDrag,
+      entranceAnimation: entranceAnimation,
+      panelAnchor: panelAnchor,
+      theme: theme,
+      sizePreset: sizePreset,
+      debugMode: debugMode,
+      autoLaunchOnBackground: autoLaunchOnBackground,
+      persistOnAppClose: persistOnAppClose,
+      assets: resolved,
+      notification: notification,
+      snap: snap,
+      readyTimeout: readyTimeout,
+      keepEngineWarm: keepEngineWarm,
+    ),
+  );
 }

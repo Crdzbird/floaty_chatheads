@@ -10,9 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
 Object? _extractReplyValueOrThrow(
-    List<Object?>? replyList,
-    String channelName, {
-    required bool isNullValid,
+  List<Object?>? replyList,
+  String channelName, {
+  required bool isNullValid,
 }) {
   if (replyList == null) {
     throw PlatformException(
@@ -34,8 +34,11 @@ Object? _extractReplyValueOrThrow(
   return replyList.firstOrNull;
 }
 
-
-List<Object?> wrapResponse({Object? result, PlatformException? error, bool empty = false}) {
+List<Object?> wrapResponse({
+  Object? result,
+  PlatformException? error,
+  bool empty = false,
+}) {
   if (empty) {
     return <Object?>[];
   }
@@ -44,6 +47,7 @@ List<Object?> wrapResponse({Object? result, PlatformException? error, bool empty
   }
   return <Object?>[error.code, error.message, error.details];
 }
+
 bool _deepEquals(Object? a, Object? b) {
   if (identical(a, b)) {
     return true;
@@ -56,8 +60,9 @@ bool _deepEquals(Object? a, Object? b) {
   }
   if (a is List && b is List) {
     return a.length == b.length &&
-        a.indexed
-            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+        a.indexed.every(
+          ((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]),
+        );
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -106,52 +111,55 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
-
-enum OverlayFlagMessage {
-  defaultFlag,
-  clickThrough,
-  focusPointer;
-}
+enum OverlayFlagMessage { defaultFlag, clickThrough, focusPointer }
 
 enum NotificationVisibilityMessage {
   visibilityPublic,
   visibilitySecret,
-  visibilityPrivate;
+  visibilityPrivate,
 }
 
 /// Which screen edge(s) the chathead snaps to after being released.
 enum SnapEdgeMessage {
   /// Snap to the nearest horizontal edge (left or right). Default.
   both,
+
   /// Always snap to the left edge.
   left,
+
   /// Always snap to the right edge.
   right,
+
   /// No snapping: the bubble stays where the user releases it.
-  none;
+  none,
 }
 
 /// Animation style used when the chathead first appears on screen.
 enum EntranceAnimationMessage {
   /// No entrance animation: the bubble appears at its initial position.
   none,
+
   /// Bubble pops in with a scale spring (default).
   pop,
+
   /// Bubble slides in from the nearest edge.
   slideFromEdge,
+
   /// Bubble fades in.
-  fade;
+  fade,
 }
 
 /// Where the expanded content panel is anchored relative to the bubble.
 enum PanelAnchorMessage {
   /// Panel opens below the bubble (default).
   below,
+
   /// Panel opens above the bubble.
   above,
+
   /// Below when there is room on screen, otherwise above. Resolved once
   /// each time the panel expands.
-  auto;
+  auto,
 }
 
 /// Theming configuration for the chathead.
@@ -197,7 +205,8 @@ class ChatHeadThemeMessage {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static ChatHeadThemeMessage decode(Object result) {
     result as List<Object?>;
@@ -208,7 +217,8 @@ class ChatHeadThemeMessage {
       bubbleBorderWidth: result[3] as double?,
       bubbleShadowColor: result[4] as int?,
       closeTintColor: result[5] as int?,
-      overlayPalette: (result[6] as Map<Object?, Object?>?)?.cast<String?, int?>(),
+      overlayPalette: (result[6] as Map<Object?, Object?>?)
+          ?.cast<String?, int?>(),
     );
   }
 
@@ -221,7 +231,13 @@ class ChatHeadThemeMessage {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(badgeColor, other.badgeColor) && _deepEquals(badgeTextColor, other.badgeTextColor) && _deepEquals(bubbleBorderColor, other.bubbleBorderColor) && _deepEquals(bubbleBorderWidth, other.bubbleBorderWidth) && _deepEquals(bubbleShadowColor, other.bubbleShadowColor) && _deepEquals(closeTintColor, other.closeTintColor) && _deepEquals(overlayPalette, other.overlayPalette);
+    return _deepEquals(badgeColor, other.badgeColor) &&
+        _deepEquals(badgeTextColor, other.badgeTextColor) &&
+        _deepEquals(bubbleBorderColor, other.bubbleBorderColor) &&
+        _deepEquals(bubbleBorderWidth, other.bubbleBorderWidth) &&
+        _deepEquals(bubbleShadowColor, other.bubbleShadowColor) &&
+        _deepEquals(closeTintColor, other.closeTintColor) &&
+        _deepEquals(overlayPalette, other.overlayPalette);
   }
 
   @override
@@ -257,6 +273,7 @@ class ChatHeadConfig {
     required this.debugMode,
     required this.autoLaunchOnBackground,
     required this.persistOnAppClose,
+    this.keepEngineWarmMs,
   });
 
   String entryPoint;
@@ -313,6 +330,11 @@ class ChatHeadConfig {
   /// Whether the chathead overlay survives after the main app is killed.
   bool persistOnAppClose;
 
+  /// How long, in milliseconds, to keep the overlay engine alive after the
+  /// chathead closes so the next show of the same entry point is instant.
+  /// Null or 0 destroys the engine on close.
+  int? keepEngineWarmMs;
+
   List<Object?> _toList() {
     return <Object?>[
       entryPoint,
@@ -336,11 +358,13 @@ class ChatHeadConfig {
       debugMode,
       autoLaunchOnBackground,
       persistOnAppClose,
+      keepEngineWarmMs,
     ];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static ChatHeadConfig decode(Object result) {
     result as List<Object?>;
@@ -366,6 +390,7 @@ class ChatHeadConfig {
       debugMode: result[18]! as bool,
       autoLaunchOnBackground: result[19]! as bool,
       persistOnAppClose: result[20]! as bool,
+      keepEngineWarmMs: result[21] as int?,
     );
   }
 
@@ -378,7 +403,28 @@ class ChatHeadConfig {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(entryPoint, other.entryPoint) && _deepEquals(entryPointLibrary, other.entryPointLibrary) && _deepEquals(contentWidth, other.contentWidth) && _deepEquals(contentHeight, other.contentHeight) && _deepEquals(chatheadIconAsset, other.chatheadIconAsset) && _deepEquals(closeIconAsset, other.closeIconAsset) && _deepEquals(closeBackgroundAsset, other.closeBackgroundAsset) && _deepEquals(notificationTitle, other.notificationTitle) && _deepEquals(notificationIconAsset, other.notificationIconAsset) && _deepEquals(flag, other.flag) && _deepEquals(enableDrag, other.enableDrag) && _deepEquals(notificationVisibility, other.notificationVisibility) && _deepEquals(snapEdge, other.snapEdge) && _deepEquals(snapMargin, other.snapMargin) && _deepEquals(persistPosition, other.persistPosition) && _deepEquals(entranceAnimation, other.entranceAnimation) && _deepEquals(panelAnchor, other.panelAnchor) && _deepEquals(theme, other.theme) && _deepEquals(debugMode, other.debugMode) && _deepEquals(autoLaunchOnBackground, other.autoLaunchOnBackground) && _deepEquals(persistOnAppClose, other.persistOnAppClose);
+    return _deepEquals(entryPoint, other.entryPoint) &&
+        _deepEquals(entryPointLibrary, other.entryPointLibrary) &&
+        _deepEquals(contentWidth, other.contentWidth) &&
+        _deepEquals(contentHeight, other.contentHeight) &&
+        _deepEquals(chatheadIconAsset, other.chatheadIconAsset) &&
+        _deepEquals(closeIconAsset, other.closeIconAsset) &&
+        _deepEquals(closeBackgroundAsset, other.closeBackgroundAsset) &&
+        _deepEquals(notificationTitle, other.notificationTitle) &&
+        _deepEquals(notificationIconAsset, other.notificationIconAsset) &&
+        _deepEquals(flag, other.flag) &&
+        _deepEquals(enableDrag, other.enableDrag) &&
+        _deepEquals(notificationVisibility, other.notificationVisibility) &&
+        _deepEquals(snapEdge, other.snapEdge) &&
+        _deepEquals(snapMargin, other.snapMargin) &&
+        _deepEquals(persistPosition, other.persistPosition) &&
+        _deepEquals(entranceAnimation, other.entranceAnimation) &&
+        _deepEquals(panelAnchor, other.panelAnchor) &&
+        _deepEquals(theme, other.theme) &&
+        _deepEquals(debugMode, other.debugMode) &&
+        _deepEquals(autoLaunchOnBackground, other.autoLaunchOnBackground) &&
+        _deepEquals(persistOnAppClose, other.persistOnAppClose) &&
+        _deepEquals(keepEngineWarmMs, other.keepEngineWarmMs);
   }
 
   @override
@@ -387,29 +433,24 @@ class ChatHeadConfig {
 
   @override
   String toString() {
-    return 'ChatHeadConfig(entryPoint: $entryPoint, entryPointLibrary: $entryPointLibrary, contentWidth: $contentWidth, contentHeight: $contentHeight, chatheadIconAsset: $chatheadIconAsset, closeIconAsset: $closeIconAsset, closeBackgroundAsset: $closeBackgroundAsset, notificationTitle: $notificationTitle, notificationIconAsset: $notificationIconAsset, flag: $flag, enableDrag: $enableDrag, notificationVisibility: $notificationVisibility, snapEdge: $snapEdge, snapMargin: $snapMargin, persistPosition: $persistPosition, entranceAnimation: $entranceAnimation, panelAnchor: $panelAnchor, theme: $theme, debugMode: $debugMode, autoLaunchOnBackground: $autoLaunchOnBackground, persistOnAppClose: $persistOnAppClose)';
+    return 'ChatHeadConfig(entryPoint: $entryPoint, entryPointLibrary: $entryPointLibrary, contentWidth: $contentWidth, contentHeight: $contentHeight, chatheadIconAsset: $chatheadIconAsset, closeIconAsset: $closeIconAsset, closeBackgroundAsset: $closeBackgroundAsset, notificationTitle: $notificationTitle, notificationIconAsset: $notificationIconAsset, flag: $flag, enableDrag: $enableDrag, notificationVisibility: $notificationVisibility, snapEdge: $snapEdge, snapMargin: $snapMargin, persistPosition: $persistPosition, entranceAnimation: $entranceAnimation, panelAnchor: $panelAnchor, theme: $theme, debugMode: $debugMode, autoLaunchOnBackground: $autoLaunchOnBackground, persistOnAppClose: $persistOnAppClose, keepEngineWarmMs: $keepEngineWarmMs)';
   }
 }
 
 class AddChatHeadConfig {
-  AddChatHeadConfig({
-    required this.id,
-    this.iconAsset,
-  });
+  AddChatHeadConfig({required this.id, this.iconAsset});
 
   String id;
 
   String? iconAsset;
 
   List<Object?> _toList() {
-    return <Object?>[
-      id,
-      iconAsset,
-    ];
+    return <Object?>[id, iconAsset];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static AddChatHeadConfig decode(Object result) {
     result as List<Object?>;
@@ -441,7 +482,6 @@ class AddChatHeadConfig {
   }
 }
 
-
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -449,28 +489,28 @@ class _PigeonCodec extends StandardMessageCodec {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is OverlayFlagMessage) {
+    } else if (value is OverlayFlagMessage) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    }    else if (value is NotificationVisibilityMessage) {
+    } else if (value is NotificationVisibilityMessage) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    }    else if (value is SnapEdgeMessage) {
+    } else if (value is SnapEdgeMessage) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    }    else if (value is EntranceAnimationMessage) {
+    } else if (value is EntranceAnimationMessage) {
       buffer.putUint8(132);
       writeValue(buffer, value.index);
-    }    else if (value is PanelAnchorMessage) {
+    } else if (value is PanelAnchorMessage) {
       buffer.putUint8(133);
       writeValue(buffer, value.index);
-    }    else if (value is ChatHeadThemeMessage) {
+    } else if (value is ChatHeadThemeMessage) {
       buffer.putUint8(134);
       writeValue(buffer, value.encode());
-    }    else if (value is ChatHeadConfig) {
+    } else if (value is ChatHeadConfig) {
       buffer.putUint8(135);
       writeValue(buffer, value.encode());
-    }    else if (value is AddChatHeadConfig) {
+    } else if (value is AddChatHeadConfig) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
     } else {
@@ -486,7 +526,9 @@ class _PigeonCodec extends StandardMessageCodec {
         return value == null ? null : OverlayFlagMessage.values[value];
       case 130:
         final value = readValue(buffer) as int?;
-        return value == null ? null : NotificationVisibilityMessage.values[value];
+        return value == null
+            ? null
+            : NotificationVisibilityMessage.values[value];
       case 131:
         final value = readValue(buffer) as int?;
         return value == null ? null : SnapEdgeMessage.values[value];
@@ -513,20 +555,21 @@ class FloatyHostApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   FloatyHostApi({
-      BinaryMessenger? binaryMessenger, 
-      String messageChannelSuffix = '', 
-      })
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
-
   Future<bool> checkPermission() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.checkPermission$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.checkPermission$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -535,16 +578,16 @@ class FloatyHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as bool;
   }
 
   Future<bool> requestPermission() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.requestPermission$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.requestPermission$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -553,33 +596,35 @@ class FloatyHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as bool;
   }
 
   Future<void> showChatHead(ChatHeadConfig config) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.showChatHead$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.showChatHead$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[config]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[config],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   Future<void> closeChatHead() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.closeChatHead$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.closeChatHead$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -588,15 +633,15 @@ class FloatyHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   Future<bool> isChatHeadActive() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.isChatHeadActive$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.isChatHeadActive$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -605,70 +650,76 @@ class FloatyHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as bool;
   }
 
   Future<void> addChatHead(AddChatHeadConfig config) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.addChatHead$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.addChatHead$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[config]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[config],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   Future<void> removeChatHead(String id) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.removeChatHead$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.removeChatHead$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[id],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   /// Updates the badge count on the chathead bubble.
   /// Pass 0 to hide the badge.
   Future<void> updateBadge(int count) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.updateBadge$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.updateBadge$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[count]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[count],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   /// Programmatically expands the chathead to show its content panel.
   Future<void> expandChatHead() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.expandChatHead$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.expandChatHead$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -677,16 +728,16 @@ class FloatyHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   /// Programmatically collapses the chathead content panel.
   Future<void> collapseChatHead() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.collapseChatHead$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.collapseChatHead$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -695,11 +746,10 @@ class FloatyHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   /// Updates the chathead icon with raw RGBA pixel data.
@@ -707,21 +757,53 @@ class FloatyHostApi {
   /// On iOS the chathead is already a Flutter view, so this is a
   /// no-op placeholder for API symmetry. The Dart-side
   /// [AnimatedWidgetIcon] renders directly via the overlay engine.
-  Future<void> updateChatHeadIcon(String id, Uint8List rgbaBytes, int width, int height) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.updateChatHeadIcon$pigeonVar_messageChannelSuffix';
+  Future<void> updateChatHeadIcon(
+    String id,
+    Uint8List rgbaBytes,
+    int width,
+    int height,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.updateChatHeadIcon$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[id, rgbaBytes, width, height]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[id, rgbaBytes, width, height],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  /// Starts an overlay engine for [entryPoint] ahead of `showChatHead`, so
+  /// the next show skips engine startup. Does nothing when an engine for
+  /// that entry point is already running.
+  Future<void> prewarmEngine(
+    String entryPoint,
+    String? entryPointLibrary,
+  ) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyHostApi.prewarmEngine$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[entryPoint, entryPointLibrary],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 }
 
@@ -730,55 +812,60 @@ class FloatyOverlayHostApi {
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
   FloatyOverlayHostApi({
-      BinaryMessenger? binaryMessenger, 
-      String messageChannelSuffix = '', 
-      })
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
-
   Future<void> resizeContent(int width, int height) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayHostApi.resizeContent$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayHostApi.resizeContent$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[width, height]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[width, height],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   /// [flagIndex] is the `OverlayFlag` enum index (standard-codec safe).
   Future<void> updateFlag(int flagIndex) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayHostApi.updateFlag$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayHostApi.updateFlag$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[flagIndex]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[flagIndex],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   Future<void> closeOverlay() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayHostApi.closeOverlay$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayHostApi.closeOverlay$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -787,11 +874,10 @@ class FloatyOverlayHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   /// Returns the overlay position as `{'x': double, 'y': double}`.
@@ -801,7 +887,8 @@ class FloatyOverlayHostApi {
   /// floaty_chatheads/pigeons/floaty_chatheads_overlay_api.dart, which
   /// assigns different tags to custom classes/enums.
   Future<Map<String?, Object?>> getOverlayPosition() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayHostApi.getOverlayPosition$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayHostApi.getOverlayPosition$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -810,35 +897,38 @@ class FloatyOverlayHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
-    return (pigeonVar_replyValue! as Map<Object?, Object?>).cast<String?, Object?>();
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as Map<Object?, Object?>)
+        .cast<String?, Object?>();
   }
 
   /// Updates the badge count from the overlay isolate.
   Future<void> updateBadgeFromOverlay(int count) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayHostApi.updateBadgeFromOverlay$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayHostApi.updateBadgeFromOverlay$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
       binaryMessenger: pigeonVar_binaryMessenger,
     );
-    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[count]);
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[count],
+    );
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   /// Returns debug information when debugMode is enabled.
   Future<Map<String?, Object?>> getDebugInfo() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayHostApi.getDebugInfo$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayHostApi.getDebugInfo$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -847,12 +937,12 @@ class FloatyOverlayHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
-    return (pigeonVar_replyValue! as Map<Object?, Object?>).cast<String?, Object?>();
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as Map<Object?, Object?>)
+        .cast<String?, Object?>();
   }
 }
 
@@ -875,16 +965,20 @@ abstract class FloatyOverlayFlutterApi {
   /// Called when the user stops dragging the chathead.
   Future<void> onChatHeadDragEnd(String id, double x, double y);
 
-  static void setUp(FloatyOverlayFlutterApi? api, {
+  static void setUp(
+    FloatyOverlayFlutterApi? api, {
     BinaryMessenger? binaryMessenger,
     String messageChannelSuffix = '',
-  }) 
-{
-    messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+  }) {
+    messageChannelSuffix = messageChannelSuffix.isNotEmpty
+        ? '.$messageChannelSuffix'
+        : '';
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayFlutterApi.onChatHeadTapped$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayFlutterApi.onChatHeadTapped$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -896,16 +990,20 @@ abstract class FloatyOverlayFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayFlutterApi.onChatHeadClosed$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayFlutterApi.onChatHeadClosed$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -917,16 +1015,20 @@ abstract class FloatyOverlayFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayFlutterApi.onChatHeadExpanded$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayFlutterApi.onChatHeadExpanded$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -938,16 +1040,20 @@ abstract class FloatyOverlayFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayFlutterApi.onChatHeadCollapsed$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayFlutterApi.onChatHeadCollapsed$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -959,16 +1065,20 @@ abstract class FloatyOverlayFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayFlutterApi.onChatHeadDragStart$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayFlutterApi.onChatHeadDragStart$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -982,16 +1092,20 @@ abstract class FloatyOverlayFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
     }
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayFlutterApi.onChatHeadDragEnd$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.floaty_chatheads.FloatyOverlayFlutterApi.onChatHeadDragEnd$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -1005,8 +1119,10 @@ abstract class FloatyOverlayFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }

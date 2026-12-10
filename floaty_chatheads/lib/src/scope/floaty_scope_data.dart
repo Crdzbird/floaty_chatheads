@@ -33,7 +33,7 @@ final class FloatyScopeData {
   /// The most recent data message from the main app, or `null`.
   final Object? lastMessage;
 
-  /// All data messages received from the main app, in order.
+  /// The last 200 data messages from the main app, oldest first.
   final List<Object?> messages;
 
   /// The ID of the chathead that was most recently tapped, or `null`.

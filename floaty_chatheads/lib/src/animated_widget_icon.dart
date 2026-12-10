@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/src/icons/animated_icon_builder.dart';
-import 'package:floaty_chatheads/src/icons/icon_animation_clock.dart';
-import 'package:floaty_chatheads/src/icons/icon_frame_sender.dart';
+import 'package:floaty_chatheads/src/icons/icon_animation_driver.dart';
 import 'package:floaty_chatheads/src/widget_to_icon_source.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 import 'package:flutter/widgets.dart';
@@ -21,6 +20,7 @@ final class AnimatedWidgetIcon {
     double size,
     double pixelRatio,
     Duration duration,
+    bool loop,
   }) = AnimatedWidgetIcon._;
 
   AnimatedWidgetIcon._({
@@ -30,6 +30,7 @@ final class AnimatedWidgetIcon {
     this.size = 80,
     this.pixelRatio = 3.0,
     this.duration = const Duration(seconds: 1),
+    this.loop = false,
   }) : assert(fps > 0, 'fps must be greater than zero'),
        assert(
          duration > Duration.zero,
@@ -51,16 +52,21 @@ final class AnimatedWidgetIcon {
   /// One animation cycle; the builder value runs from 0.0 to 1.0 per cycle.
   final Duration duration;
 
+  /// Whether [start] renders one cycle once and lets native code loop it
+  /// instead of rendering every frame. Use when [builder] depends only on
+  /// its progress value.
+  final bool loop;
+
   /// The current builder. Assigning a new one takes effect next frame.
   AnimatedIconBuilder builder;
 
   IconSource? _initialFrame;
-  late final IconFrameSender _sender = IconFrameSender(
+  late final IconAnimationDriver _driver = IconAnimationDriver(
     id: id,
     size: size,
     pixelRatio: pixelRatio,
+    loop: loop,
   );
-  final IconAnimationClock _clock = IconAnimationClock();
 
   /// The first rendered frame. Available after [init] completes.
   IconSource get initialFrame {
@@ -68,8 +74,8 @@ final class AnimatedWidgetIcon {
     return _initialFrame!;
   }
 
-  /// Whether the render loop is currently active.
-  bool get isRunning => _clock.isRunning;
+  /// Whether the animation is currently running.
+  bool get isRunning => _driver.isRunning;
 
   /// Renders the first frame and stores it as [initialFrame].
   Future<void> init() async => _initialFrame = await widgetToIconSource(
@@ -78,14 +84,11 @@ final class AnimatedWidgetIcon {
     pixelRatio: pixelRatio,
   );
 
-  /// Starts the periodic render loop at [fps].
-  void start() {
-    if (isRunning) return;
-    _clock.start(fps, () => unawaited(tick()));
-  }
+  /// Starts the animation at [fps], natively looped when [loop] is set.
+  void start() => _driver.start(() => builder, fps, duration);
 
-  /// Stops the render loop; [start] can resume it.
-  void stop() => _clock.stop();
+  /// Stops the animation; [start] can resume it.
+  void stop() => _driver.stop();
 
   /// Stops the render loop and releases resources.
   void dispose() => stop();
@@ -93,5 +96,5 @@ final class AnimatedWidgetIcon {
   /// Renders a single frame and sends it to the platform. Called by the
   /// timer while running; exposed for testing only.
   @visibleForTesting
-  Future<void> tick() => _sender.send(() => builder(_clock.progress(duration)));
+  Future<void> tick() => _driver.tick(builder, duration);
 }
