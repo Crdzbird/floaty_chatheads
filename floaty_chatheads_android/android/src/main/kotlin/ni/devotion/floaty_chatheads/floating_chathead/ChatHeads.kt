@@ -136,6 +136,7 @@ internal class ChatHeads(context: Context, val host: ChatHeadsHost) : FrameLayou
      * out again.
      */
     private fun reflow() {
+        closeTarget.refit()
         val top = topChatHead ?: return
         if (state.expanded) return relayoutExpanded(top)
         if (state.moving || width <= 0 || height <= 0) return

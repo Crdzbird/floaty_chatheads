@@ -71,11 +71,31 @@ internal class CloseTarget(private val chatHeads: ChatHeads) : View(chatHeads.co
     private var bitmapClose: Bitmap? = null
 
     fun hide() {
-        val metrics = chatHeads.screenSize()
-        springY.endValue = metrics.heightPixels.toDouble() + height
-        springX.endValue = metrics.widthPixels.toDouble() / 2 - width / 2
+        springY.endValue = hiddenY()
+        springX.endValue = hiddenX()
         springAlpha.endValue = 0.0
     }
+
+    /**
+     * Moves a hidden target to its hidden spot for the current overlay
+     * size, so a rotation does not leave it where the old size put it.
+     */
+    fun refit() {
+        if (springAlpha.endValue != 0.0 || chatHeads.state.captured) return
+        springX.currentValue = hiddenX()
+        springY.currentValue = hiddenY()
+    }
+
+    private fun area(): ScreenSize =
+        if (chatHeads.width > 0 && chatHeads.height > 0) {
+            ScreenSize(chatHeads.width, chatHeads.height)
+        } else {
+            chatHeads.screenSize()
+        }
+
+    private fun hiddenX(): Double = area().widthPixels.toDouble() / 2 - width / 2
+
+    private fun hiddenY(): Double = area().heightPixels.toDouble() + height
 
     /** True when the target is faded out and no longer animating. */
     val isSettledHidden: Boolean
