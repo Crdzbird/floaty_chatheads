@@ -1,0 +1,5 @@
+description: Opens the example gallery and the basic example
+---
+- expectVisible: "Floaty Chathead Examples"
+- pressOn: "Basic (Original)"
+- expectVisible: "Show Chathead"

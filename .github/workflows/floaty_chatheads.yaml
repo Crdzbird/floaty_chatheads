@@ -31,10 +31,11 @@ jobs:
     with:
       flutter_version: 3.50.1
       working_directory: floaty_chatheads
+      coverage_excludes: "**/*.g.dart"
 
 
   android:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
 
     defaults:
       run:
@@ -49,6 +50,12 @@ jobs:
           java-version: "17"
 
       - uses: subosito/flutter-action@v2
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
 
       - name: Install Fluttium
         run: flutter pub global activate fluttium_cli
@@ -76,7 +83,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 29
-          script: fluttium test flows/test_platform_name.yaml -d android
+          script: fluttium test flows/gallery_smoke.yaml -d android
           working-directory: floaty_chatheads/example
 
   ios:
@@ -101,4 +108,4 @@ jobs:
           xcrun simctl boot "${UDID:?No Simulator with this name found}"
 
       - name: E2E Tests
-        run: fluttium test flows/test_platform_name.yaml -d iPhone
+        run: fluttium test flows/gallery_smoke.yaml -d iPhone
