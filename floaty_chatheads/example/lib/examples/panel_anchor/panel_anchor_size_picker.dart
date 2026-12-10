@@ -1,18 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'panel_anchor_size.dart';
 
 /// Labeled segmented control choosing one of the panel size presets.
 final class PanelAnchorSizePicker extends StatelessWidget {
   /// Creates the picker over [sizes] with [selected] highlighted.
-  const factory PanelAnchorSizePicker({
+  const factory({
     required List<PanelAnchorSize> sizes,
     required PanelAnchorSize selected,
     required ValueChanged<PanelAnchorSize> onChanged,
     Key? key,
   }) = PanelAnchorSizePicker._;
 
-  const PanelAnchorSizePicker._({
+  const new _({
     required this.sizes,
     required this.selected,
     required this.onChanged,

@@ -1,16 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'quick_action_log_entry.dart';
 
 /// Card showing one logged quick action with its icon, color and time.
 final class QuickActionLogTile extends StatelessWidget {
   /// Creates the tile for [entry].
-  const factory QuickActionLogTile({
-    required QuickActionLogEntry entry,
-    Key? key,
-  }) = QuickActionLogTile._;
+  const factory({required QuickActionLogEntry entry, Key? key}) =
+      QuickActionLogTile._;
 
-  const QuickActionLogTile._({required this.entry, super.key});
+  const new _({required this.entry, super.key});
 
   /// The logged action.
   final QuickActionLogEntry entry;

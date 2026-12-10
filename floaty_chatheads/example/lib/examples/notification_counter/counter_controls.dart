@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Row of decrement, reset and increment buttons for the counter.
 final class CounterControls extends StatelessWidget {
   /// Creates the counter buttons.
-  const factory CounterControls({
+  const factory({
     required VoidCallback onDecrement,
     required VoidCallback onReset,
     required VoidCallback onIncrement,
     Key? key,
   }) = CounterControls._;
 
-  const CounterControls._({
+  const new _({
     required this.onDecrement,
     required this.onReset,
     required this.onIncrement,

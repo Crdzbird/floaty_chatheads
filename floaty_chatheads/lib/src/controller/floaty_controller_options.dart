@@ -2,7 +2,7 @@ part of '../floaty_controller.dart';
 
 /// The configuration fields of [FloatyController].
 abstract base class _FloatyControllerOptions extends ChangeNotifier {
-  _FloatyControllerOptions({
+  new({
     this.entryPoint = 'overlayMain',
     this.entryPointLibrary,
     this.contentWidth,

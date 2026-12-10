@@ -41,9 +41,8 @@ void main() {
     });
 
     test('updateChatHeadIcon delegates to platform', () async {
-      when(
-        () => platform.updateChatHeadIcon(any(), any(), any(), any()),
-      ).thenAnswer((_) async {});
+      when(() => platform.updateChatHeadIcon(any(), any(), any(), any()))
+          .thenAnswer((_) async {});
       final bytes = Uint8List.fromList([1, 2, 3, 4]);
       await FloatyChatheads.updateChatHeadIcon(
         rgbaBytes: bytes,
@@ -51,9 +50,8 @@ void main() {
         height: 1,
         id: 'bubble1',
       );
-      verify(
-        () => platform.updateChatHeadIcon('bubble1', bytes, 1, 1),
-      ).called(1);
+      verify(() => platform.updateChatHeadIcon('bubble1', bytes, 1, 1))
+          .called(1);
     });
 
     testWidgets('addChatHead with iconWidget renders and delegates', (
@@ -66,9 +64,8 @@ void main() {
         iconSize: 10,
         iconPixelRatio: 1,
       );
-      final captured = verify(
-        () => platform.addChatHead(captureAny()),
-      ).captured;
+      final captured = verify(() => platform.addChatHead(captureAny()))
+          .captured;
       final config = captured.first as AddChatHeadConfig;
       expect(config.id, 'w1');
       expect(config.iconSource, isNotNull);

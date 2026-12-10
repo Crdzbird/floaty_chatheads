@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Badge +1 and Clear controls inside the features showcase overlay.
 final class FeaturesOverlayBadgeRow extends StatelessWidget {
   /// Creates the row; [count] is shown on the increment button.
-  const factory FeaturesOverlayBadgeRow({
+  const factory({
     required int count,
     required VoidCallback onIncrement,
     required VoidCallback onClear,
     Key? key,
   }) = FeaturesOverlayBadgeRow._;
 
-  const FeaturesOverlayBadgeRow._({
+  const new _({
     required this.count,
     required this.onIncrement,
     required this.onClear,

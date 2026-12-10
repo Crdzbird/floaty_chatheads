@@ -95,13 +95,14 @@ else you can dream up.
 ```yaml
 dependencies:
   floaty_chatheads: ^3.0.0
+  material_ui: ^1.13.0
 ```
 
 ```bash
 flutter pub get
 ```
 
-**Requirements:** Flutter `>=3.44.0` / Dart `^3.12.0`, Android 7.0+ (API 24), iOS 15.0+
+**Requirements:** Flutter `>=3.47.0` / Dart `^3.13.0`, Android 7.0+ (API 24), iOS 15.0+
 
 ### 2. Platform setup
 
@@ -137,7 +138,7 @@ marked with `@pragma('vm:entry-point')`. The easiest way is the one-liner helper
 // file: lib/overlay_main.dart
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 @pragma('vm:entry-point')
 void overlayMain() => FloatyOverlayApp.run(

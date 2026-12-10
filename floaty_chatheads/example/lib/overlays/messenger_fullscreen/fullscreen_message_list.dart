@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'fullscreen_chat_message.dart';
 import 'fullscreen_message_bubble.dart';
@@ -7,17 +7,13 @@ import 'fullscreen_message_bubble.dart';
 /// of each received run.
 final class FullscreenMessageList extends StatelessWidget {
   /// Creates the list for [messages], scrolled by [controller].
-  const factory FullscreenMessageList({
+  const factory({
     required ScrollController controller,
     required List<FullscreenChatMessage> messages,
     Key? key,
   }) = FullscreenMessageList._;
 
-  const FullscreenMessageList._({
-    required this.controller,
-    required this.messages,
-    super.key,
-  });
+  const new _({required this.controller, required this.messages, super.key});
 
   /// Scroll controller of the list.
   final ScrollController controller;

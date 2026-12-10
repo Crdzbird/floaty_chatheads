@@ -1,7 +1,7 @@
 part of '../floaty_overlay_scope.dart';
 
 final class _FloatyOverlayScopeInherited<S> extends InheritedWidget {
-  const _FloatyOverlayScopeInherited({required this.kit, required super.child});
+  const new({required this.kit, required super.child});
 
   final FloatyOverlayKit<S> kit;
 

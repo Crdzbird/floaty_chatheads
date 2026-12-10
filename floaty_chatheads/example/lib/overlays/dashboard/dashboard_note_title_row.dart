@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'dashboard_colors.dart';
 import 'dashboard_note.dart';
@@ -6,17 +6,13 @@ import 'dashboard_note.dart';
 /// Title line of a note card: optional pin, title and close icon.
 final class DashboardNoteTitleRow extends StatelessWidget {
   /// Creates the title row for [note].
-  const factory DashboardNoteTitleRow({
+  const factory({
     required DashboardNote note,
     required VoidCallback onDismiss,
     Key? key,
   }) = DashboardNoteTitleRow._;
 
-  const DashboardNoteTitleRow._({
-    required this.note,
-    required this.onDismiss,
-    super.key,
-  });
+  const new _({required this.note, required this.onDismiss, super.key});
 
   /// The note whose title is shown.
   final DashboardNote note;

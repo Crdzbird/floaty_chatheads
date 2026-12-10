@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/survival_actions.dart';
@@ -27,9 +27,9 @@ part 'survival/survival_wiring.dart';
 ///    of timing out when the main app is unavailable.
 final class SurvivalExample extends StatefulWidget {
   /// Creates the survival example page.
-  const factory SurvivalExample({Key? key}) = SurvivalExample._;
+  const factory({Key? key}) = SurvivalExample._;
 
-  const SurvivalExample._({super.key});
+  const new _({super.key});
 
   @override
   State<SurvivalExample> createState() => _SurvivalExampleState();

@@ -1,22 +1,18 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'themed_palette_colors.dart';
 
 /// Primary-colored "Send to Main" pill of the themed overlay.
 final class ThemedOverlaySendButton extends StatelessWidget {
   /// Creates the pill colored from [palette].
-  const factory ThemedOverlaySendButton({
+  const factory({
     required OverlayColorPalette? palette,
     required VoidCallback onTap,
     Key? key,
   }) = ThemedOverlaySendButton._;
 
-  const ThemedOverlaySendButton._({
-    required this.palette,
-    required this.onTap,
-    super.key,
-  });
+  const new _({required this.palette, required this.onTap, super.key});
 
   /// The palette received from the main app, if any.
   final OverlayColorPalette? palette;

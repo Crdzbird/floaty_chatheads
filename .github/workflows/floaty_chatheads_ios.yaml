@@ -22,4 +22,5 @@ jobs:
     with:
       flutter_version: 3.50.1
       working_directory: floaty_chatheads_ios
+      coverage_excludes: "**/*.g.dart"
 

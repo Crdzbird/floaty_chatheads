@@ -1,18 +1,30 @@
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
+import 'package:floaty_chatheads_platform_interface/src/method_channel_floaty_chatheads.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'helpers/default_platform.dart';
 import 'helpers/floaty_chatheads_mock.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('FloatyChatheadsPlatformInterface', () {
+    late FloatyChatheadsPlatform original;
     late FloatyChatheadsPlatform platform;
 
     setUp(() {
+      original = FloatyChatheadsPlatform.instance;
       platform = FloatyChatheadsMock();
+    });
+
+    tearDown(() => FloatyChatheadsPlatform.instance = original);
+
+    test('defaults to the method channel implementation', () {
+      expect(original, isA<MethodChannelFloatyChatheads>());
+    });
+
+    test('instance can be replaced by a registered platform', () {
       FloatyChatheadsPlatform.instance = platform;
+      expect(FloatyChatheadsPlatform.instance, same(platform));
     });
 
     test('checkPermission returns true', () async {
@@ -31,36 +43,6 @@ void main() {
       final pos = await platform.getOverlayPosition();
       expect(pos.x, equals(10));
       expect(pos.y, equals(20));
-    });
-
-    test('default implementation throws UnimplementedError', () {
-      final defaultPlatform = DefaultPlatform();
-      expect(defaultPlatform.checkPermission, throwsUnimplementedError);
-      expect(defaultPlatform.requestPermission, throwsUnimplementedError);
-      expect(
-        () => defaultPlatform.showChatHead(const ChatHeadConfig()),
-        throwsUnimplementedError,
-      );
-      expect(defaultPlatform.closeChatHead, throwsUnimplementedError);
-      expect(defaultPlatform.isActive, throwsUnimplementedError);
-      expect(
-        () => defaultPlatform.addChatHead(const AddChatHeadConfig(id: 'test')),
-        throwsUnimplementedError,
-      );
-      expect(
-        () => defaultPlatform.removeChatHead('test'),
-        throwsUnimplementedError,
-      );
-      expect(
-        () => defaultPlatform.resizeContent(100, 100),
-        throwsUnimplementedError,
-      );
-      expect(
-        () => defaultPlatform.updateFlag(OverlayFlag.defaultFlag),
-        throwsUnimplementedError,
-      );
-      expect(defaultPlatform.closeOverlay, throwsUnimplementedError);
-      expect(defaultPlatform.getOverlayPosition, throwsUnimplementedError);
     });
   });
 }

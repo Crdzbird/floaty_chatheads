@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:floaty_chatheads_example/main.dart' as app;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -7,20 +5,12 @@ import 'package:integration_test/integration_test.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  group('E2E', () {
-    testWidgets('getPlatformName', (tester) async {
-      app.main();
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Get Platform Name'));
-      await tester.pumpAndSettle();
-      final expected = expectedPlatformName();
-      await tester.ensureVisible(find.text('Platform Name: $expected'));
-    });
+  testWidgets('opens the gallery and the basic example', (tester) async {
+    app.main();
+    await tester.pumpAndSettle();
+    expect(find.text('Floaty Chathead Examples'), findsOneWidget);
+    await tester.tap(find.text('Basic (Original)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Show Chathead'), findsOneWidget);
   });
-}
-
-String expectedPlatformName() {
-  if (Platform.isAndroid) return 'Android';
-  if (Platform.isIOS) return 'iOS';
-  throw UnsupportedError('Unsupported platform ${Platform.operatingSystem}');
 }

@@ -1,20 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// "Get Stats (proxy)" tile of the todo survival overlay with the last
 /// result below it.
 final class TodoSurvivalOverlayStatsButton extends StatelessWidget {
   /// Creates the tile showing [result] and calling [onTap].
-  const factory TodoSurvivalOverlayStatsButton({
+  const factory({
     required String result,
     required VoidCallback onTap,
     Key? key,
   }) = TodoSurvivalOverlayStatsButton._;
 
-  const TodoSurvivalOverlayStatsButton._({
-    required this.result,
-    required this.onTap,
-    super.key,
-  });
+  const new _({required this.result, required this.onTap, super.key});
 
   /// Last stats result; hidden while empty, red when it holds fallbacks.
   final String result;

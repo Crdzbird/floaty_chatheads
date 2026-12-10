@@ -1,14 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Small teal "Add" pill button of the todo survival overlay.
 final class TodoSurvivalOverlayAddButton extends StatelessWidget {
   /// Creates the add button that calls [onTap].
-  const factory TodoSurvivalOverlayAddButton({
-    required VoidCallback onTap,
-    Key? key,
-  }) = TodoSurvivalOverlayAddButton._;
+  const factory({required VoidCallback onTap, Key? key}) =
+      TodoSurvivalOverlayAddButton._;
 
-  const TodoSurvivalOverlayAddButton._({required this.onTap, super.key});
+  const new _({required this.onTap, super.key});
 
   /// Called when the button is tapped.
   final VoidCallback onTap;

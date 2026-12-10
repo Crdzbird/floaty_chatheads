@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'messenger_chat_bubble.dart';
 import 'messenger_message.dart';
@@ -6,17 +6,13 @@ import 'messenger_message.dart';
 /// Scrollable list of chat messages in the main app, or a hint when empty.
 final class MessengerMessageList extends StatelessWidget {
   /// Creates the list for [messages], scrolled by [controller].
-  const factory MessengerMessageList({
+  const factory({
     required List<MessengerMessage> messages,
     required ScrollController controller,
     Key? key,
   }) = MessengerMessageList._;
 
-  const MessengerMessageList._({
-    required this.messages,
-    required this.controller,
-    super.key,
-  });
+  const new _({required this.messages, required this.controller, super.key});
 
   /// Messages to show, oldest first.
   final List<MessengerMessage> messages;

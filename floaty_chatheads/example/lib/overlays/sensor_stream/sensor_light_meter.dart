@@ -1,14 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../examples/sensor_stream/light_data.dart';
 
 /// Compact light level bar with the lux value and its label.
 final class SensorLightMeter extends StatelessWidget {
   /// Creates the meter for [data].
-  const factory SensorLightMeter({required LightData data, Key? key}) =
-      SensorLightMeter._;
+  const factory({required LightData data, Key? key}) = SensorLightMeter._;
 
-  const SensorLightMeter._({required this.data, super.key});
+  const new _({required this.data, super.key});
 
   /// Reading to show.
   final LightData data;

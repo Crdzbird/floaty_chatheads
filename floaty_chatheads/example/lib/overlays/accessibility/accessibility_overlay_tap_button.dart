@@ -1,14 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Large blue "Tap Me" button with a semantic label for screen readers.
 final class AccessibilityOverlayTapButton extends StatelessWidget {
   /// Creates the button that calls [onTap].
-  const factory AccessibilityOverlayTapButton({
-    required VoidCallback onTap,
-    Key? key,
-  }) = AccessibilityOverlayTapButton._;
+  const factory({required VoidCallback onTap, Key? key}) =
+      AccessibilityOverlayTapButton._;
 
-  const AccessibilityOverlayTapButton._({required this.onTap, super.key});
+  const new _({required this.onTap, super.key});
 
   /// Called when the button is tapped.
   final VoidCallback onTap;

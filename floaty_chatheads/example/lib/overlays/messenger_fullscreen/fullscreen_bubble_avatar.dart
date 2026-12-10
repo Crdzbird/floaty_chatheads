@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'fullscreen_colors.dart';
 
 /// Small round avatar shown beside received bubbles.
 final class FullscreenBubbleAvatar extends StatelessWidget {
   /// Creates the small avatar.
-  const factory FullscreenBubbleAvatar({Key? key}) = FullscreenBubbleAvatar._;
+  const factory({Key? key}) = FullscreenBubbleAvatar._;
 
-  const FullscreenBubbleAvatar._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

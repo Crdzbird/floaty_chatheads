@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'fullscreen_colors.dart';
 import 'fullscreen_quick_reply_chip.dart';
@@ -6,17 +6,13 @@ import 'fullscreen_quick_reply_chip.dart';
 /// Bottom bar with a "Quick replies" caption and one chip per reply.
 final class FullscreenQuickReplies extends StatelessWidget {
   /// Creates the bar; [onReply] gets the text of the tapped chip.
-  const factory FullscreenQuickReplies({
+  const factory({
     required List<String> replies,
     required ValueChanged<String> onReply,
     Key? key,
   }) = FullscreenQuickReplies._;
 
-  const FullscreenQuickReplies._({
-    required this.replies,
-    required this.onReply,
-    super.key,
-  });
+  const new _({required this.replies, required this.onReply, super.key});
 
   /// Reply texts, one chip each.
   final List<String> replies;

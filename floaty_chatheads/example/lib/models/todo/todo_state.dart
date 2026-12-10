@@ -3,12 +3,12 @@ import 'todo_item.dart';
 /// Full state synced between main app and overlay.
 final class TodoState {
   /// Creates a state with [items] and a status [label].
-  const factory TodoState({List<TodoItem> items, String label}) = TodoState._;
+  const factory({List<TodoItem> items, String label}) = TodoState._;
 
-  const TodoState._({this.items = const [], this.label = 'Ready'});
+  const new _({this.items = const [], this.label = 'Ready'});
 
   /// Decodes the state from JSON, ignoring malformed items.
-  factory TodoState.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final rawItems = json['items'] as List<dynamic>? ?? [];
     return TodoState(
       items: rawItems

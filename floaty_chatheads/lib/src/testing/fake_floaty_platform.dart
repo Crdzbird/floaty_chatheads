@@ -16,7 +16,7 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 /// Subclass it to override individual calls, for example to throw.
 class FakeFloatyPlatform extends FloatyChatheadsPlatform with FakeFloatyCalls {
   /// Creates a fake with permission granted and no active chathead.
-  FakeFloatyPlatform();
+  new();
 
   @override
   Future<bool> checkPermission() async {

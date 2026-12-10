@@ -8,9 +8,7 @@ import 'package:flutter/services.dart';
 /// attached, and a message sent then is answered with `null` and lost. The
 /// announcement is therefore repeated until the main app acknowledges it,
 /// for at most [attempts] tries [interval] apart.
-final class OverlayReadyAnnouncer {
-  OverlayReadyAnnouncer._();
-
+abstract final class OverlayReadyAnnouncer {
   static const BasicMessageChannel<Object?> _messenger =
       BasicMessageChannel<Object?>(
         FloatyChannels.messenger,
@@ -23,10 +21,16 @@ final class OverlayReadyAnnouncer {
   /// Announcements sent before giving up; readiness pings take over then.
   static const int attempts = 200;
 
+  static int _generation = 0;
+
+  /// Stops repeating an announcement that is still running.
+  static void stop() => _generation++;
+
   /// Sends the announcement until it is acknowledged. Returns whether it
-  /// was.
+  /// was. A newer announcement or [stop] ends the repetition.
   static Future<bool> announce() async {
-    for (var i = 0; i < attempts; i++) {
+    final generation = ++_generation;
+    for (var i = 0; i < attempts && generation == _generation; i++) {
       final reply = await _messenger.send(<String, Object?>{
         FloatyChannels.envelope: FloatyChannels.ready,
         FloatyChannels.ready: <String, Object?>{},

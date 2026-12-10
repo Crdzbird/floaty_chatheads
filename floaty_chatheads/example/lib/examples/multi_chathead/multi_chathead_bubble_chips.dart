@@ -1,19 +1,15 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Horizontal list of removable chips, one per added bubble.
 final class MultiChatheadBubbleChips extends StatelessWidget {
   /// Creates chips for [ids]; [onRemove] receives the deleted id.
-  const factory MultiChatheadBubbleChips({
+  const factory({
     required List<String> ids,
     required ValueChanged<String> onRemove,
     Key? key,
   }) = MultiChatheadBubbleChips._;
 
-  const MultiChatheadBubbleChips._({
-    required this.ids,
-    required this.onRemove,
-    super.key,
-  });
+  const new _({required this.ids, required this.onRemove, super.key});
 
   /// IDs of the added bubbles.
   final List<String> ids;

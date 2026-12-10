@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'dashboard_colors.dart';
 import 'dashboard_stat_badge.dart';
@@ -6,14 +6,14 @@ import 'dashboard_stat_badge.dart';
 /// Row of total, pinned and added note counters.
 final class DashboardStatsRow extends StatelessWidget {
   /// Creates the row from the three counters.
-  const factory DashboardStatsRow({
+  const factory({
     required int total,
     required int pinned,
     required int added,
     Key? key,
   }) = DashboardStatsRow._;
 
-  const DashboardStatsRow._({
+  const new _({
     required this.total,
     required this.pinned,
     required this.added,

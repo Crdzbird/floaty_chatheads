@@ -1,7 +1,7 @@
 part of '../floaty_simple_panel.dart';
 
 final class _PanelCard extends StatelessWidget {
-  const _PanelCard({required this.panel});
+  const new({required this.panel});
 
   final FloatySimplePanel panel;
 

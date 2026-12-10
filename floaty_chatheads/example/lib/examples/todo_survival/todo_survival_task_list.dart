@@ -1,16 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/todo_actions.dart';
 
 /// Fixed-height scrollable list of tasks with their done state.
 final class TodoSurvivalTaskList extends StatelessWidget {
   /// Creates the task list for [items].
-  const factory TodoSurvivalTaskList({
-    required List<TodoItem> items,
-    Key? key,
-  }) = TodoSurvivalTaskList._;
+  const factory({required List<TodoItem> items, Key? key}) =
+      TodoSurvivalTaskList._;
 
-  const TodoSurvivalTaskList._({required this.items, super.key});
+  const new _({required this.items, super.key});
 
   /// Tasks to show.
   final List<TodoItem> items;

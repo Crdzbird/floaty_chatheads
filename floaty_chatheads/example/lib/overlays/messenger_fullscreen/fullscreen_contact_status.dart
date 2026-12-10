@@ -1,13 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'fullscreen_colors.dart';
 
 /// Contact name with an "Active now" status line.
 final class FullscreenContactStatus extends StatelessWidget {
   /// Creates the name and status block.
-  const factory FullscreenContactStatus({Key? key}) = FullscreenContactStatus._;
+  const factory({Key? key}) = FullscreenContactStatus._;
 
-  const FullscreenContactStatus._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

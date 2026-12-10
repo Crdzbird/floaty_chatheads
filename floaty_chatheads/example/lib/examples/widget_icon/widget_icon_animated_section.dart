@@ -1,21 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'widget_icon_tile.dart';
 
 /// The "Animated Widget Icons" section of the widget icon example.
 final class WidgetIconAnimatedSection extends StatelessWidget {
   /// Creates the section with one callback per tile.
-  const factory WidgetIconAnimatedSection({
+  const factory({
     required VoidCallback onSpinning,
     required VoidCallback onPulsing,
     Key? key,
   }) = WidgetIconAnimatedSection._;
 
-  const WidgetIconAnimatedSection._({
-    required this.onSpinning,
-    required this.onPulsing,
-    super.key,
-  });
+  const new _({required this.onSpinning, required this.onPulsing, super.key});
 
   /// Launches the spinning sync variant.
   final VoidCallback onSpinning;

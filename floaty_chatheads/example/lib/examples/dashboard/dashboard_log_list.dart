@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Scrollable list of log entries as cards, or [emptyText] when empty.
 final class DashboardLogList extends StatelessWidget {
   /// Creates the list for [entries], newest first.
-  const factory DashboardLogList({
+  const factory({
     required List<String> entries,
     required String emptyText,
     required double fontSize,
     Key? key,
   }) = DashboardLogList._;
 
-  const DashboardLogList._({
+  const new _({
     required this.entries,
     required this.emptyText,
     required this.fontSize,

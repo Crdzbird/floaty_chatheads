@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 @immutable
 final class FloatyIconRequest {
   /// Creates the request.
-  const factory FloatyIconRequest({
+  const factory({
     required Widget? iconWidget,
     required AnimatedIconBuilder? iconBuilder,
     required Widget? closeIconWidget,
@@ -18,7 +18,7 @@ final class FloatyIconRequest {
     required Duration duration,
   }) = FloatyIconRequest._;
 
-  const FloatyIconRequest._({
+  const new _({
     required this.iconWidget,
     required this.iconBuilder,
     required this.closeIconWidget,

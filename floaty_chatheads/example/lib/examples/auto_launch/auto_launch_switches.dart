@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Card with the auto-launch and persist switches; a null callback disables
 /// the matching switch.
 final class AutoLaunchSwitches extends StatelessWidget {
   /// Creates the switch card.
-  const factory AutoLaunchSwitches({
+  const factory({
     required bool autoLaunch,
     required bool persist,
     required ValueChanged<bool>? onAutoLaunchChanged,
@@ -12,7 +12,7 @@ final class AutoLaunchSwitches extends StatelessWidget {
     Key? key,
   }) = AutoLaunchSwitches._;
 
-  const AutoLaunchSwitches._({
+  const new _({
     required this.autoLaunch,
     required this.persist,
     required this.onAutoLaunchChanged,

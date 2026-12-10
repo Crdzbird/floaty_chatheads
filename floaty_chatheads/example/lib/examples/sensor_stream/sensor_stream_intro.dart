@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Banner explaining the two independent sensor proxy streams.
 final class SensorStreamIntro extends StatelessWidget {
   /// Creates the explanation banner.
-  const factory SensorStreamIntro({Key? key}) = SensorStreamIntro._;
+  const factory({Key? key}) = SensorStreamIntro._;
 
-  const SensorStreamIntro._({super.key});
+  const new _({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -1,21 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'mini_player_control_button.dart';
 
 /// Previous, play/pause and next buttons of the mini player overlay.
 final class MiniPlayerOverlayControls extends StatelessWidget {
   /// Creates the controls; [onAction] receives `prev`, `toggle` or `next`.
-  const factory MiniPlayerOverlayControls({
+  const factory({
     required bool isPlaying,
     required ValueChanged<String> onAction,
     Key? key,
   }) = MiniPlayerOverlayControls._;
 
-  const MiniPlayerOverlayControls._({
-    required this.isPlaying,
-    required this.onAction,
-    super.key,
-  });
+  const new _({required this.isPlaying, required this.onAction, super.key});
 
   /// Whether the track is playing; picks the play or pause icon.
   final bool isPlaying;

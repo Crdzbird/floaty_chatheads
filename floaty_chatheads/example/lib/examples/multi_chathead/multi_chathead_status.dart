@@ -1,19 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Status row showing the bubble count and which bubble is active.
 final class MultiChatheadStatus extends StatelessWidget {
   /// Creates the status row.
-  const factory MultiChatheadStatus({
-    required int bubbleCount,
-    String? activeId,
-    Key? key,
-  }) = MultiChatheadStatus._;
+  const factory({required int bubbleCount, String? activeId, Key? key}) =
+      MultiChatheadStatus._;
 
-  const MultiChatheadStatus._({
-    required this.bubbleCount,
-    this.activeId,
-    super.key,
-  });
+  const new _({required this.bubbleCount, this.activeId, super.key});
 
   /// Total number of bubbles, including the default one.
   final int bubbleCount;

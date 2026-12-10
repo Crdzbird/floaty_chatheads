@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'timer_overlay_button.dart';
 
 /// Row of start or pause, reset and lap buttons in the stopwatch overlay.
 final class TimerOverlayControls extends StatelessWidget {
   /// Creates the controls for the given [isRunning] state.
-  const factory TimerOverlayControls({
+  const factory({
     required bool isRunning,
     required VoidCallback onToggle,
     required VoidCallback onReset,
@@ -13,7 +13,7 @@ final class TimerOverlayControls extends StatelessWidget {
     Key? key,
   }) = TimerOverlayControls._;
 
-  const TimerOverlayControls._({
+  const new _({
     required this.isRunning,
     required this.onToggle,
     required this.onReset,

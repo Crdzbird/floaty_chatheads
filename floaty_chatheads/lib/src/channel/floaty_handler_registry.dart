@@ -9,9 +9,9 @@ import 'package:flutter/foundation.dart' show debugPrint;
 /// traffic never reaches the raw data stream.
 final class FloatyHandlerRegistry {
   /// Creates an empty registry.
-  factory FloatyHandlerRegistry() = FloatyHandlerRegistry._;
+  factory() = FloatyHandlerRegistry._;
 
-  FloatyHandlerRegistry._();
+  new _();
 
   /// Maximum buffered messages per prefix.
   static const maxPending = 200;

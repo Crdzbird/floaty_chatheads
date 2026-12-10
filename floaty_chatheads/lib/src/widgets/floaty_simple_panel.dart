@@ -1,5 +1,5 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'panel/floaty_panel_bubble.dart';
 part 'panel/floaty_panel_card.dart';
@@ -24,7 +24,7 @@ part 'panel/floaty_panel_header.dart';
 /// [FloatyNotificationCard].
 final class FloatySimplePanel extends StatelessWidget {
   /// Creates a panel around [child].
-  const factory FloatySimplePanel({
+  const factory({
     required Widget child,
     Key? key,
     String? title,
@@ -36,7 +36,7 @@ final class FloatySimplePanel extends StatelessWidget {
     VoidCallback? onClose,
   }) = FloatySimplePanel._;
 
-  const FloatySimplePanel._({
+  const new _({
     required this.child,
     super.key,
     this.title,

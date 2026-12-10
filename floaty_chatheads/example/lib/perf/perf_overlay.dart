@@ -11,7 +11,7 @@ void perfOverlayAltMain() => PerfOverlayEcho.run();
 
 /// Answers the benchmark messages sent by the main app.
 final class PerfOverlayEcho {
-  PerfOverlayEcho._();
+  new _();
 
   /// Library URI that holds [perfOverlayMain].
   static const library =

@@ -72,11 +72,15 @@ changed. Numbers below are medians from `doc/benchmarks.md`.
 
 ### Tooling
 
+- The minimum is Flutter 3.47 and Dart 3.13. Material widgets come from
+  the material_ui package, which replaces the deprecated
+  `package:flutter/material.dart`.
 - The benchmark measures prewarmed shows and looped icons.
 
 ## 3.0.1
 
-Bug-fix release. No public API changes. Measured on an Android API 24
+Bug-fix release. No public API changes, but the minimum is now Flutter
+3.47 and Dart 3.13 (see Tooling). Measured on an Android API 24
 emulator (profile) and an iPhone 18 Pro simulator (debug); see
 `doc/benchmarks.md`.
 
@@ -114,6 +118,9 @@ emulator (profile) and an iPhone 18 Pro simulator (debug); see
 
 ### Tooling
 
+- The minimum is now Flutter 3.47 and Dart 3.13. Material widgets now come
+  from the material_ui package, which replaces the deprecated
+  `package:flutter/material.dart`.
 - Pigeon 30.0.4 and very_good_analysis 11.1.0.
 - New profile-mode latency benchmark in
   `example/integration_test/perf_test.dart`.

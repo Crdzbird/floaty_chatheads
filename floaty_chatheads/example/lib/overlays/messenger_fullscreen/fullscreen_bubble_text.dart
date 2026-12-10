@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'fullscreen_chat_message.dart';
 import 'fullscreen_colors.dart';
@@ -6,12 +6,10 @@ import 'fullscreen_colors.dart';
 /// Message text with its time underneath, colored for sent or received.
 final class FullscreenBubbleText extends StatelessWidget {
   /// Creates the bubble content for [msg].
-  const factory FullscreenBubbleText({
-    required FullscreenChatMessage msg,
-    Key? key,
-  }) = FullscreenBubbleText._;
+  const factory({required FullscreenChatMessage msg, Key? key}) =
+      FullscreenBubbleText._;
 
-  const FullscreenBubbleText._({required this.msg, super.key});
+  const new _({required this.msg, super.key});
 
   /// The message to show.
   final FullscreenChatMessage msg;

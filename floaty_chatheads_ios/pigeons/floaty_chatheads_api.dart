@@ -214,7 +214,6 @@ abstract class FloatyHostApi {
   /// the next show skips engine startup. Does nothing when an engine for
   /// that entry point is already running.
   void prewarmEngine(String entryPoint, String? entryPointLibrary);
-
 }
 
 @HostApi()

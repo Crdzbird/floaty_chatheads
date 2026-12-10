@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:floaty_chatheads/advanced.dart';
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/map_actions.dart';
 import '../services/location_service.dart';
@@ -28,9 +28,9 @@ part 'map/map_example_state.dart';
 /// Also supports live location tracking via GPS with a simulated fallback.
 final class MapExample extends StatefulWidget {
   /// Creates the interactive map example page.
-  const factory MapExample({Key? key}) = MapExample._;
+  const factory({Key? key}) = MapExample._;
 
-  const MapExample._({super.key});
+  const new _({super.key});
 
   @override
   State<MapExample> createState() => _MapExampleState();

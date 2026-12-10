@@ -10,17 +10,13 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 final class IconLoopSender {
   /// Creates a sender for chathead [id] rendering at [size] and
   /// [pixelRatio].
-  factory IconLoopSender({
+  factory({
     required String id,
     required double size,
     required double pixelRatio,
   }) = IconLoopSender._;
 
-  IconLoopSender._({
-    required this.id,
-    required this.size,
-    required this.pixelRatio,
-  });
+  new _({required this.id, required this.size, required this.pixelRatio});
 
   /// Target chathead ID.
   final String id;

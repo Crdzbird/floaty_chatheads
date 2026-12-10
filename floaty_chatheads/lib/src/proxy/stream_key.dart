@@ -16,13 +16,13 @@ import 'package:flutter/foundation.dart' show immutable;
 @immutable
 final class StreamKey<T> {
   /// Creates a key for the stream called [name].
-  const factory StreamKey({
+  const factory({
     required String name,
     required Map<String, dynamic> Function(T value) toJson,
     required T Function(Map<String, dynamic> json) fromJson,
   }) = StreamKey<T>._;
 
-  const StreamKey._({
+  const new _({
     required this.name,
     required this.toJson,
     required this.fromJson,

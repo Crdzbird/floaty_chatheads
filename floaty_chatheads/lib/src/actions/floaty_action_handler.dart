@@ -8,12 +8,12 @@ import 'package:floaty_chatheads/src/actions/floaty_action.dart';
 /// [A] is known, so entries can be stored in a map of mixed action types.
 final class FloatyActionHandler<A extends FloatyAction> {
   /// Creates an entry that decodes with [fromJson] and runs [handler].
-  factory FloatyActionHandler({
+  factory({
     required A Function(Map<String, dynamic> json) fromJson,
     required FutureOr<void> Function(A action) handler,
   }) = FloatyActionHandler<A>._;
 
-  FloatyActionHandler._({required this.fromJson, required this.handler});
+  new _({required this.fromJson, required this.handler});
 
   /// Decodes the payload into an [A].
   final A Function(Map<String, dynamic> json) fromJson;

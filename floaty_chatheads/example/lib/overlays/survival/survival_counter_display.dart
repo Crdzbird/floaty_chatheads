@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Large counter value with the state label underneath.
 final class SurvivalCounterDisplay extends StatelessWidget {
   /// Creates the display for [value] and [label].
-  const factory SurvivalCounterDisplay({
+  const factory({
     required int value,
     required String label,
     required bool connected,
     Key? key,
   }) = SurvivalCounterDisplay._;
 
-  const SurvivalCounterDisplay._({
+  const new _({
     required this.value,
     required this.label,
     required this.connected,

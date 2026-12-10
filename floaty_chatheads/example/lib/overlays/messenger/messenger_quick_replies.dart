@@ -1,21 +1,17 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'messenger_quick_reply_chip.dart';
 
 /// Row of tap-to-send quick reply chips at the bottom of the overlay.
 final class MessengerQuickReplies extends StatelessWidget {
   /// Creates chips for [replies]; [onReply] receives the tapped text.
-  const factory MessengerQuickReplies({
+  const factory({
     required List<String> replies,
     required ValueChanged<String> onReply,
     Key? key,
   }) = MessengerQuickReplies._;
 
-  const MessengerQuickReplies._({
-    required this.replies,
-    required this.onReply,
-    super.key,
-  });
+  const new _({required this.replies, required this.onReply, super.key});
 
   /// The reply texts to offer.
   final List<String> replies;

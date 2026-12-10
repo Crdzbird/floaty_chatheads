@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The show, send and close buttons of the basic example.
 final class BasicControls extends StatelessWidget {
   /// Creates the button block; [counter] labels the send button.
-  const factory BasicControls({
+  const factory({
     required int counter,
     required VoidCallback onShow,
     required VoidCallback onSend,
@@ -11,7 +11,7 @@ final class BasicControls extends StatelessWidget {
     Key? key,
   }) = BasicControls._;
 
-  const BasicControls._({
+  const new _({
     required this.counter,
     required this.onShow,
     required this.onSend,

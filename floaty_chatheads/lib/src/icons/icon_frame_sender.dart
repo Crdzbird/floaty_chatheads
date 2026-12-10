@@ -9,17 +9,13 @@ import 'package:flutter/widgets.dart';
 final class IconFrameSender {
   /// Creates a sender for chathead [id] rendering at [size] and
   /// [pixelRatio].
-  factory IconFrameSender({
+  factory({
     required String id,
     required double size,
     required double pixelRatio,
   }) = IconFrameSender._;
 
-  IconFrameSender._({
-    required this.id,
-    required this.size,
-    required this.pixelRatio,
-  });
+  new _({required this.id, required this.size, required this.pixelRatio});
 
   /// Target chathead ID.
   final String id;

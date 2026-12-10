@@ -1,12 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Red badge showing how many actions are queued while disconnected.
 final class SurvivalQueueBadge extends StatelessWidget {
   /// Creates the badge for [count] queued actions.
-  const factory SurvivalQueueBadge({required int count, Key? key}) =
-      SurvivalQueueBadge._;
+  const factory({required int count, Key? key}) = SurvivalQueueBadge._;
 
-  const SurvivalQueueBadge._({required this.count, super.key});
+  const new _({required this.count, super.key});
 
   /// Number of queued actions.
   final int count;

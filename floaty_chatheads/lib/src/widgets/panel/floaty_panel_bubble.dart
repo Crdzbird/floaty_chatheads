@@ -1,7 +1,7 @@
 part of '../floaty_simple_panel.dart';
 
 final class _PanelBubble extends StatelessWidget {
-  const _PanelBubble({required this.title, required this.color});
+  const new({required this.title, required this.color});
 
   final String? title;
   final Color? color;

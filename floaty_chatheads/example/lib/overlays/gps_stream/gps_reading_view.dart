@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../examples/gps_stream/gps_coord.dart';
 import 'gps_compass.dart';
@@ -8,10 +8,9 @@ import 'gps_speed_row.dart';
 /// Compass, coordinates and speed for the latest GPS fix.
 final class GpsReadingView extends StatelessWidget {
   /// Creates the reading view for [coord].
-  const factory GpsReadingView({required GpsCoord coord, Key? key}) =
-      GpsReadingView._;
+  const factory({required GpsCoord coord, Key? key}) = GpsReadingView._;
 
-  const GpsReadingView._({required this.coord, super.key});
+  const new _({required this.coord, super.key});
 
   /// The fix to show.
   final GpsCoord coord;

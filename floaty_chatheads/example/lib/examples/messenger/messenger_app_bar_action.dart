@@ -1,16 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// App bar button that launches the chathead, or closes it when active.
 final class MessengerAppBarAction extends StatelessWidget {
   /// Creates the action for the current [active] state.
-  const factory MessengerAppBarAction({
+  const factory({
     required bool active,
     required VoidCallback onLaunch,
     required VoidCallback onClose,
     Key? key,
   }) = MessengerAppBarAction._;
 
-  const MessengerAppBarAction._({
+  const new _({
     required this.active,
     required this.onLaunch,
     required this.onClose,

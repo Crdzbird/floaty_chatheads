@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tappable playlist that highlights the current track.
 final class MiniPlayerPlaylist extends StatelessWidget {
   /// Creates the playlist for [tracks]; [onSelect] receives the index.
-  const factory MiniPlayerPlaylist({
+  const factory({
     required List<Map<String, String>> tracks,
     required int currentIndex,
     required bool isPlaying,
@@ -11,7 +11,7 @@ final class MiniPlayerPlaylist extends StatelessWidget {
     Key? key,
   }) = MiniPlayerPlaylist._;
 
-  const MiniPlayerPlaylist._({
+  const new _({
     required this.tracks,
     required this.currentIndex,
     required this.isPlaying,

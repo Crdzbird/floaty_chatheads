@@ -1,17 +1,15 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'themed_palette_colors.dart';
 
 /// Primary-colored title bar of the themed overlay.
 final class ThemedOverlayHeader extends StatelessWidget {
   /// Creates the header colored from [palette].
-  const factory ThemedOverlayHeader({
-    required OverlayColorPalette? palette,
-    Key? key,
-  }) = ThemedOverlayHeader._;
+  const factory({required OverlayColorPalette? palette, Key? key}) =
+      ThemedOverlayHeader._;
 
-  const ThemedOverlayHeader._({required this.palette, super.key});
+  const new _({required this.palette, super.key});
 
   /// The palette received from the main app, if any.
   final OverlayColorPalette? palette;

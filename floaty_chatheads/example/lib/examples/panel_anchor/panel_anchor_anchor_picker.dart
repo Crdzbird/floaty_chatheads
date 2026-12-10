@@ -1,20 +1,16 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Labeled segmented control choosing below, above or auto anchoring.
 final class PanelAnchorAnchorPicker extends StatelessWidget {
   /// Creates the picker showing [anchor] as selected.
-  const factory PanelAnchorAnchorPicker({
+  const factory({
     required PanelAnchor anchor,
     required ValueChanged<PanelAnchor> onChanged,
     Key? key,
   }) = PanelAnchorAnchorPicker._;
 
-  const PanelAnchorAnchorPicker._({
-    required this.anchor,
-    required this.onChanged,
-    super.key,
-  });
+  const new _({required this.anchor, required this.onChanged, super.key});
 
   /// The currently selected anchor.
   final PanelAnchor anchor;

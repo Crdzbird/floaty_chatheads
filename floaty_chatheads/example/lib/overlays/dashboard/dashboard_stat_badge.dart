@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'dashboard_colors.dart';
 
 /// A circled icon above a big value and a small label.
 final class DashboardStatBadge extends StatelessWidget {
   /// Creates a badge showing [value] under [icon].
-  const factory DashboardStatBadge({
+  const factory({
     required String label,
     required String value,
     required IconData icon,
@@ -13,7 +13,7 @@ final class DashboardStatBadge extends StatelessWidget {
     Key? key,
   }) = DashboardStatBadge._;
 
-  const DashboardStatBadge._({
+  const new _({
     required this.label,
     required this.value,
     required this.icon,

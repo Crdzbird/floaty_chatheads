@@ -1,7 +1,7 @@
 part of '../floaty_notification_card.dart';
 
 final class _NotificationCardActions extends StatelessWidget {
-  const _NotificationCardActions(this.card);
+  const new(this.card);
 
   final FloatyNotificationCard card;
 
