@@ -6,7 +6,7 @@ import Foundation
 /// both Dart sides use the standard codec. Every relayed message is
 /// answered exactly once, with `nil` when the receiving side is gone.
 @MainActor
-final class MessengerRelay {
+final class MessengerBridge {
 
     /// Name of the shared channel on both engines.
     nonisolated static let channel = "ni.devotion.floaty_head/messenger"
@@ -16,6 +16,7 @@ final class MessengerRelay {
 
     private static let envelope = "__floaty__"
     private static let themePrefix = "_floaty_theme"
+    private static let closedKey = "_floaty_closed"
 
     private var mainMessenger: FlutterBinaryMessenger?
     private var overlayMessenger: FlutterBinaryMessenger?
@@ -106,6 +107,11 @@ final class MessengerRelay {
     func sendToMain(_ message: [String: Any]) {
         guard let main = mainMessenger, let data = Self.encode(message) else { return }
         main.send(onChannel: Self.channel, message: data)
+    }
+
+    /// Tells the main app that the overlay with [id] closed.
+    func sendClosed(id: String) {
+        sendToMain([Self.envelope: Self.closedKey, Self.closedKey: ["id": id]])
     }
 
     private func forwardToOverlay(_ message: Data?, reply: @escaping FlutterBinaryReply) {

@@ -66,6 +66,16 @@ final class BadgeViewTests: XCTestCase {
         XCTAssertEqual(badgeLabel?.layer.cornerRadius ?? 0, (badgeLabel?.bounds.height ?? 0) / 2, accuracy: 0.01)
     }
 
+    func testAThemeSetsTheColorsAndANewOneRestoresTheDefaults() {
+        let badge = BadgeView()
+        badge.applyTheme(ChatHeadThemeMessage(badgeColor: 0xFF00_00FF, badgeTextColor: 0xFF00_0000))
+        XCTAssertEqual(badge.backgroundColor, UIColor(argb: 0xFF00_00FF))
+        XCTAssertEqual(badge.textColor, UIColor(argb: 0xFF00_0000))
+        badge.applyTheme(nil)
+        XCTAssertEqual(badge.backgroundColor, .red)
+        XCTAssertEqual(badge.textColor, .white)
+    }
+
     func testRemoveDetachesTheLabel() {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 64, height: 64))
         let badge = BadgeView()

@@ -10,9 +10,11 @@
 		11924567194AF73D87A541FC /* ColorDecodingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F353777487A7EFC46025D375 /* ColorDecodingTests.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		1D69696C229450BE0793EC2B /* BadgeViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24D07B8F448F38F3C530E919 /* BadgeViewTests.swift */; };
-		5E0A7C3B9D2F41A68B1C4D20 /* BubbleBoundsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1B8D4CAE3052B79C2D5E31 /* BubbleBoundsTests.swift */; };
+		2F77281D4DA1C67D95163886 /* PanelGeometryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57E069632B2690406DFC40B5 /* PanelGeometryTests.swift */; };
+		378F9531B03299F16FB9FBA2 /* PositionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B61A39E3DD9B47EF7484372B /* PositionStoreTests.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
 		528C45CD090642D7F170D7DC /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F8D73DC70511A9F57BA4116E /* Foundation.framework */; };
+		5E0A7C3B9D2F41A68B1C4D20 /* BubbleBoundsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F1B8D4CAE3052B79C2D5E31 /* BubbleBoundsTests.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
@@ -50,9 +52,10 @@
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		207975065C1C25A3F9489E4E /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		24D07B8F448F38F3C530E919 /* BadgeViewTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BadgeViewTests.swift; sourceTree = "<group>"; };
-		6F1B8D4CAE3052B79C2D5E31 /* BubbleBoundsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BubbleBoundsTests.swift; sourceTree = "<group>"; };
 		37B91E8E7D53E838E3E233F9 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
+		57E069632B2690406DFC40B5 /* PanelGeometryTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PanelGeometryTests.swift; sourceTree = "<group>"; };
+		6F1B8D4CAE3052B79C2D5E31 /* BubbleBoundsTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BubbleBoundsTests.swift; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
@@ -66,6 +69,7 @@
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		97C147111CF9000F007C117D /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		AF92E73D6C1CA393543141E5 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
+		B61A39E3DD9B47EF7484372B /* PositionStoreTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PositionStoreTests.swift; sourceTree = "<group>"; };
 		DB76C8CCD2807B6E5B5E510F /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
 		E5C466D985184C1E11D00993 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		F353777487A7EFC46025D375 /* ColorDecodingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ColorDecodingTests.swift; sourceTree = "<group>"; };
@@ -107,6 +111,8 @@
 				24D07B8F448F38F3C530E919 /* BadgeViewTests.swift */,
 				6F1B8D4CAE3052B79C2D5E31 /* BubbleBoundsTests.swift */,
 				F353777487A7EFC46025D375 /* ColorDecodingTests.swift */,
+				57E069632B2690406DFC40B5 /* PanelGeometryTests.swift */,
+				B61A39E3DD9B47EF7484372B /* PositionStoreTests.swift */,
 			);
 			name = RunnerTests;
 			path = RunnerTests;
@@ -348,6 +354,8 @@
 				1D69696C229450BE0793EC2B /* BadgeViewTests.swift in Sources */,
 				5E0A7C3B9D2F41A68B1C4D20 /* BubbleBoundsTests.swift in Sources */,
 				11924567194AF73D87A541FC /* ColorDecodingTests.swift in Sources */,
+				2F77281D4DA1C67D95163886 /* PanelGeometryTests.swift in Sources */,
+				378F9531B03299F16FB9FBA2 /* PositionStoreTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

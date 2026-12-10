@@ -107,7 +107,7 @@ final class BubbleBoundsTests: XCTestCase {
     }
 }
 
-final class PanelGeometryTests: XCTestCase {
+final class BubbleBoundsPanelTests: XCTestCase {
     private let portrait = BubbleBounds(
         container: CGRect(x: 0, y: 0, width: 402, height: 874),
         insets: UIEdgeInsets(top: 62, left: 0, bottom: 34, right: 0)

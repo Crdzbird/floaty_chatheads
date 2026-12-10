@@ -20,10 +20,11 @@ final class BadgeView {
     /// [remove] so a count set before the window exists is not lost.
     private(set) var count: Int = 0
 
-    /// Restores the default colors before a new theme is applied.
-    func resetColors() {
-        backgroundColor = .red
-        textColor = .white
+    /// Takes the badge colors of [theme], or the defaults for colors it
+    /// does not set. Applied on the next [install].
+    func applyTheme(_ theme: ChatHeadThemeMessage?) {
+        backgroundColor = theme?.badgeColor.map { UIColor(argb: $0) } ?? .red
+        textColor = theme?.badgeTextColor.map { UIColor(argb: $0) } ?? .white
     }
 
     /// Creates and installs the label on [window] and re-applies the
