@@ -8,7 +8,7 @@ final class _TodoSurvivalExampleState extends State<TodoSurvivalExample>
   void initState() {
     super.initState();
 
-    _closeSub = FloatyChatheads.onClosed.listen((_) {
+    _closeSub = Floaty.onClosed.listen((_) {
       if (mounted) setState(() => _chatheadActive = false);
     });
 

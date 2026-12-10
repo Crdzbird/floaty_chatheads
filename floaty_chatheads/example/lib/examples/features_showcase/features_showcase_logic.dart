@@ -24,23 +24,25 @@ mixin _FeaturesShowcaseLogic on State<FeaturesShowcaseExample> {
 
   Future<void> _showChatHead() async {
     if (!await ensureOverlayPermission()) return;
-    await FloatyChatheads.showChatHead(
-      entryPoint: 'featuresOverlayMain',
-      contentWidth: 320,
-      contentHeight: 400,
-      assets: const ChatHeadAssets(
-        icon: IconSource.asset('assets/showcase_bubble.png'),
-        closeIcon: IconSource.asset('assets/showcase_close.png'),
-        closeBackground: IconSource.asset('assets/showcase_close_bg.png'),
+    await Floaty.showWith(
+      FloatyOptions(
+        entryPoint: 'featuresOverlayMain',
+        contentWidth: 320,
+        contentHeight: 400,
+        assets: const ChatHeadAssets(
+          icon: IconSource.asset('assets/showcase_bubble.png'),
+          closeIcon: IconSource.asset('assets/showcase_close.png'),
+          closeBackground: IconSource.asset('assets/showcase_close_bg.png'),
+        ),
+        notification: const NotificationConfig(title: 'Features Showcase'),
+        snap: SnapConfig(
+          edge: _snapEdge,
+          margin: -10,
+          persistPosition: _persistPosition,
+        ),
+        entranceAnimation: _entranceAnimation,
+        panelAnchor: _panelAnchor,
       ),
-      notification: const NotificationConfig(title: 'Features Showcase'),
-      snap: SnapConfig(
-        edge: _snapEdge,
-        margin: -10,
-        persistPosition: _persistPosition,
-      ),
-      entranceAnimation: _entranceAnimation,
-      panelAnchor: _panelAnchor,
     );
     if (!mounted) return;
     setState(() => _events.insert(0, 'Chathead shown'));
@@ -48,24 +50,24 @@ mixin _FeaturesShowcaseLogic on State<FeaturesShowcaseExample> {
 
   void _incrementBadge() {
     setState(() => _badgeCount++);
-    unawaited(FloatyChatheads.updateBadge(_badgeCount));
+    unawaited(Floaty.updateBadge(_badgeCount));
     _events.insert(0, 'Badge set to $_badgeCount');
   }
 
   void _clearBadge() {
     setState(() => _badgeCount = 0);
-    unawaited(FloatyChatheads.updateBadge(0));
+    unawaited(Floaty.updateBadge(0));
     _events.insert(0, 'Badge cleared');
   }
 
   void _expand() {
-    unawaited(FloatyChatheads.expandChatHead());
+    unawaited(Floaty.expand());
     _events.insert(0, 'Expand requested');
     if (mounted) setState(() {});
   }
 
   void _collapse() {
-    unawaited(FloatyChatheads.collapseChatHead());
+    unawaited(Floaty.collapse());
     _events.insert(0, 'Collapse requested');
     if (mounted) setState(() {});
   }

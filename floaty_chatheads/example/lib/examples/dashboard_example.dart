@@ -16,7 +16,7 @@ part 'dashboard/dashboard_example_state.dart';
 ///
 /// The overlay shows a notes dashboard that covers most of the screen.
 /// The main app can push notes into the overlay via
-/// [FloatyChatheads.shareData].
+/// [Floaty.send].
 final class DashboardExample extends StatefulWidget {
   /// Creates the dashboard example page.
   const factory DashboardExample({Key? key}) = DashboardExample._;

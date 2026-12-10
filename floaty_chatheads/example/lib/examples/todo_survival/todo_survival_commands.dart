@@ -4,19 +4,21 @@ mixin _TodoSurvivalCommands
     on State<TodoSurvivalExample>, _TodoSurvivalStore, _TodoSurvivalKit {
   Future<void> _launch() async {
     if (!await ensureOverlayPermission()) return;
-    await FloatyChatheads.showChatHead(
-      entryPoint: 'todoSurvivalOverlayMain',
-      assets: const ChatHeadAssets(
-        icon: IconSource.asset('assets/showcase_bubble.png'),
-        closeIcon: IconSource.asset('assets/showcase_close.png'),
-        closeBackground: IconSource.asset('assets/showcase_close_bg.png'),
+    await Floaty.showWith(
+      FloatyOptions(
+        entryPoint: 'todoSurvivalOverlayMain',
+        assets: const ChatHeadAssets(
+          icon: IconSource.asset('assets/showcase_bubble.png'),
+          closeIcon: IconSource.asset('assets/showcase_close.png'),
+          closeBackground: IconSource.asset('assets/showcase_close_bg.png'),
+        ),
+        notification: const NotificationConfig(title: 'Todo Survival'),
+        snap: const SnapConfig(edge: SnapEdge.both),
+        contentWidth: 260,
+        contentHeight: 380,
+        entranceAnimation: EntranceAnimation.pop,
+        persistOnAppClose: true,
       ),
-      notification: const NotificationConfig(title: 'Todo Survival'),
-      snap: const SnapConfig(edge: SnapEdge.both),
-      contentWidth: 260,
-      contentHeight: 380,
-      entranceAnimation: EntranceAnimation.pop,
-      persistOnAppClose: true,
     );
     setState(() => _chatheadActive = true);
 
@@ -24,7 +26,7 @@ mixin _TodoSurvivalCommands
   }
 
   void _close() {
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     setState(() {
       _chatheadActive = false;
       _addLog('[closed] overlay dismissed');

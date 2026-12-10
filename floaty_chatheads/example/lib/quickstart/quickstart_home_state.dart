@@ -6,23 +6,23 @@ final class _QuickstartHomeState extends State<QuickstartHome> {
   @override
   void initState() {
     super.initState();
-    FloatyChatheads.onData.listen((data) {
+    Floaty.onData.listen((data) {
       setState(() => _status = 'Received: $data');
     });
   }
 
   Future<void> _launch() async {
-    final shown = await Floaty.show(title: 'Quickstart');
+    final shown = await Floaty.showWith(FloatyOptions(title: 'Quickstart'));
     setState(() => _status = shown ? 'Chathead shown' : 'Permission denied');
   }
 
   Future<void> _send() async {
-    await FloatyChatheads.shareData('Hello from app!');
+    await Floaty.send('Hello from app!');
     setState(() => _status = 'Sent message');
   }
 
   Future<void> _close() async {
-    await FloatyChatheads.closeChatHead();
+    await Floaty.close();
     setState(() => _status = 'Closed');
   }
 
@@ -58,7 +58,7 @@ final class _QuickstartHomeState extends State<QuickstartHome> {
 
   @override
   void dispose() {
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     super.dispose();
   }
 }

@@ -17,11 +17,15 @@ final class PerfScenarios {
     bool animatedIcon = false,
   }) async {
     final stopwatch = Stopwatch()..start();
-    await Floaty.show(
-      entryPoint: entryPoint,
-      entryPointLibrary: PerfOverlayEcho.library,
-      iconBuilder: animatedIcon ? PerfIconCounter.build : null,
-      animateIcon: animatedIcon,
+    await Floaty.showWith(
+      FloatyOptions(
+        entryPoint: entryPoint,
+        entryPointLibrary: PerfOverlayEcho.library,
+        icon: FloatyIconOptions(
+          builder: animatedIcon ? PerfIconCounter.build : null,
+          animate: animatedIcon,
+        ),
+      ),
     );
     return stopwatch.elapsedMicroseconds / 1000;
   }

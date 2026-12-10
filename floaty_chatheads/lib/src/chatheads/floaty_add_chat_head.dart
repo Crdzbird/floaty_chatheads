@@ -2,7 +2,7 @@ import 'package:floaty_chatheads/src/widget_to_icon_source.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 import 'package:flutter/widgets.dart';
 
-/// Implementation of `FloatyChatheads.addChatHead`.
+/// Implementation of `Floaty.addChatHead`.
 final class FloatyAddChatHead {
   FloatyAddChatHead._();
 

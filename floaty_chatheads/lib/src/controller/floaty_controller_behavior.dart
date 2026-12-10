@@ -13,29 +13,12 @@ base mixin _FloatyControllerBehavior on _FloatyControllerOptions {
   /// permission was denied or showing failed.
   Future<bool> show() async {
     try {
-      final shown = await Floaty.show(
-        entryPoint: entryPoint,
-        entryPointLibrary: entryPointLibrary,
-        contentWidth: contentWidth,
-        contentHeight: contentHeight,
-        size: sizePreset ?? ContentSizePreset.card,
-        theme: theme,
-        flag: flag,
-        enableDrag: enableDrag,
-        entranceAnimation: entranceAnimation,
-        panelAnchor: panelAnchor,
-        autoLaunchOnBackground: autoLaunchOnBackground,
-        persistOnAppClose: persistOnAppClose,
-        debugMode: debugMode,
-        assets: assets,
-        notification: notification,
-        snap: snap,
-      );
+      final shown = await Floaty.showWith(options);
       _isActive = shown;
-      if (shown) _closedSub ??= FloatyChatheads.onClosed.listen(_onClosed);
+      if (shown) _closedSub ??= Floaty.onClosed.listen(_onClosed);
       final listener = onData;
       if (shown && listener != null) {
-        _dataSub ??= FloatyChatheads.onData.listen(listener);
+        _dataSub ??= Floaty.onData.listen(listener);
       }
       notifyListeners();
       return shown;
@@ -48,7 +31,7 @@ base mixin _FloatyControllerBehavior on _FloatyControllerOptions {
   /// Closes the chathead.
   Future<void> close() async {
     try {
-      await FloatyChatheads.closeChatHead();
+      await Floaty.close();
       _isActive = false;
       notifyListeners();
     } on Object catch (e, st) {
@@ -69,7 +52,7 @@ base mixin _FloatyControllerBehavior on _FloatyControllerOptions {
   }
 
   /// Sends data to the overlay isolate.
-  Future<void> sendData(Object? data) => FloatyChatheads.shareData(data);
+  Future<void> sendData(Object? data) => Floaty.send(data);
 
   @override
   void dispose() {

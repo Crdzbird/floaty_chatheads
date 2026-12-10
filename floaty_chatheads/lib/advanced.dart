@@ -13,10 +13,12 @@
 /// - `FloatyActionRouter`: typed action dispatch
 /// - `FloatyStateChannel`: bidirectional state sync
 /// - `FloatyProxyHost` / `FloatyProxyClient`: RPC with response
+/// - `FloatyWidgetRenderer`: offscreen rendering of widgets into icon
+///   images
 ///
-/// `FloatyProxyStream`, `FloatyMessenger`, `FloatyConnectionState`,
-/// `FloatyAction`, `ActionKey`, and `StreamKey` stay in the main barrel
-/// because they are commonly needed even when using the Kits.
+/// `FloatyProxyStream`, `FloatyConnectionState`, `FloatyAction`,
+/// `ActionKey`, and `StreamKey` stay in the main barrel because they are
+/// commonly needed even when using the Kits.
 library;
 
 export 'src/floaty_action_router.dart' show FloatyActionRouter;
@@ -29,3 +31,4 @@ export 'src/floaty_proxy.dart'
         FloatyProxyHost,
         FloatyProxyTimeoutException;
 export 'src/floaty_state_channel.dart' show FloatyStateChannel;
+export 'src/icons/floaty_widget_renderer.dart';

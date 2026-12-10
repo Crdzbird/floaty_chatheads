@@ -1,6 +1,8 @@
 part of '../floaty_mini_player.dart';
 
+@Deprecated('Moves to a separate package in 4.0.0.')
 final class _MiniPlayerCard extends StatelessWidget {
+  @Deprecated('Moves to a separate package in 4.0.0.')
   const _MiniPlayerCard(this.player);
 
   final FloatyMiniPlayer player;

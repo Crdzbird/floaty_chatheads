@@ -19,9 +19,6 @@ part 'panel/floaty_panel_header.dart';
 /// Laid out smaller than [compactSize] on either axis, as in the collapsed
 /// iOS bubble, the panel draws a round bubble with the first letter of
 /// [title] instead.
-///
-/// For richer pre-built overlays see [FloatyMiniPlayer] and
-/// [FloatyNotificationCard].
 final class FloatySimplePanel extends StatelessWidget {
   /// Creates a panel around [child].
   const factory FloatySimplePanel({

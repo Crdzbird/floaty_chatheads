@@ -1,15 +1,25 @@
 import 'package:floaty_chatheads/src/animated_widget_icon.dart';
+import 'package:floaty_chatheads/src/floaty/floaty_legacy_show.dart';
 import 'package:floaty_chatheads/src/floaty/floaty_show_command.dart';
-import 'package:floaty_chatheads/src/floaty_chatheads.dart';
+import 'package:floaty_chatheads/src/floaty_options.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 import 'package:flutter/widgets.dart';
 
-/// Implementation of `Floaty.toggle`.
+/// Implementation of `Floaty.toggleWith` and the deprecated
+/// `Floaty.toggle`.
 final class FloatyToggleCommand {
   FloatyToggleCommand._();
 
-  /// Closes the chathead when it is visible, otherwise shows it with the
-  /// same options as [FloatyShowCommand.show].
+  /// Closes the chathead when it is visible, otherwise shows it with
+  /// [options].
+  static Future<bool> toggleWith([
+    FloatyOptions options = const FloatyOptions(),
+  ]) async {
+    if (await _closeIfActive()) return false;
+    return await FloatyShowCommand.showWith(options);
+  }
+
+  /// Named-parameter form of [toggleWith].
   static Future<bool> toggle({
     String entryPoint = 'overlayMain',
     String? entryPointLibrary,
@@ -41,11 +51,8 @@ final class FloatyToggleCommand {
     bool iconAnimationLoop = false,
     Duration? keepEngineWarm,
   }) async {
-    if (await FloatyChatheads.isActive()) {
-      await FloatyChatheads.closeChatHead();
-      return false;
-    }
-    return await FloatyShowCommand.show(
+    if (await _closeIfActive()) return false;
+    return await FloatyLegacyShow.show(
       entryPoint: entryPoint,
       entryPointLibrary: entryPointLibrary,
       title: title,
@@ -76,5 +83,11 @@ final class FloatyToggleCommand {
       iconAnimationLoop: iconAnimationLoop,
       keepEngineWarm: keepEngineWarm,
     );
+  }
+
+  static Future<bool> _closeIfActive() async {
+    if (!await FloatyChatheadsPlatform.instance.isActive()) return false;
+    await FloatyShowCommand.close();
+    return true;
   }
 }

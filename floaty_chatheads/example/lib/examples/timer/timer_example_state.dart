@@ -8,7 +8,7 @@ final class _TimerExampleState extends State<TimerExample> {
   @override
   void initState() {
     super.initState();
-    _sub = FloatyChatheads.onData.listen((data) {
+    _sub = Floaty.onData.listen((data) {
       if (data is! Map || !mounted) return;
       setState(() {
         if (data['elapsed'] is int) _elapsedMs = data['elapsed'] as int;
@@ -20,16 +20,18 @@ final class _TimerExampleState extends State<TimerExample> {
   }
 
   Future<void> _sendCommand(String command) =>
-      FloatyChatheads.shareData({'command': command});
+      Floaty.send({'command': command});
 
   Future<void> _launch() async {
     if (!await ensureOverlayPermission()) return;
-    await FloatyChatheads.showChatHead(
-      entryPoint: 'timerOverlayMain',
-      assets: const ChatHeadAssets.defaults(),
-      notification: const NotificationConfig(title: 'Timer Active'),
-      contentWidth: 200,
-      contentHeight: 160,
+    await Floaty.showWith(
+      FloatyOptions(
+        entryPoint: 'timerOverlayMain',
+        assets: const ChatHeadAssets.defaults(),
+        notification: const NotificationConfig(title: 'Timer Active'),
+        contentWidth: 200,
+        contentHeight: 160,
+      ),
     );
   }
 
@@ -67,7 +69,7 @@ final class _TimerExampleState extends State<TimerExample> {
   @override
   void dispose() {
     unawaited(_sub?.cancel());
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     super.dispose();
   }
 }

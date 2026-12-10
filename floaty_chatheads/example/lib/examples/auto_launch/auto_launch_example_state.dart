@@ -8,31 +8,33 @@ final class _AutoLaunchExampleState extends State<AutoLaunchExample> {
 
   Future<void> _enable() async {
     if (!await ensureOverlayPermission()) return;
-    await FloatyChatheads.showChatHead(
-      assets: const ChatHeadAssets(
-        icon: IconSource.asset('assets/showcase_bubble.png'),
-        closeIcon: IconSource.asset('assets/showcase_close.png'),
-        closeBackground: IconSource.asset('assets/showcase_close_bg.png'),
+    await Floaty.showWith(
+      FloatyOptions(
+        assets: const ChatHeadAssets(
+          icon: IconSource.asset('assets/showcase_bubble.png'),
+          closeIcon: IconSource.asset('assets/showcase_close.png'),
+          closeBackground: IconSource.asset('assets/showcase_close_bg.png'),
+        ),
+        notification: const NotificationConfig(
+          title: 'Auto-Launch Demo',
+          description: 'Chathead will appear when you leave the app.',
+          iconAsset: 'assets/notificationIcon.png',
+        ),
+        contentWidth: 260,
+        contentHeight: 180,
+        autoLaunchOnBackground: _autoLaunch,
+        persistOnAppClose: _persist,
       ),
-      notification: const NotificationConfig(
-        title: 'Auto-Launch Demo',
-        description: 'Chathead will appear when you leave the app.',
-        iconAsset: 'assets/notificationIcon.png',
-      ),
-      contentWidth: 260,
-      contentHeight: 180,
-      autoLaunchOnBackground: _autoLaunch,
-      persistOnAppClose: _persist,
     );
     await _closeSub?.cancel();
-    _closeSub = FloatyChatheads.onClosed.listen((_) {
+    _closeSub = Floaty.onClosed.listen((_) {
       if (mounted) setState(() => _enabled = false);
     });
     setState(() => _enabled = true);
   }
 
   Future<void> _disable() async {
-    await FloatyChatheads.closeChatHead();
+    await Floaty.close();
     setState(() => _enabled = false);
   }
 
@@ -72,7 +74,7 @@ final class _AutoLaunchExampleState extends State<AutoLaunchExample> {
   @override
   void dispose() {
     unawaited(_closeSub?.cancel());
-    if (_enabled) unawaited(FloatyChatheads.closeChatHead());
+    if (_enabled) unawaited(Floaty.close());
     super.dispose();
   }
 }

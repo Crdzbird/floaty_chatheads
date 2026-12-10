@@ -12,7 +12,7 @@ final class _MiniPlayerExampleState extends State<MiniPlayerExample> {
   @override
   void initState() {
     super.initState();
-    _sub = FloatyChatheads.onData.listen((data) {
+    _sub = Floaty.onData.listen((data) {
       if (data is! Map || !mounted) return;
       final action = data['action'];
       if (action is! String) return;
@@ -39,7 +39,7 @@ final class _MiniPlayerExampleState extends State<MiniPlayerExample> {
     unawaited(_pushState());
   }
 
-  Future<void> _pushState() => FloatyChatheads.shareData({
+  Future<void> _pushState() => Floaty.send({
     'title': _currentTrack['title'],
     'artist': _currentTrack['artist'],
     'isPlaying': _isPlaying,
@@ -89,7 +89,7 @@ final class _MiniPlayerExampleState extends State<MiniPlayerExample> {
   @override
   void dispose() {
     unawaited(_sub?.cancel());
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     super.dispose();
   }
 }

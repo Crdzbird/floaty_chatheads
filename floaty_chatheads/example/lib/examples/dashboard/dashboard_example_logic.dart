@@ -9,10 +9,10 @@ mixin _DashboardExampleLogic on State<DashboardExample> {
   final _bodyController = TextEditingController();
 
   void _listen() {
-    _closeSub = FloatyChatheads.onClosed.listen((_) {
+    _closeSub = Floaty.onClosed.listen((_) {
       if (mounted) setState(() => _chatheadActive = false);
     });
-    _sub = FloatyChatheads.onData.listen((data) {
+    _sub = Floaty.onData.listen((data) {
       if (data is! Map || !mounted) return;
       final event = data['event'] ?? 'unknown';
       final title = data['title'] ?? '';
@@ -25,22 +25,24 @@ mixin _DashboardExampleLogic on State<DashboardExample> {
 
   Future<void> _launch() async {
     if (!await ensureOverlayPermission()) return;
-    await FloatyChatheads.showChatHead(
-      entryPoint: 'dashboardOverlayMain',
-      assets: const ChatHeadAssets(
-        icon: IconSource.asset('assets/showcase_bubble.png'),
-        closeIcon: IconSource.asset('assets/showcase_close.png'),
-        closeBackground: IconSource.asset('assets/showcase_close_bg.png'),
+    await Floaty.showWith(
+      FloatyOptions(
+        entryPoint: 'dashboardOverlayMain',
+        assets: const ChatHeadAssets(
+          icon: IconSource.asset('assets/showcase_bubble.png'),
+          closeIcon: IconSource.asset('assets/showcase_close.png'),
+          closeBackground: IconSource.asset('assets/showcase_close_bg.png'),
+        ),
+        notification: const NotificationConfig(title: 'Dashboard Active'),
+        contentWidth: -1,
+        contentHeight: -1,
       ),
-      notification: const NotificationConfig(title: 'Dashboard Active'),
-      contentWidth: -1,
-      contentHeight: -1,
     );
     setState(() => _chatheadActive = true);
   }
 
   void _closeChathead() {
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     setState(() => _chatheadActive = false);
   }
 
@@ -50,7 +52,7 @@ mixin _DashboardExampleLogic on State<DashboardExample> {
     if (title.isEmpty) return;
     _titleController.clear();
     _bodyController.clear();
-    await FloatyChatheads.shareData({
+    await Floaty.send({
       'action': 'addNote',
       'title': title,
       'body': body.isEmpty ? 'Sent from main app' : body,
@@ -62,6 +64,6 @@ mixin _DashboardExampleLogic on State<DashboardExample> {
     unawaited(_sub?.cancel());
     _titleController.dispose();
     _bodyController.dispose();
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
   }
 }

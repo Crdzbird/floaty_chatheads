@@ -35,7 +35,7 @@ final class FloatyOverlay {
     unawaited(OverlayReadyAnnouncer.announce());
   }
 
-  /// Stream of messages sent from the main app.
+  /// Raw data sent by the main app with `Floaty.send`.
   static Stream<Object?> get onData => FloatyChannel.rawMessages;
 
   /// Emits the ID of the chathead bubble that was tapped.
@@ -88,7 +88,7 @@ final class FloatyOverlay {
   static Future<Map<String, Object?>> getDebugInfo() =>
       FloatyOverlayHost.debugInfo();
 
-  /// Sends data from the overlay to the main app. Supports the types of
+  /// Sends [data] to the main app's `Floaty.onData`. Supports the types of
   /// [StandardMessageCodec], including `Uint8List` and exact doubles.
   static Future<void> shareData(Object? data) => FloatyChannel.send(data);
 

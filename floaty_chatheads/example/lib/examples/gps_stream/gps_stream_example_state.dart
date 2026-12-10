@@ -8,7 +8,7 @@ final class _GpsStreamExampleState extends State<GpsStreamExample>
   @override
   void initState() {
     super.initState();
-    _closeSub = FloatyChatheads.onClosed.listen((_) {
+    _closeSub = Floaty.onClosed.listen((_) {
       if (!mounted) return;
       setState(() => _chatheadActive = false);
       _stopSimulation();
@@ -19,24 +19,26 @@ final class _GpsStreamExampleState extends State<GpsStreamExample>
 
   Future<void> _launch() async {
     if (!await ensureOverlayPermission()) return;
-    await FloatyChatheads.showChatHead(
-      entryPoint: 'gpsStreamOverlayMain',
-      assets: const ChatHeadAssets(
-        icon: IconSource.asset('assets/showcase_bubble.png'),
-        closeIcon: IconSource.asset('assets/showcase_close.png'),
-        closeBackground: IconSource.asset('assets/showcase_close_bg.png'),
+    await Floaty.showWith(
+      FloatyOptions(
+        entryPoint: 'gpsStreamOverlayMain',
+        assets: const ChatHeadAssets(
+          icon: IconSource.asset('assets/showcase_bubble.png'),
+          closeIcon: IconSource.asset('assets/showcase_close.png'),
+          closeBackground: IconSource.asset('assets/showcase_close_bg.png'),
+        ),
+        notification: const NotificationConfig(title: 'GPS Stream'),
+        snap: const SnapConfig(edge: SnapEdge.both),
+        contentWidth: 240,
+        contentHeight: 220,
       ),
-      notification: const NotificationConfig(title: 'GPS Stream'),
-      snap: const SnapConfig(edge: SnapEdge.both),
-      contentWidth: 240,
-      contentHeight: 220,
     );
     setState(() => _chatheadActive = true);
     _startSimulation();
   }
 
   void _close() {
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     _stopSimulation();
     setState(() {
       _chatheadActive = false;

@@ -50,7 +50,7 @@ mixin _TodoSurvivalKit on State<TodoSurvivalExample>, _TodoSurvivalStore {
 
     if (!mounted) return;
 
-    final active = await FloatyChatheads.isActive();
+    final active = await Floaty.isActive();
     if (!mounted) return;
 
     if (!active) {

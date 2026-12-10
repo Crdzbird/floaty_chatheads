@@ -8,7 +8,7 @@ final class _MapExampleState extends State<MapExample>
     _setUpRouter();
     _setUpStateChannel();
     _setUpProxy();
-    _closeSub = FloatyChatheads.onClosed.listen((_) {
+    _closeSub = Floaty.onClosed.listen((_) {
       if (mounted) setState(() => _chatheadActive = false);
     });
     _locationService = LocationService(useSimulation: _useSimulation);

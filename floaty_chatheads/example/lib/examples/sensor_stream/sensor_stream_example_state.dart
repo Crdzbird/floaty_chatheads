@@ -8,7 +8,7 @@ final class _SensorStreamExampleState extends State<SensorStreamExample>
   @override
   void initState() {
     super.initState();
-    _closeSub = FloatyChatheads.onClosed.listen((_) {
+    _closeSub = Floaty.onClosed.listen((_) {
       if (!mounted) return;
       setState(() => _chatheadActive = false);
       _stopSimulation();
@@ -20,24 +20,13 @@ final class _SensorStreamExampleState extends State<SensorStreamExample>
 
   Future<void> _launch() async {
     if (!await ensureOverlayPermission()) return;
-    await FloatyChatheads.showChatHead(
-      entryPoint: 'sensorStreamOverlayMain',
-      assets: const ChatHeadAssets(
-        icon: IconSource.asset('assets/showcase_bubble.png'),
-        closeIcon: IconSource.asset('assets/showcase_close.png'),
-        closeBackground: IconSource.asset('assets/showcase_close_bg.png'),
-      ),
-      notification: const NotificationConfig(title: 'Sensor Monitor'),
-      snap: const SnapConfig(edge: SnapEdge.both),
-      contentWidth: 240,
-      contentHeight: 260,
-    );
+    await Floaty.showWith(sensorStreamOptions);
     setState(() => _chatheadActive = true);
     _startSimulation();
   }
 
   void _close() {
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     _stopSimulation();
     setState(() => _chatheadActive = false);
   }

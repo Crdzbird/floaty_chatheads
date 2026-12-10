@@ -51,7 +51,7 @@ final class _FloatyPermissionGateState extends State<FloatyPermissionGate>
 
   void _startPolling() {
     _pollTimer?.cancel();
-    _pollTimer = Timer(widget.checkInterval, () => unawaited(_poll()));
+    _pollTimer = Timer(widget._checkInterval, () => unawaited(_poll()));
   }
 
   Future<void> _poll() async {

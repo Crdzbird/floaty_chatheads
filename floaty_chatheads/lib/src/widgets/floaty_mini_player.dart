@@ -6,16 +6,17 @@ part 'mini_player/mini_player_header.dart';
 part 'mini_player/mini_player_progress.dart';
 part 'mini_player/mini_player_track.dart';
 
-/// A pre-built mini player overlay for music or video playback, with
-/// track info, a progress bar and previous, play/pause and next buttons.
+/// A pre-built mini player overlay: track info, progress and buttons.
 ///
 /// ```dart
 /// FloatyOverlayApp.run(
 ///   FloatyMiniPlayer(title: 'Now Playing', isPlaying: true, onClose: close),
 /// );
 /// ```
+@Deprecated('Moves to a separate package in 4.0.0.')
 final class FloatyMiniPlayer extends StatelessWidget {
   /// Creates a mini player showing [title].
+  @Deprecated('Moves to a separate package in 4.0.0.')
   const factory FloatyMiniPlayer({
     required String title,
     Key? key,
@@ -32,6 +33,7 @@ final class FloatyMiniPlayer extends StatelessWidget {
     Color? accentColor,
   }) = FloatyMiniPlayer._;
 
+  @Deprecated('Moves to a separate package in 4.0.0.')
   const FloatyMiniPlayer._({
     required this.title,
     super.key,

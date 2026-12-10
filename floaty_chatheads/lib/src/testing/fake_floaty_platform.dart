@@ -9,7 +9,7 @@ import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
 /// ```dart
 /// final fake = FakeFloatyPlatform();
 /// FloatyChatheadsPlatform.instance = fake;
-/// await FloatyChatheads.showChatHead(entryPoint: 'test');
+/// await Floaty.showWith(const FloatyOptions(entryPoint: 'test'));
 /// expect(fake.lastConfig?.entryPoint, 'test');
 /// ```
 ///

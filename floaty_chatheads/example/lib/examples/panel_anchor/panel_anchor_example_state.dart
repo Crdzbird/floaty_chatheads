@@ -15,7 +15,7 @@ final class _PanelAnchorExampleState extends State<PanelAnchorExample> {
   @override
   void initState() {
     super.initState();
-    _dataSub = FloatyChatheads.onData.listen((data) {
+    _dataSub = Floaty.onData.listen((data) {
       if (data is! Map || data['playground'] == null || !mounted) return;
       setState(() {
         _events.insert(0, '${data['playground']}');
@@ -28,13 +28,17 @@ final class _PanelAnchorExampleState extends State<PanelAnchorExample> {
 
   Future<void> _show() async {
     if (!await ensureOverlayPermission()) return;
-    await FloatyChatheads.showChatHead(
-      entryPoint: 'panelAnchorOverlayMain',
-      contentWidth: _size.width,
-      contentHeight: _size.height,
-      panelAnchor: _anchor,
-      entranceAnimation: EntranceAnimation.pop,
-      notification: const NotificationConfig(title: 'Panel Anchor Playground'),
+    await Floaty.showWith(
+      FloatyOptions(
+        entryPoint: 'panelAnchorOverlayMain',
+        contentWidth: _size.width,
+        contentHeight: _size.height,
+        panelAnchor: _anchor,
+        entranceAnimation: EntranceAnimation.pop,
+        notification: const NotificationConfig(
+          title: 'Panel Anchor Playground',
+        ),
+      ),
     );
     if (!mounted) return;
     setState(
@@ -80,7 +84,7 @@ final class _PanelAnchorExampleState extends State<PanelAnchorExample> {
   @override
   void dispose() {
     unawaited(_dataSub?.cancel());
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     super.dispose();
   }
 }

@@ -11,10 +11,10 @@ final class _MessengerExampleState extends State<MessengerExample> {
   @override
   void initState() {
     super.initState();
-    _closeSub = FloatyChatheads.onClosed.listen((_) {
+    _closeSub = Floaty.onClosed.listen((_) {
       if (mounted) setState(() => _chatheadActive = false);
     });
-    _sub = FloatyChatheads.onData.listen((data) {
+    _sub = Floaty.onData.listen((data) {
       if (data is! Map || !mounted) return;
       setState(() {
         _messages.add(
@@ -30,18 +30,20 @@ final class _MessengerExampleState extends State<MessengerExample> {
 
   Future<void> _launch() async {
     if (!await ensureOverlayPermission()) return;
-    await FloatyChatheads.showChatHead(
-      entryPoint: 'messengerOverlayMain',
-      assets: const ChatHeadAssets.defaults(),
-      notification: const NotificationConfig(title: 'Messenger Active'),
-      contentWidth: 300,
-      contentHeight: 400,
+    await Floaty.showWith(
+      FloatyOptions(
+        entryPoint: 'messengerOverlayMain',
+        assets: const ChatHeadAssets.defaults(),
+        notification: const NotificationConfig(title: 'Messenger Active'),
+        contentWidth: 300,
+        contentHeight: 400,
+      ),
     );
     setState(() => _chatheadActive = true);
   }
 
   void _close() {
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     setState(() => _chatheadActive = false);
   }
 
@@ -51,7 +53,7 @@ final class _MessengerExampleState extends State<MessengerExample> {
     _controller.clear();
     setState(() => _messages.add(MessengerMessage(sender: 'app', text: text)));
     _scrollController.scrollToBottomAfterFrame();
-    await FloatyChatheads.shareData({'sender': 'app', 'text': text});
+    await Floaty.send({'sender': 'app', 'text': text});
   }
 
   @override
@@ -91,7 +93,7 @@ final class _MessengerExampleState extends State<MessengerExample> {
     unawaited(_sub?.cancel());
     _controller.dispose();
     _scrollController.dispose();
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     super.dispose();
   }
 }

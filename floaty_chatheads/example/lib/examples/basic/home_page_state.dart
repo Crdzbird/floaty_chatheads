@@ -31,7 +31,9 @@ final class _HomePageState extends State<HomePage> {
         children: [
           BasicControls(
             counter: _counter,
-            onShow: () => unawaited(Floaty.show(title: 'Basic Chathead')),
+            onShow: () => unawaited(
+              Floaty.showWith(FloatyOptions(title: 'Basic Chathead')),
+            ),
             onSend: () => unawaited(_sendData()),
             onClose: () => unawaited(Floaty.close()),
           ),

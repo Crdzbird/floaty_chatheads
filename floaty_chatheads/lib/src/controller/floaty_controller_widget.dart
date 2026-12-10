@@ -12,8 +12,13 @@ part 'floaty_controller_widget_state.dart';
 /// Provide [child], or [builder] to rebuild with the [FloatyController]
 /// whenever it notifies. Descendants reach the controller through
 /// [FloatyControllerWidget.of].
+@Deprecated(
+  'Use FloatyController(options: FloatyOptions(...)) with a '
+  'ListenableBuilder. Removed in 4.0.0.',
+)
 final class FloatyControllerWidget extends StatefulWidget {
   /// Creates the widget; either [child] or [builder] must be provided.
+  @Deprecated('Use FloatyController. Removed in 4.0.0.')
   const factory FloatyControllerWidget({
     Widget? child,
     Widget Function(BuildContext context, FloatyController controller)? builder,
@@ -28,6 +33,7 @@ final class FloatyControllerWidget extends StatefulWidget {
     SnapConfig? snap,
   }) = FloatyControllerWidget._;
 
+  @Deprecated('Use FloatyController. Removed in 4.0.0.')
   const FloatyControllerWidget._({
     this.child,
     this.builder,

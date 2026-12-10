@@ -11,6 +11,7 @@ import 'sensor_stream/sensor_accel_card.dart';
 import 'sensor_stream/sensor_light_card.dart';
 import 'sensor_stream/sensor_status_row.dart';
 import 'sensor_stream/sensor_stream_intro.dart';
+import 'sensor_stream/sensor_stream_options.dart';
 
 part 'sensor_stream/sensor_simulation.dart';
 part 'sensor_stream/sensor_stream_example_state.dart';
