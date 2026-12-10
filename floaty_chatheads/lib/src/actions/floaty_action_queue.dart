@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 
 import 'package:floaty_chatheads/src/actions/floaty_action.dart';
 import 'package:floaty_chatheads/src/actions/queue_overflow_strategy.dart';
@@ -21,7 +22,7 @@ final class FloatyActionQueue {
   /// What to drop when the queue is full.
   final QueueOverflowStrategy strategy;
 
-  final List<FloatyAction> _items = [];
+  final ListQueue<FloatyAction> _items = ListQueue();
   StreamSubscription<bool>? _connectionSub;
 
   /// The number of queued actions.
@@ -32,7 +33,7 @@ final class FloatyActionQueue {
     if (_items.length >= maxSize) {
       switch (strategy) {
         case QueueOverflowStrategy.dropOldest:
-          _items.removeAt(0);
+          _items.removeFirst();
         case QueueOverflowStrategy.dropNewest:
           return;
       }
@@ -41,20 +42,25 @@ final class FloatyActionQueue {
   }
 
   /// Sends every queued action through [send] each time the main app
-  /// reconnects.
+  /// reconnects. An action leaves the queue only once [send] completes, so
+  /// a failed send keeps it and every later action for the next attempt.
   void flushOnReconnect(Future<void> Function(FloatyAction action) send) {
     _connectionSub = FloatyConnectionState.onConnectionChanged.listen((
       connected,
     ) async {
-      if (connected) await _flush(send);
+      if (!connected) return;
+      try {
+        await _flush(send);
+      } on Object {
+        return;
+      }
     });
   }
 
   Future<void> _flush(Future<void> Function(FloatyAction action) send) async {
-    final queued = List<FloatyAction>.of(_items);
-    _items.clear();
-    for (final action in queued) {
-      await send(action);
+    while (_items.isNotEmpty) {
+      await send(_items.first);
+      _items.removeFirst();
     }
   }
 

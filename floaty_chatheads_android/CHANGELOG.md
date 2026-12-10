@@ -1,5 +1,37 @@
 # Changelog
 
+## 3.0.1
+
+Bug-fix release. No public API changes.
+
+- `showChatHead` checks the overlay permission first and fails with a
+  `permission_denied` error instead of crashing the app, and any failure
+  while showing now returns `show_failed` instead of leaving the Dart call
+  waiting forever.
+- A service restarted by the system after the overlay permission was
+  revoked, or without a saved entry point, stops itself instead of
+  crash-looping or showing an empty bubble.
+- `autoLaunchOnBackground` keeps working after any number of foreground
+  and background cycles. A background start refused by Android 12+ is
+  logged instead of crashing.
+- The overlay receives `onClosed` before its engine is destroyed (the
+  engine goes after the overlay answers, or after 500 ms). Re-showing no
+  longer reports a false close to the main app.
+- The message relay answers every message exactly once in both
+  directions, so `Floaty.send` completes even when the overlay closes
+  mid-message.
+- The overlay palette is sent again on the overlay's first answer, so a
+  slow overlay start no longer loses its colors.
+- The close target appears only once a drag passes the touch slop, not on
+  every tap. A cancelled drag (for example the notification shade pulled
+  down) snaps the bubble back instead of leaving it scaled down.
+- Fling velocity includes the final touch event, and close-target capture
+  and vertical clamping use the same coordinates as the bubble.
+- `com.google.android.material` is no longer a dependency, so apps stop
+  shipping its resources. AGP 9.5.3, Kotlin Gradle Plugin 2.5.0,
+  mockito 5.25.0, Pigeon 30.0.4.
+- New JVM unit tests (JUnit 6).
+
 ## 3.0.0
 
 > **Breaking release.** Minimum Flutter 3.44 / Dart 3.12, iOS 15, Android

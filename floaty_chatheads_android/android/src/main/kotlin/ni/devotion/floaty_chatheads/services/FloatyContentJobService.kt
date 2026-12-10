@@ -8,8 +8,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
-
+import android.os.Looper
+import android.provider.Settings
 import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.core.app.NotificationCompat
@@ -30,6 +32,9 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
     companion object {
         var instance: FloatyContentJobService? = null
         private const val DEBUG_LOG_MAX_SIZE = 50
+
+        /** How long the overlay gets to handle onChatHeadClosed before its engine is destroyed. */
+        private const val CLOSE_ACK_TIMEOUT_MS = 500L
     }
 
     var windowManager: WindowManager? = null
@@ -38,6 +43,9 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
 
     private lateinit var configPersistence: ConfigPersistence
     private lateinit var engineManager: OverlayEngineManager
+
+    /** True once [closeWindow] stopped this service, so a second close is a no-op. */
+    private var stopped = false
 
     /** The overlay-side messenger owned by the service (delegated). */
     val overlayMessenger: BasicMessageChannel<Any?>?
@@ -70,6 +78,14 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
 
     fun destroyOverlayEngine() {
         engineManager.destroyEngine()
+    }
+
+    /**
+     * Forwards a main app message to the overlay; [reply] is answered
+     * exactly once, with null when there is no overlay engine.
+     */
+    fun forwardToOverlay(message: Any?, reply: (Any?) -> Unit) {
+        engineManager.forwardToOverlay(message, reply)
     }
 
     fun persistConfig(entryPoint: String) {
@@ -214,17 +230,62 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
         )
         showNotification()
 
+        if (!Settings.canDrawOverlays(this)) {
+            OverlayConfig.logW("onStartCommand() overlay permission missing, stopping")
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
         val pluginBusy =
             FloatyChatheadsPlugin.activeInstance?.pluginSetupInProgress == true
-        if (chatHeads == null && !pluginBusy) {
-            createWindow()
-        } else {
+        if (chatHeads != null || pluginBusy) {
             OverlayConfig.logD(
                 "onStartCommand() skipping createWindow(). " +
                     "chatHeads=${chatHeads != null}, pluginBusy=$pluginBusy",
             )
+            return stickyMode()
         }
-        return if (OverlayConfig.persistOnAppClose) START_STICKY else START_NOT_STICKY
+
+        if (engineManager.cachedEngine() == null) startEngineFromIntent(intent)
+        if (engineManager.cachedEngine() == null) {
+            OverlayConfig.logW("onStartCommand() no saved config or entry point, stopping")
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
+        try {
+            createWindow()
+        } catch (e: Exception) {
+            OverlayConfig.logE("onStartCommand() createWindow failed: $e")
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        return stickyMode()
+    }
+
+    private fun stickyMode(): Int =
+        if (OverlayConfig.persistOnAppClose) START_STICKY else START_NOT_STICKY
+
+    /**
+     * Starts the overlay engine from the entry point the plugin put in the
+     * service [intent], for starts where no config was saved.
+     */
+    private fun startEngineFromIntent(intent: Intent?) {
+        if (intent == null) return
+        val entryPoint = intent.getStringExtra(Constants.EXTRA_ENTRY_POINT) ?: return
+        if (intent.hasExtra(Constants.EXTRA_ENTRY_POINT_LIBRARY)) {
+            OverlayConfig.entryPointLibrary =
+                intent.getStringExtra(Constants.EXTRA_ENTRY_POINT_LIBRARY)
+        }
+        try {
+            engineManager.ensureEngine(entryPoint)
+        } catch (e: Exception) {
+            OverlayConfig.logE("startEngineFromIntent() failed: $e")
+            return
+        }
+        engineManager.cachedEngine()?.let(::attachPigeonTo)
+        configPersistence.persist(entryPoint)
+        if (FloatyChatheadsPlugin.activeInstance != null) engineManager.onMainAppConnected()
     }
 
     fun createWindow() {
@@ -288,62 +349,111 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
 
     /**
      * Removes the overlay window. When [stopService] is true the main app
-     * is notified that the chathead was dismissed, the foreground service
-     * is stopped and the overlay engine is destroyed. When false only the
-     * Pigeon bindings are released so the caller can recreate the window.
+     * is notified that the chathead was dismissed, the overlay gets
+     * onChatHeadClosed, the foreground service is stopped and the overlay
+     * engine is destroyed once the overlay answered. The saved config is
+     * cleared unless [keepConfig] is true. When [stopService] is false
+     * only the Pigeon bindings are released so the caller can recreate
+     * the window, and no closed event is sent. Safe to call repeatedly.
      */
-    fun closeWindow(stopService: Boolean) {
+    fun closeWindow(stopService: Boolean, keepConfig: Boolean = false) {
         OverlayConfig.logD(
             "closeWindow(stopService=$stopService) called. chatHeads=$chatHeads",
         )
+        val closedId = removeWindows()
+
+        if (!stopService) {
+            engineManager.cachedEngine()?.let {
+                FloatyOverlayHostApi.setUp(it.dartExecutor, null)
+            }
+            return
+        }
+        if (stopped) return
+
+        try {
+            FloatyChatheadsPlugin.activeInstance?.mainMessenger?.send(
+                mapOf(
+                    Constants.SYSTEM_ENVELOPE to Constants.CLOSED_PREFIX,
+                    Constants.CLOSED_PREFIX to mapOf("id" to closedId),
+                ),
+            )
+        } catch (_: Exception) { }
+
+        stopAndRelease(closedId, keepConfig)
+    }
+
+    /**
+     * Stops the service after a failed show without telling the main app
+     * that the chathead was closed.
+     */
+    fun abortShow() {
+        val closedId = removeWindows()
+        if (stopped) return
+        stopAndRelease(closedId, keepConfig = false)
+    }
+
+    /** Removes the overlay windows, if any, and returns the id of the top bubble. */
+    private fun removeWindows(): String {
         val closedId = chatHeads?.topChatHead?.id ?: "default"
         chatHeads?.content?.detachEngine()
         chatHeads?.let { ch ->
             ch.cleanup()
             windowManager?.let {
                 ch.removeAllViews()
-                it.removeView(ch)
+                try {
+                    it.removeView(ch)
+                } catch (_: Exception) { }
             }
         }
         chatHeads = null
         windowManager = null
+        return closedId
+    }
 
-        try {
-            overlayFlutterApi?.onChatHeadClosed(closedId) { }
-        } catch (_: Exception) { }
+    private fun stopAndRelease(closedId: String, keepConfig: Boolean) {
+        stopped = true
+        if (!keepConfig) configPersistence.clear()
 
-        if (stopService) {
-            try {
-                FloatyChatheadsPlugin.activeInstance?.mainMessenger?.send(
-                    mapOf(
-                        Constants.SYSTEM_ENVELOPE to Constants.CLOSED_PREFIX,
-                        Constants.CLOSED_PREFIX to mapOf("id" to closedId),
-                    ),
-                )
-            } catch (_: Exception) { }
-
-            configPersistence.clear()
-
-            @Suppress("DEPRECATION")
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                stopForeground(STOP_FOREGROUND_REMOVE)
-            } else {
-                stopForeground(true)
-            }
-            val notificationManager =
-                getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.cancel(Constants.NOTIFICATION_ID)
-            stopSelf()
-
-            try {
-                engineManager.destroyEngine()
-            } catch (_: Exception) { }
+        @Suppress("DEPRECATION")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE)
         } else {
-            val engine = FlutterEngineCache.getInstance()
-                .get(Constants.OVERLAY_ENGINE_CACHE_TAG)
-            if (engine != null) {
-                FloatyOverlayHostApi.setUp(engine.dartExecutor, null)
-            }
+            stopForeground(true)
+        }
+        val notificationManager =
+            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.cancel(Constants.NOTIFICATION_ID)
+        stopSelf()
+        if (instance === this) instance = null
+
+        releaseEngineAfterClose(closedId)
+    }
+
+    /**
+     * Sends onChatHeadClosed to the overlay and destroys its engine when
+     * the overlay answers or after [CLOSE_ACK_TIMEOUT_MS], whichever comes
+     * first, so the overlay's cleanup code gets a chance to run.
+     */
+    private fun releaseEngineAfterClose(closedId: String) {
+        val api = overlayFlutterApi
+        overlayFlutterApi = null
+        val release = engineManager.detachEngine()
+        val handler = Handler(Looper.getMainLooper())
+        val finish = Runnable {
+            handler.removeCallbacksAndMessages(null)
+            try {
+                release()
+            } catch (_: Exception) { }
+        }
+        if (api == null) {
+            finish.run()
+            return
+        }
+        handler.postDelayed(finish, CLOSE_ACK_TIMEOUT_MS)
+        try {
+            api.onChatHeadClosed(closedId) { handler.post(finish) }
+        } catch (_: Exception) {
+            finish.run()
         }
     }
 
@@ -517,12 +627,29 @@ class FloatyContentJobService : Service(), FloatyOverlayHostApi {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    /**
+     * Runs the same teardown as [closeWindow] when the service is destroyed
+     * without being closed first. Idempotent: windows already removed and
+     * an engine already released are skipped, and the shared engine is
+     * left alone when another service instance owns it.
+     */
     override fun onDestroy() {
         OverlayConfig.logD("onDestroy() called. instance=$instance")
+        removeWindows()
+        if (instance === this) {
+            instance = null
+            FloatyChatheadsPlugin.isServiceRunning = false
+            if (!stopped) {
+                stopped = true
+                overlayFlutterApi = null
+                try {
+                    engineManager.destroyEngine()
+                } catch (_: Exception) { }
+            }
+        }
         val notificationManager =
             getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.cancel(Constants.NOTIFICATION_ID)
-        instance = null
         super.onDestroy()
     }
 }

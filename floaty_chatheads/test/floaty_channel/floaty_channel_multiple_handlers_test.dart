@@ -1,5 +1,6 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
 import 'package:floaty_chatheads/src/floaty_channel.dart';
+import 'package:floaty_chatheads/src/proxy/proxy_request_ids.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/channel_test_messages.dart';
@@ -11,6 +12,7 @@ void main() {
     FloatyChatheads.dispose();
     FloatyOverlay.dispose();
     FloatyChannel.reset();
+    ProxyRequestIds.reset();
   });
 
   group('FloatyChannel', () {

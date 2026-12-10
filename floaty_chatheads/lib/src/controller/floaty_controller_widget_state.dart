@@ -21,6 +21,7 @@ final class _FloatyControllerWidgetState extends State<FloatyControllerWidget> {
 
   @override
   void dispose() {
+    if (_controller.isActive) unawaited(_controller.close());
     _controller.dispose();
     super.dispose();
   }

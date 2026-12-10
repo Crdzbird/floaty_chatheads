@@ -37,6 +37,12 @@ internal class OverlayEngineManager(private val context: Context) {
     var mainAppConnected: Boolean = false
         private set
 
+    /** Replies of messages forwarded to the current overlay engine. */
+    private var overlayReplies = PendingReplies()
+
+    /** True once the overlay proved it is listening and got the palette again. */
+    private var paletteConfirmed = false
+
     /**
      * Creates (or reuses) the overlay Flutter engine and sets up the
      * messenger relay.
@@ -47,6 +53,7 @@ internal class OverlayEngineManager(private val context: Context) {
             .get(Constants.OVERLAY_ENGINE_CACHE_TAG)
         if (existing != null && engineKey == key) {
             setupMessenger(existing)
+            paletteConfirmed = false
             sendPalette()
             return
         }
@@ -71,7 +78,42 @@ internal class OverlayEngineManager(private val context: Context) {
             .put(Constants.OVERLAY_ENGINE_CACHE_TAG, engine)
         engineKey = key
         setupMessenger(engine)
+        paletteConfirmed = false
         sendPalette()
+    }
+
+    /**
+     * Sends the palette again the first time the overlay shows it is
+     * listening, because the copy sent at engine start is dropped when
+     * the overlay registers its message handler late.
+     */
+    private fun onOverlayAlive() {
+        if (paletteConfirmed) return
+        paletteConfirmed = true
+        sendPalette()
+    }
+
+    /**
+     * Forwards a main app [message] to the overlay and answers [reply]
+     * exactly once: with the overlay's reply, or with null when there is
+     * no overlay or its engine is destroyed before it answers.
+     */
+    fun forwardToOverlay(message: Any?, reply: (Any?) -> Unit) {
+        val messenger = overlayMessenger
+        if (messenger == null) {
+            reply(null)
+            return
+        }
+        val replies = overlayReplies
+        val id = replies.add(reply)
+        try {
+            messenger.send(message) { answer ->
+                if (answer == Constants.PONG && replies === overlayReplies) onOverlayAlive()
+                replies.complete(id, answer)
+            }
+        } catch (_: Exception) {
+            replies.complete(id, null)
+        }
     }
 
     private fun sendPalette() {
@@ -89,34 +131,55 @@ internal class OverlayEngineManager(private val context: Context) {
      * Sets up the overlay-side BasicMessageChannel and relay.
      */
     fun setupMessenger(engine: FlutterEngine) {
-        overlayMessenger = BasicMessageChannel(
+        val channel = BasicMessageChannel<Any?>(
             engine.dartExecutor,
             Constants.MESSENGER_TAG,
             JSONMessageCodec.INSTANCE,
         )
-        overlayMessenger?.setMessageHandler { message, reply ->
+        overlayMessenger = channel
+        channel.setMessageHandler { message, reply ->
+            if (overlayMessenger === channel) onOverlayAlive()
             val plugin = FloatyChatheadsPlugin.activeInstance
             if (plugin != null && mainAppConnected) {
-                plugin.mainMessenger?.send(message, reply)
+                plugin.forwardToMain(message) { reply.reply(it) }
             } else {
                 reply.reply(null)
             }
         }
     }
 
-    /** Destroys the overlay engine and cleans up the messenger. */
-    fun destroyEngine() {
-        overlayMessenger?.setMessageHandler(null)
+    /**
+     * Removes the overlay engine from the cache so nothing reuses it and
+     * returns an action that destroys it. The action answers every reply
+     * still waiting on that engine with null and only runs once.
+     */
+    fun detachEngine(): () -> Unit {
+        val messenger = overlayMessenger
         overlayMessenger = null
+        engineKey = null
+        paletteConfirmed = false
+        val replies = overlayReplies
+        overlayReplies = PendingReplies()
 
-        val engine = FlutterEngineCache.getInstance()
-            .get(Constants.OVERLAY_ENGINE_CACHE_TAG)
+        val engine = cachedEngine()
         if (engine != null) {
             FlutterEngineCache.getInstance()
                 .remove(Constants.OVERLAY_ENGINE_CACHE_TAG)
-            engine.destroy()
         }
-        engineKey = null
+        var released = false
+        return {
+            if (!released) {
+                released = true
+                messenger?.setMessageHandler(null)
+                replies.completeAll(null)
+                engine?.destroy()
+            }
+        }
+    }
+
+    /** Destroys the overlay engine and cleans up the messenger. */
+    fun destroyEngine() {
+        detachEngine().invoke()
     }
 
     /** Returns the cached engine, if any. */

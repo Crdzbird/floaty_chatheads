@@ -78,7 +78,7 @@ final class FloatyProxyHost {
 
   /// Releases resources and unregisters the channel handler.
   void dispose() {
-    FloatyChannel.unregisterHandler(_prefix);
+    FloatyChannel.unregisterHandler(_prefix, _onMessage);
     _services.clear();
   }
 }

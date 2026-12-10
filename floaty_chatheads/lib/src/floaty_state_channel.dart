@@ -92,7 +92,7 @@ final class FloatyStateChannel<S> {
 
   /// Releases resources.
   Future<void> dispose() async {
-    FloatyChannel.unregisterHandler(_prefix);
+    FloatyChannel.unregisterHandler(_prefix, _onMessage);
     await _controller.close();
   }
 }

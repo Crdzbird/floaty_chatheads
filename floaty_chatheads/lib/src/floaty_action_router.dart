@@ -92,7 +92,7 @@ final class FloatyActionRouter {
 
   /// Releases resources and unregisters the channel handler.
   Future<void> dispose() async {
-    FloatyChannel.unregisterHandler(_prefix);
+    FloatyChannel.unregisterHandler(_prefix, _handlers.handle);
     await _queue.dispose();
     _handlers.clear();
   }

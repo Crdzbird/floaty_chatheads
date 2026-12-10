@@ -3,7 +3,7 @@ description: >
   Floating chathead plugin for Android & iOS with draggable bubbles, expandable
   content panels, theming, snap-to-edge physics, and bidirectional app-overlay
   messaging.
-version: 3.0.0
+version: 3.0.1
 homepage: https://github.com/crdzbird/floaty_chatheads
 repository: https://github.com/crdzbird/floaty_chatheads
 issue_tracker: https://github.com/crdzbird/floaty_chatheads/issues
@@ -27,9 +27,9 @@ flutter:
         default_package: floaty_chatheads_ios
 
 dependencies:
-  floaty_chatheads_android: ^3.0.0
-  floaty_chatheads_ios: ^3.0.0
-  floaty_chatheads_platform_interface: ^3.0.0
+  floaty_chatheads_android: ^3.0.1
+  floaty_chatheads_ios: ^3.0.1
+  floaty_chatheads_platform_interface: ^3.0.1
   flutter:
     sdk: flutter
   meta: ^1.11.0
@@ -38,6 +38,6 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   mocktail: ^1.0.5
-  pigeon: ^29.0.11
+  pigeon: ^30.0.4
   plugin_platform_interface: ^2.1.8
-  very_good_analysis: ^11.0.0
+  very_good_analysis: ^11.1.0

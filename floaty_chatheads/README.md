@@ -358,7 +358,7 @@ implementations differ due to OS-level constraints:
 | **Theming** | Badge, border, shadow, close tint, palette | Badge, border, shadow, palette |
 | **Size presets** | `compact`, `card`, `halfScreen`, `fullScreen` | `compact`, `card`, `halfScreen`, `fullScreen` |
 | **Debug inspector** | FPS, spring HUD, bounds, message log | `getDebugInfo()` |
-| **Accessibility** | Full TalkBack support | VoiceOver labels and screen changes |
+| **Accessibility** | Full TalkBack support | VoiceOver bubble label, badge value and panel contents |
 | **Dragging** | Spring physics touch handler | `UIPanGestureRecognizer` |
 | **Position persistence** | Supported | Supported (`UserDefaults`) |
 | **Foreground service** | Persists across app switches | N/A (app-level window) |
@@ -937,7 +937,12 @@ On iOS the overlay is a `UIWindow` at `windowLevel = .alert + 1`:
 - It stays visible while your app is in the foreground but **does not persist**
   when the app is backgrounded
 - Dragging uses `UIPanGestureRecognizer` with bounds clamping and a 0.2 s
-  settle animation
+  settle animation. The bubble drags only while collapsed, so the expanded
+  panel keeps every touch for its own scrolling and buttons
+- Tapping the collapsed bubble fires `FloatyOverlay.onTapped`, as on Android
+- Showing the bubble does not take keyboard focus from your app. The
+  overlay window becomes key only while expanded and hands focus back on
+  collapse and close
 - Default position: top-right corner, 16 pt from the right edge, 80 pt from
   the top
 
@@ -986,14 +991,15 @@ flutter run
 
 ## Test Suite & Coverage
 
-The plugin ships with **297 unit and widget tests** across all 4 packages:
+The plugin ships with **380 Dart tests** across all 4 packages, plus
+native unit tests for Android (JUnit) and iOS (XCTest):
 
 | Package | Tests | Status |
 |---|---|---|
-| `floaty_chatheads` | 262 | All passing |
-| `floaty_chatheads_platform_interface` | 34 | All passing |
-| `floaty_chatheads_android` | 1 | All passing |
-| **Total** | **297** | **All passing** |
+| `floaty_chatheads` | 329 | All passing |
+| `floaty_chatheads_platform_interface` | 47 | All passing |
+| `floaty_chatheads_android` | 2 Dart, 9 JVM | All passing |
+| `floaty_chatheads_ios` | 2 Dart, 6 XCTest | All passing |
 
 ### Coverage (handwritten code, excluding generated files)
 
@@ -1031,7 +1037,20 @@ flutter test --coverage
 
 # Platform interface
 cd floaty_chatheads_platform_interface && flutter test
+
+# Android JVM unit tests
+cd floaty_chatheads/example/android && ./gradlew :floaty_chatheads_android:testDebugUnitTest
+
+# iOS XCTest (RunnerTests in the example app)
+cd floaty_chatheads/example/ios && xcodebuild test -workspace Runner.xcworkspace -scheme Runner -destination 'platform=iOS Simulator,name=<simulator name>'
 ```
+
+### Latency benchmark
+
+`example/integration_test/perf_test.dart` measures show, message round
+trip, expand and collapse latency, and how many animated icon frames are
+sent. Results for each release are in
+[doc/benchmarks.md](doc/benchmarks.md).
 
 ---
 

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:floaty_chatheads/src/floaty_controller.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 import 'package:flutter/widgets.dart';

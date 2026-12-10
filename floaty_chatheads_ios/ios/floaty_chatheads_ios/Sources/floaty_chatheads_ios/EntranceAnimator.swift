@@ -13,12 +13,12 @@ enum EntranceAnimator {
         switch animation {
         case .none:
             window.alpha = 1
-            window.makeKeyAndVisible()
+            window.isHidden = false
 
         case .pop:
             window.transform = CGAffineTransform(scaleX: 0.01, y: 0.01)
             window.alpha = 1
-            window.makeKeyAndVisible()
+            window.isHidden = false
             UIView.animate(
                 withDuration: 0.5,
                 delay: 0,
@@ -33,7 +33,7 @@ enum EntranceAnimator {
             let targetX = window.frame.origin.x
             window.frame.origin.x = screenWidth + window.frame.width
             window.alpha = 1
-            window.makeKeyAndVisible()
+            window.isHidden = false
             UIView.animate(
                 withDuration: 0.5,
                 delay: 0,
@@ -46,7 +46,7 @@ enum EntranceAnimator {
 
         case .fade:
             window.alpha = 0
-            window.makeKeyAndVisible()
+            window.isHidden = false
             UIView.animate(withDuration: 0.25) { window.alpha = 1 }
         }
     }

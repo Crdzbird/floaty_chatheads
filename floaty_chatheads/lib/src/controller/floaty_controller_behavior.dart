@@ -4,6 +4,7 @@ part of '../floaty_controller.dart';
 base mixin _FloatyControllerBehavior on _FloatyControllerOptions {
   bool _isActive = false;
   StreamSubscription<Object?>? _dataSub;
+  StreamSubscription<String>? _closedSub;
 
   /// Whether the chathead is currently visible.
   bool get isActive => _isActive;
@@ -17,7 +18,7 @@ base mixin _FloatyControllerBehavior on _FloatyControllerOptions {
         entryPointLibrary: entryPointLibrary,
         contentWidth: contentWidth,
         contentHeight: contentHeight,
-        size: sizePreset,
+        size: sizePreset ?? ContentSizePreset.card,
         theme: theme,
         flag: flag,
         enableDrag: enableDrag,
@@ -31,6 +32,7 @@ base mixin _FloatyControllerBehavior on _FloatyControllerOptions {
         snap: snap,
       );
       _isActive = shown;
+      if (shown) _closedSub ??= FloatyChatheads.onClosed.listen(_onClosed);
       final listener = onData;
       if (shown && listener != null) {
         _dataSub ??= FloatyChatheads.onData.listen(listener);
@@ -61,14 +63,20 @@ base mixin _FloatyControllerBehavior on _FloatyControllerOptions {
     return false;
   }
 
+  void _onClosed(String _) {
+    _isActive = false;
+    notifyListeners();
+  }
+
   /// Sends data to the overlay isolate.
   Future<void> sendData(Object? data) => FloatyChatheads.shareData(data);
 
   @override
   void dispose() {
     unawaited(_dataSub?.cancel());
+    unawaited(_closedSub?.cancel());
     _dataSub = null;
-    FloatyChatheads.dispose();
+    _closedSub = null;
     super.dispose();
   }
 }

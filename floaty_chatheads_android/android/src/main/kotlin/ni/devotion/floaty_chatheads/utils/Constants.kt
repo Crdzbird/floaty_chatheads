@@ -39,4 +39,11 @@ object Constants {
     const val SYSTEM_ENVELOPE = "__floaty__"
     const val THEME_PREFIX = "_floaty_theme"
     const val CLOSED_PREFIX = "_floaty_closed"
+
+    /** Reply the overlay isolate sends to a readiness ping once it is listening. */
+    const val PONG = "_floaty_pong"
+
+    /** Service Intent extras that let the service start the overlay engine itself. */
+    const val EXTRA_ENTRY_POINT = "ni.devotion.floaty_chatheads.extra.ENTRY_POINT"
+    const val EXTRA_ENTRY_POINT_LIBRARY = "ni.devotion.floaty_chatheads.extra.ENTRY_POINT_LIBRARY"
 }

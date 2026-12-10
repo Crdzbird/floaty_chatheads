@@ -39,16 +39,45 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
     /// with the same key reuses the engine instead of cold-starting one.
     private var overlayEntryKey: String?
 
+    /// Host app window that was key before the expanded panel took key
+    /// focus, so collapse and close can hand it back.
+    private weak var previousKeyWindow: UIWindow?
+
+    /// Palette message re-sent once the overlay proves it is listening.
+    private var pendingPalette: [String: Any]?
+
+    /// Replies of main app messages forwarded to the overlay that have
+    /// not been answered yet, keyed by a forward token.
+    private var pendingReplies: [Int: FlutterReply] = [:]
+
+    /// Overlay engines waiting for `onChatHeadClosed` before shutdown.
+    private var closingEngines: [Int: FlutterEngine] = [:]
+    private var nextToken = 0
+
     private static let messengerChannelName = "ni.devotion.floaty_head/messenger"
+    private static let pongMessage = "_floaty_pong"
     private static let positionXKey = "floaty_chatheads_x"
     private static let positionYKey = "floaty_chatheads_y"
     private static let panelGap: CGFloat = 8
+    private static let engineCloseTimeout: TimeInterval = 0.5
+
+    /// Set while the host app's plugins are registered on the overlay
+    /// engine, so that registration does not create a second plugin.
+    private static var registeringOverlayPlugins = false
+    private static weak var mainInstance: FloatyChatheadsPlugin?
 
     /// Registers the plugin. It is `nonisolated` to satisfy FlutterPlugin's
     /// static registration requirement; instance methods are @MainActor-isolated.
     nonisolated public static func register(with registrar: FlutterPluginRegistrar) {
         MainActor.assumeIsolated {
+            if registeringOverlayPlugins {
+                if let main = mainInstance {
+                    FloatyHostApiSetup.setUp(binaryMessenger: registrar.messenger(), api: main)
+                }
+                return
+            }
             let instance = FloatyChatheadsPlugin()
+            mainInstance = instance
             FloatyHostApiSetup.setUp(binaryMessenger: registrar.messenger(), api: instance)
 
             instance.mainMessenger = FlutterBasicMessageChannel(
@@ -58,14 +87,58 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
             )
             instance.mainMessenger?.setMessageHandler { [weak instance] message, reply in
                 MainActor.assumeIsolated {
-                    guard let overlay = instance?.overlayMessenger else {
+                    guard let instance else {
                         reply(nil)
                         return
                     }
-                    overlay.sendMessage(message, reply: reply)
+                    instance.forwardToOverlay(message, reply: reply)
                 }
             }
         }
+    }
+
+    /// Forwards a main app message to the overlay. The reply is always
+    /// called exactly once, with `nil` when the overlay is gone.
+    private func forwardToOverlay(_ message: Any?, reply: @escaping FlutterReply) {
+        guard let overlay = overlayMessenger else {
+            reply(nil)
+            return
+        }
+        let token = nextToken
+        nextToken += 1
+        pendingReplies[token] = reply
+        overlay.sendMessage(message) { [weak self] response in
+            nonisolated(unsafe) let value = response
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.completeReply(token: token, response: value)
+            }
+        }
+    }
+
+    private func completeReply(token: Int, response: Any?) {
+        guard let reply = pendingReplies.removeValue(forKey: token) else { return }
+        if response as? String == Self.pongMessage {
+            resendPalette()
+        }
+        reply(response)
+    }
+
+    private func failPendingReplies() {
+        let replies = Array(pendingReplies.values)
+        pendingReplies.removeAll()
+        replies.forEach { $0(nil) }
+    }
+
+    private func resendPalette() {
+        guard let palette = pendingPalette else { return }
+        pendingPalette = nil
+        overlayMessenger?.sendMessage(palette, reply: nil)
+    }
+
+    private func debugLog(_ message: String) {
+        guard currentDebugMode else { return }
+        print("[floaty_chatheads] \(message)")
     }
 
     func checkPermission() throws -> Bool {
@@ -147,12 +220,7 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
     func updateFlag(flagIndex: Int64) throws {
         guard let window = overlayWindow,
               let flag = OverlayFlagMessage(rawValue: Int(flagIndex)) else { return }
-        switch flag {
-        case .clickThrough:
-            window.isUserInteractionEnabled = false
-        case .focusPointer, .defaultFlag:
-            window.isUserInteractionEnabled = true
-        }
+        applyFlag(flag, to: window)
     }
 
     func closeOverlay() throws {
@@ -237,17 +305,21 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
         )
         overlayMessenger?.setMessageHandler { [weak self] message, reply in
             MainActor.assumeIsolated {
-                guard let main = self?.mainMessenger else {
+                guard let self, let main = self.mainMessenger else {
                     reply(nil)
                     return
                 }
-                main.sendMessage(message, reply: reply)
+                self.resendPalette()
+                nonisolated(unsafe) let forward = reply
+                main.sendMessage(message) { response in forward(response) }
             }
         }
 
+        pendingPalette = nil
         if let palette = config.theme?.overlayPalette {
             let paletteDict: [String: Any] = ["__floaty__": "_floaty_theme", "_floaty_theme": palette]
             overlayMessenger?.sendMessage(paletteDict, reply: nil)
+            pendingPalette = paletteDict
         }
 
         let screenBounds = self.screenBounds
@@ -260,7 +332,7 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
             x = savedX
             y = savedY
         } else {
-            x = screenBounds.width - contentSize.width - CGFloat(currentSnapMargin)
+            x = screenBounds.width - bubbleSize.width - CGFloat(currentSnapMargin)
             y = 80
         }
 
@@ -273,7 +345,7 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
             window = UIWindow()
         }
 
-        window.frame = CGRect(x: x, y: y, width: contentSize.width, height: contentSize.height)
+        window.frame = CGRect(x: x, y: y, width: bubbleSize.width, height: bubbleSize.height)
         window.windowLevel = .alert + 1
         window.rootViewController = flutterVC
         window.backgroundColor = .clear
@@ -284,16 +356,29 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
 
         if config.enableDrag {
             let pan = UIPanGestureRecognizer(target: self, action: #selector(handlePan(_:)))
+            pan.delegate = self
             window.addGestureRecognizer(pan)
         }
 
+        let tap = UITapGestureRecognizer(target: self, action: #selector(handleTap(_:)))
+        tap.cancelsTouchesInView = false
+        tap.delaysTouchesEnded = false
+        tap.delegate = self
+        window.addGestureRecognizer(tap)
+
         window.isAccessibilityElement = true
-        window.accessibilityLabel = "Chat bubble"
+        window.accessibilityLabel = NSLocalizedString(
+            "Chat bubble",
+            comment: "Accessibility label of the collapsed chathead bubble",
+        )
         window.accessibilityTraits = .button
+
+        applyFlag(config.flag, to: window)
 
         overlayWindow = window
         isOverlayActive = true
 
+        badge.resetColors()
         if let theme = config.theme {
             if let bg = theme.badgeColor { badge.backgroundColor = UIColor(argb: bg) }
             if let tc = theme.badgeTextColor { badge.textColor = UIColor(argb: tc) }
@@ -305,7 +390,36 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
             animation: config.entranceAnimation,
             screenWidth: screenBounds.width,
         )
+        debugLog("show entryPoint=\(config.entryPoint) flag=\(config.flag)")
         return true
+    }
+
+    private func applyFlag(_ flag: OverlayFlagMessage, to window: UIWindow) {
+        switch flag {
+        case .clickThrough:
+            window.isUserInteractionEnabled = false
+        case .focusPointer, .defaultFlag:
+            window.isUserInteractionEnabled = true
+        }
+    }
+
+    /// Makes the overlay window key so the expanded panel can take text
+    /// input, remembering the host app window that held key focus.
+    private func takeKeyFocus(_ window: UIWindow) {
+        guard !window.isKeyWindow else { return }
+        previousKeyWindow = window.windowScene?.windows.first { $0.isKeyWindow }
+        window.makeKey()
+    }
+
+    /// Hands key focus back to the host app window that held it before
+    /// the panel expanded.
+    private func returnKeyFocus(from window: UIWindow?) {
+        let previous = previousKeyWindow
+        previousKeyWindow = nil
+        guard let window, window.isKeyWindow else { return }
+        window.endEditing(true)
+        let target = previous ?? window.windowScene?.windows.first { $0 !== window && !$0.isHidden }
+        target?.makeKey()
     }
 
     /// Starts a new overlay engine and registers the host app's plugins on
@@ -326,16 +440,39 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
         guard let registrant = NSClassFromString("GeneratedPluginRegistrant") else { return }
         let registrantClass = registrant as AnyObject
         guard registrantClass.responds(to: selector) else { return }
+        Self.registeringOverlayPlugins = true
+        defer { Self.registeringOverlayPlugins = false }
         _ = registrantClass.perform(selector, with: engine)
     }
 
-    /// Closes the overlay for good: removes the window, shuts the engine
-    /// down, and reports the close to the main app when one was showing.
+    /// Closes the overlay for good: tells the overlay it is closing,
+    /// removes the window, shuts the engine down once the overlay has
+    /// answered (or after a short timeout), and reports the close to the
+    /// main app when one was showing.
     private func destroyOverlayWindow() {
         let wasActive = isOverlayActive
         let closedId = currentChatHeadId
+        debugLog("close id=\(closedId)")
+        if let engine = overlayEngine {
+            let token = nextToken
+            nextToken += 1
+            closingEngines[token] = engine
+            overlayFlutterApi?.onChatHeadClosed(id: closedId) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.finishClosing(token)
+                }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.engineCloseTimeout) { [weak self] in
+                MainActor.assumeIsolated {
+                    guard let self else { return }
+                    self.finishClosing(token)
+                }
+            }
+        }
+        badge.setCount(0)
         tearDownWindow()
-        destroyEngine()
+        detachEngine()
         guard wasActive else { return }
         mainMessenger?.sendMessage([
             "__floaty__": "_floaty_closed",
@@ -343,8 +480,16 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
         ])
     }
 
+    /// Destroys a closing overlay engine. Safe to call more than once.
+    private func finishClosing(_ token: Int) {
+        guard let engine = closingEngines.removeValue(forKey: token) else { return }
+        engine.destroyContext()
+        debugLog("overlay engine destroyed")
+    }
+
     /// Removes the overlay window but keeps the engine running.
     private func tearDownWindow() {
+        returnKeyFocus(from: overlayWindow)
         badge.remove()
         overlayWindow?.isHidden = true
         overlayWindow?.rootViewController = nil
@@ -355,12 +500,22 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
     }
 
     private func destroyEngine() {
+        detachEngine()?.destroyContext()
+    }
+
+    /// Drops every reference to the overlay engine without destroying
+    /// it, answering in-flight forwarded messages with `nil`.
+    @discardableResult
+    private func detachEngine() -> FlutterEngine? {
+        let engine = overlayEngine
         overlayMessenger?.setMessageHandler(nil)
         overlayMessenger = nil
         overlayFlutterApi = nil
-        overlayEngine?.destroyContext()
         overlayEngine = nil
         overlayEntryKey = nil
+        pendingPalette = nil
+        failPendingReplies()
+        return engine
     }
 
     private func snapToEdge(window: UIWindow) {
@@ -426,6 +581,9 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
     private func performExpand() {
         guard let window = overlayWindow, !isExpanded else { return }
         isExpanded = true
+        debugLog("expand")
+        window.isAccessibilityElement = false
+        takeKeyFocus(window)
 
         let bubbleFrame = CGRect(origin: window.frame.origin, size: bubbleSize)
         collapsedOrigin = window.frame.origin
@@ -445,6 +603,9 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
     private func performCollapse() {
         guard let window = overlayWindow, isExpanded else { return }
         isExpanded = false
+        debugLog("collapse")
+        returnKeyFocus(from: window)
+        window.isAccessibilityElement = true
 
         let origin = collapsedOrigin ?? window.frame.origin
         collapsedOrigin = nil
@@ -514,6 +675,27 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
         default:
             break
         }
+    }
+
+    @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
+        guard !isExpanded, gesture.state == .ended else { return }
+        overlayFlutterApi?.onChatHeadTapped(id: currentChatHeadId) { _ in }
+    }
+}
+
+extension FloatyChatheadsPlugin: UIGestureRecognizerDelegate {
+    /// The bubble's drag and tap recognizers only run while collapsed, so
+    /// the expanded panel receives every touch.
+    public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        return !isExpanded
+    }
+
+    /// Withholds touches from the bubble's recognizers while expanded.
+    public func gestureRecognizer(
+        _ gestureRecognizer: UIGestureRecognizer,
+        shouldReceive touch: UITouch
+    ) -> Bool {
+        return !isExpanded
     }
 }
 

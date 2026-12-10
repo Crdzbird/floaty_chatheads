@@ -3,7 +3,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'floaty_chatheads_ios'
-  s.version          = '3.0.0'
+  s.version          = '3.0.1'
   s.summary          = 'An iOS implementation of the floaty_chatheads plugin.'
   s.description      = <<-DESC
   An iOS implementation of the floaty_chatheads plugin.
@@ -19,5 +19,5 @@ Pod::Spec.new do |s|
   s.dependency 'Flutter'
   s.platform = :ios, '15.0'
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
-  s.swift_version = '6.1'
+  s.swift_version = '6.0'
 end

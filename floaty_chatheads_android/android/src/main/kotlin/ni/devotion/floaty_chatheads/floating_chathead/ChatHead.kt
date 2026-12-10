@@ -270,9 +270,18 @@ class ChatHead(var chatHeads: ChatHeads, val id: String = "default", var iconBit
         }
     }
 
+    /** Sends a bubble pulled out of the expanded row back to its slot. */
+    private fun returnToRow() {
+        springX.endValue = chatHeads.expandedRowX(chatHeads.chatHeads.indexOf(this), width)
+        springY.endValue = chatHeads.expandedRowY()
+        if (isActive) {
+            chatHeads.content.showContent()
+        }
+    }
+
     override fun onTouch(v: View?, event: MotionEvent?): Boolean {
         val currentChatHead = chatHeads.chatHeads.find { it == v }!!
-        when (event!!.action) {
+        when (event!!.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 initialX = x
                 initialY = y
@@ -292,12 +301,14 @@ class ChatHead(var chatHeads: ChatHeads, val id: String = "default", var iconBit
                         chatHeads.changeContent()
                     }
                 } else {
-                    springX.endValue = chatHeads.expandedRowX(chatHeads.chatHeads.indexOf(this), width)
-                    springY.endValue = chatHeads.expandedRowY()
-                    if (isActive) {
-                        chatHeads.content.showContent()
-                    }
+                    returnToRow()
                 }
+                scaleX = 1f
+                scaleY = 1f
+                moving = false
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                if (moving) returnToRow()
                 scaleX = 1f
                 scaleY = 1f
                 moving = false

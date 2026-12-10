@@ -5,14 +5,11 @@ import 'package:floaty_chatheads/src/floaty_connection_state.dart';
 import 'package:floaty_chatheads/src/proxy/floaty_proxy_disconnected_exception.dart';
 import 'package:floaty_chatheads/src/proxy/floaty_proxy_error_exception.dart';
 import 'package:floaty_chatheads/src/proxy/floaty_proxy_timeout_exception.dart';
+import 'package:floaty_chatheads/src/proxy/proxy_request_ids.dart';
 
-/// Overlay-side proxy client that calls services on the main app, e.g.
-/// `await FloatyProxyClient().call('location', 'getCurrentPosition')`.
-///
-/// Throws [FloatyProxyDisconnectedException] when the main app is not
-/// connected (unless a `fallback` is given), [FloatyProxyTimeoutException]
-/// when the call takes longer than [timeout], and
-/// [FloatyProxyErrorException] when the host handler threw.
+/// Overlay-side client that calls main-app services. Throws
+/// [FloatyProxyDisconnectedException], [FloatyProxyTimeoutException] or
+/// [FloatyProxyErrorException]; see [call].
 final class FloatyProxyClient {
   /// Creates a client whose calls time out after [timeout].
   factory FloatyProxyClient({Duration timeout}) = FloatyProxyClient._;
@@ -29,7 +26,6 @@ final class FloatyProxyClient {
 
   final Map<String, Completer<Object?>> _pending = {};
   final Map<String, Timer> _timers = {};
-  int _nextId = 0;
 
   /// Calls [method] of [service] on the main app and returns its result.
   ///
@@ -45,7 +41,7 @@ final class FloatyProxyClient {
       if (fallback != null) return fallback();
       throw FloatyProxyDisconnectedException(service, method);
     }
-    final id = '${_nextId++}';
+    final id = ProxyRequestIds.next();
     final completer = Completer<Object?>();
     _pending[id] = completer;
     _timers[id] = Timer(timeout, () {
@@ -61,11 +57,13 @@ final class FloatyProxyClient {
       'method': method,
       'params': params,
     });
-    final results = await Future.wait<Object?>([
-      completer.future,
-      sent,
-    ], eagerError: true);
-    return results.first;
+    unawaited(sent.catchError((Object e, StackTrace s) => _abort(id, e, s)));
+    return await completer.future;
+  }
+
+  void _abort(String id, Object error, StackTrace stack) {
+    _timers.remove(id)?.cancel();
+    _pending.remove(id)?.completeError(error, stack);
   }
 
   void _onMessage(Map<String, dynamic> envelope) {
@@ -85,7 +83,7 @@ final class FloatyProxyClient {
 
   /// Releases resources and cancels all pending requests.
   void dispose() {
-    FloatyChannel.unregisterHandler(_prefix);
+    FloatyChannel.unregisterHandler(_prefix, _onMessage);
     _timers.values.forEach(_cancel);
     _timers.clear();
     _pending.values.where((c) => !c.isCompleted).forEach(_fail);

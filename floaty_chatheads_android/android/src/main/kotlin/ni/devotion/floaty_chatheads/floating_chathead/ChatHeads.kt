@@ -35,9 +35,13 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
         private const val HIDE_DELAY_MS = 300L
         private const val EXPAND_CONTENT_DELAY_MS = 200L
 
-        /** Horizontal velocity beyond which a release is treated as a fling. */
+        /** Units passed to [VelocityTracker.computeCurrentVelocity]: px per second. */
+        private const val VELOCITY_UNITS_PX_PER_SECOND = 1000
+        /** Factor from px per second to the velocity scale the springs were tuned with. */
+        private const val SPRING_VELOCITY_SCALE = 2.0
+        /** Scaled horizontal velocity beyond which a release is a fling. */
         private const val FLING_VELOCITY_THRESHOLD = 3500.0
-        /** Vertical velocity above which the bubble keeps its Y momentum on snap. */
+        /** Scaled vertical velocity above which the bubble keeps its Y momentum on snap. */
         private const val DIRECTIONAL_SNAP_VELOCITY = 20.0
         /** Hard clamp applied to Y velocity when the bubble leaves the screen. */
         private const val EDGE_Y_VELOCITY_CLAMP = 3000.0
@@ -72,6 +76,7 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
      *  so an AUTO anchor cannot flip-flop mid-animation. */
     private var effectiveAnchor = PanelAnchor.BELOW
     private var velocityTracker: VelocityTracker? = null
+    private val windowOrigin = IntArray(2)
     private val bubbleWindow = BubbleWindow(this)
     var topChatHead: ChatHead? = null
     var content = FlutterContentPanel(context)
@@ -91,7 +96,7 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
     private var debugOverlayView: DebugOverlayView? = null
 
     init {
-        context.setTheme(com.google.android.material.R.style.Theme_MaterialComponents_Light)
+        context.setTheme(android.R.style.Theme_DeviceDefault_Light_NoActionBar)
         params.gravity = Gravity.START or Gravity.TOP
         params.dimAmount = 0.7f
         FloatyContentJobService.instance?.windowManager?.addView(bubbleWindow, bubbleWindow.params)
@@ -551,7 +556,7 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
             if (abs(chatHead.springY.velocity) > SOFT_Y_VELOCITY_CLAMP) {
                 if (chatHead.springY.currentValue < 0) {
                     chatHead.springY.velocity = -SOFT_Y_VELOCITY_CLAMP
-                } else if (chatHead.springY.currentValue > metrics.heightPixels) {
+                } else if (chatHead.springY.currentValue > overlayHeightPx()) {
                     chatHead.springY.velocity = SOFT_Y_VELOCITY_CLAMP
                 }
             }
@@ -574,9 +579,10 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
                     }
                 } else if (spring === chatHead.springY) {
                     val yPosition = chatHead.springY.currentValue
-                    if (yPosition + chatHead.height > metrics.heightPixels && chatHead.springY.velocity > 0) {
+                    val bottom = overlayHeightPx()
+                    if (yPosition + chatHead.height > bottom && chatHead.springY.velocity > 0) {
                         chatHead.springY.springConfig = SpringConfigs.NOT_DRAGGING
-                        chatHead.springY.endValue = metrics.heightPixels - chatHead.height.toDouble() -
+                        chatHead.springY.endValue = bottom - chatHead.height.toDouble() -
                                 WindowManagerHelper.dpToPx(25f)
                     } else if (yPosition < 0 && chatHead.springY.velocity < 0) {
                         chatHead.springY.springConfig = SpringConfigs.NOT_DRAGGING
@@ -596,10 +602,45 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
         screenEvent.recycle()
     }
 
+    /**
+     * Cancels a drag without a fling: restores the scale and spring
+     * configs, hides the close target and snaps the bubble to an edge.
+     */
+    private fun cancelDrag() {
+        val top = topChatHead ?: return
+        val wasDragging = moving
+        moving = false
+        captured = false
+        velocityTracker?.recycle()
+        velocityTracker = null
+        close.springScale.endValue = 0.0
+        close.hide()
+        top.scaleX = 1f
+        top.scaleY = 1f
+        top.springX.springConfig = SpringConfigs.NOT_DRAGGING
+        top.springY.springConfig = SpringConfigs.NOT_DRAGGING
+        if (!wasDragging || toggled) return
+        wasMoving = true
+        val (snapX, snapRight) = ChatHeadSnapResolver.resolve(top.springX.currentValue, top.width)
+        top.springX.endValue = snapX
+        top.springY.endValue = top.y.toDouble()
+        isOnRight = snapRight
+        positionStore.save(snapX, top.y.toDouble(), isOnRight)
+        FloatyContentJobService.instance?.notifyChatHeadDragEnd(
+            top.id,
+            top.springX.currentValue,
+            top.springY.currentValue,
+        )
+    }
+
     override fun onTouch(v: View?, event: MotionEvent?): Boolean {
         val metrics = WindowManagerHelper.getScreenSize()
         if (topChatHead == null) return true
-        when (event!!.action) {
+        if (event == null) return true
+        getLocationOnScreen(windowOrigin)
+        val touchX = event.rawX - windowOrigin[0]
+        val touchY = event.rawY - windowOrigin[1]
+        when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 topChatHead?.let {
                     initialX = it.springX.currentValue.toFloat()
@@ -609,7 +650,6 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
                     wasMoving = false
                     collapsing = false
                     blockAnim = false
-                    close.show()
                     it.scaleX = 0.9f
                     it.scaleY = 0.9f
                     it.springX.springConfig = SpringConfigs.DRAGGING
@@ -642,8 +682,10 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
                 } else if (!toggled) {
                     moving = false
                     val vt = velocityTracker ?: return true
-                    var xVelocity = vt.xVelocity.toDouble()
-                    val yVelocity = vt.yVelocity.toDouble()
+                    trackVelocity(event)
+                    vt.computeCurrentVelocity(VELOCITY_UNITS_PX_PER_SECOND)
+                    var xVelocity = vt.xVelocity * SPRING_VELOCITY_SCALE
+                    val yVelocity = vt.yVelocity * SPRING_VELOCITY_SCALE
                     var maxVelocityX = 0.0
                     vt.recycle()
                     velocityTracker = null
@@ -697,9 +739,11 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
                 topChatHead!!.scaleX = 1f
                 topChatHead!!.scaleY = 1f
             }
+            MotionEvent.ACTION_CANCEL -> cancelDrag()
             MotionEvent.ACTION_MOVE -> {
                 if (distance(initialTouchX, event.rawX, initialTouchY, event.rawY) > CHAT_HEAD_DRAG_TOLERANCE.pow(2)) {
                     if (!moving) {
+                        close.show()
                         announceForAccessibility("Dragging chat bubble")
                         FloatyContentJobService.instance?.notifyChatHeadDragStart(
                             topChatHead?.id ?: "default",
@@ -711,9 +755,11 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
                 }
                 trackVelocity(event)
                 if (moving) {
-                    close.springX.endValue = (metrics.widthPixels / 2) + (((event.rawX + topChatHead!!.width / 2) / 7) - metrics.widthPixels / 2 / 7) - close.width.toDouble() / 2
-                    close.springY.endValue = (metrics.heightPixels - CLOSE_SIZE) + max(((event.rawY + close.height / 2) / 10) - metrics.heightPixels / 10, -WindowManagerHelper.dpToPx(30f).toFloat()) - WindowManagerHelper.dpToPx(60f).toDouble()
-                    if (distance(close.x + close.width / 2, event.rawX, close.y + close.height / 2, event.rawY) < CLOSE_CAPTURE_DISTANCE * CLOSE_CAPTURE_DISTANCE) {
+                    val overlayWidth = overlayWidthPx()
+                    val overlayHeight = overlayHeightPx()
+                    close.springX.endValue = (overlayWidth / 2) + (((touchX + topChatHead!!.width / 2) / 7) - overlayWidth / 2 / 7) - close.width.toDouble() / 2
+                    close.springY.endValue = (overlayHeight - CLOSE_SIZE) + max(((touchY + close.height / 2) / 10) - overlayHeight / 10, -WindowManagerHelper.dpToPx(30f).toFloat()) - WindowManagerHelper.dpToPx(60f).toDouble()
+                    if (distance(close.x + close.width / 2, touchX, close.y + close.height / 2, touchY) < CLOSE_CAPTURE_DISTANCE * CLOSE_CAPTURE_DISTANCE) {
                         topChatHead!!.springX.springConfig = SpringConfigs.CAPTURING
                         topChatHead!!.springY.springConfig = SpringConfigs.CAPTURING
                         close.springScale.endValue = CLOSE_ADDITIONAL_SIZE.toDouble()
@@ -732,7 +778,6 @@ class ChatHeads(context: Context) : View.OnTouchListener, FrameLayout(context) {
                         topChatHead!!.springY.springConfig = SpringConfigs.DRAGGING
                         topChatHead!!.springX.currentValue = initialX + (event.rawX - initialTouchX).toDouble()
                         topChatHead!!.springY.currentValue = initialY + (event.rawY - initialTouchY).toDouble()
-                        velocityTracker?.computeCurrentVelocity(2000)
                     }
                 }
             }

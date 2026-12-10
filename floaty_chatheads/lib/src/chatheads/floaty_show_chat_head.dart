@@ -1,4 +1,5 @@
 import 'package:floaty_chatheads/src/animated_widget_icon.dart';
+import 'package:floaty_chatheads/src/chatheads/floaty_closed_events.dart';
 import 'package:floaty_chatheads/src/chatheads/floaty_icon_animation.dart';
 import 'package:floaty_chatheads/src/chatheads/floaty_icon_resolver.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
@@ -40,6 +41,7 @@ final class FloatyShowChatHead {
   }) async {
     final platform = FloatyChatheadsPlatform.instance;
     FloatyIconAnimation.dispose();
+    FloatyClosedEvents.attach();
     final effectiveAssets = !platform.supportsNativeIcons
         ? assets
         : await FloatyIconResolver.resolve(

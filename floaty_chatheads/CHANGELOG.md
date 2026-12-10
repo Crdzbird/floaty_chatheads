@@ -1,5 +1,47 @@
 # Changelog
 
+## 3.0.1
+
+Bug-fix release. No public API changes. Measured on an Android API 24
+emulator (profile) and an iPhone 18 Pro simulator (debug); see
+`doc/benchmarks.md`.
+
+### Fixes
+
+- An animated icon now stops as soon as the overlay closes from the native
+  side (drag to close, `FloatyOverlay.closeOverlay`), even when nothing
+  listens to `onClosed`. In 3.0.0 it kept rendering and sending about 24
+  frames per second for the rest of the session.
+- `Floaty.send` no longer hangs forever when the overlay closes while it
+  handles the message. Both native relays now always answer.
+- Internal messages for a handler that was disposed are dropped instead of
+  showing up on `Floaty.onData` and `FloatyOverlay.onData`.
+- Disposing a `FloatyStateChannel`, `FloatyActionRouter`,
+  `FloatyProxyHost` or `FloatyProxyClient` removes only its own handler,
+  so a newer instance on the same channel keeps working. Creating a second
+  instance logs a debug warning, since only one receives messages.
+- Proxy request ids are unique across `FloatyProxyClient` instances, so a
+  reply can never complete another client's call. A failed send now fails
+  the call at once instead of after the timeout.
+- `FloatyController` follows native closes in `isActive` (so `toggle`
+  shows again after a drag to close), no longer clears every `onClosed`
+  listener in the app on `dispose`, and defaults to the `card` size like
+  `Floaty.show`. `FloatyControllerWidget` closes the chathead when it is
+  unmounted, as documented.
+- Overlay actions queued while the main app is away leave the queue only
+  once they are sent; a failed send keeps them for the next reconnect.
+- `FloatyPermissionGate` runs one check at a time, polls only while the
+  app is in the foreground, and calls `onPermissionDenied` once.
+- Android and iOS fixes ship in `floaty_chatheads_android` 3.0.1 and
+  `floaty_chatheads_ios` 3.0.1; see their changelogs.
+
+### Tooling
+
+- Pigeon 30.0.4 and very_good_analysis 11.1.0.
+- New profile-mode latency benchmark in
+  `example/integration_test/perf_test.dart`.
+- The example app uses flutter_map 8.4 and geolocator 14.2.
+
 ## 3.0.0
 
 > **Breaking release.** Minimum Flutter 3.44 / Dart 3.12, iOS 15, Android

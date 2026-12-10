@@ -44,7 +44,7 @@ void main() {
         },
       });
 
-      expect(rawReceived, hasLength(1));
+      expect(rawReceived, isEmpty);
     });
 
     test('dispatch sends correctly formatted envelope', () async {

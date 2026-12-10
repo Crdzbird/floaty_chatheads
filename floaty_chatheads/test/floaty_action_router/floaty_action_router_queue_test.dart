@@ -68,6 +68,7 @@ void main() {
         '__floaty__': '_floaty_connection',
         '_floaty_connection': {'connected': true},
       });
+      await pumpEventQueue();
 
       expect(router.queueLength, 0);
     });

@@ -31,7 +31,7 @@ void main() {
         },
       });
 
-      expect(rawReceived, hasLength(1));
+      expect(rawReceived, isEmpty);
       expect(channel.state.count, 0);
     });
 

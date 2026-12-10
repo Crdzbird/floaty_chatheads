@@ -41,11 +41,12 @@ final class FloatyPermissionGate extends StatefulWidget {
   /// Called once when permission is first detected as granted.
   final VoidCallback? onPermissionGranted;
 
-  /// Called when permission is checked and found not granted.
+  /// Called once when permission is first found not granted.
   final VoidCallback? onPermissionDenied;
 
-  /// How often to re-check permission while showing [fallback]. Defaults
-  /// to 1 second; polling stops once permission is granted.
+  /// How often to re-check permission while showing [fallback] and the
+  /// app is in the foreground. Defaults to 1 second; polling stops once
+  /// permission is granted.
   final Duration checkInterval;
 
   @override

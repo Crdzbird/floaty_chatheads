@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.1
+
+- Version aligned with the other floaty_chatheads packages.
+- very_good_analysis 11.1.0.
+
 ## 3.0.0
 
 > **Breaking release.** Minimum Flutter 3.44 / Dart 3.12, iOS 15, Android

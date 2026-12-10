@@ -1,10 +1,12 @@
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 
 /// Prefix-keyed handlers for system messages on the shared channel.
 ///
 /// Messages for a prefix that has never had a handler are buffered (up to
 /// [maxPending] per prefix) and replayed when one registers. Once a prefix
-/// has been registered and removed, its messages are no longer buffered.
+/// has been registered and removed, its messages are dropped so internal
+/// traffic never reaches the raw data stream.
 final class FloatyHandlerRegistry {
   /// Creates an empty registry.
   factory FloatyHandlerRegistry() = FloatyHandlerRegistry._;
@@ -18,19 +20,31 @@ final class FloatyHandlerRegistry {
   final Map<String, List<Map<String, dynamic>>> _pending = {};
   final Set<String> _everRegistered = {};
 
-  /// Registers [handler] for [prefix] and replays buffered messages.
+  /// Registers [handler] for [prefix] and replays buffered messages. A
+  /// different handler already on [prefix] is replaced, with a debug
+  /// warning, because only one instance per prefix receives messages.
   void register(
     String prefix,
     void Function(Map<String, dynamic> data) handler,
   ) {
+    final previous = _handlers[prefix];
+    if (previous != null && previous != handler) {
+      debugPrint('floaty_chatheads: a second handler replaced "$prefix".');
+    }
     _handlers[prefix] = handler;
     _everRegistered.add(prefix);
     final buffered = _pending.remove(prefix);
     if (buffered != null && buffered.isNotEmpty) buffered.forEach(handler);
   }
 
-  /// Removes the handler for [prefix].
-  void unregister(String prefix) => _handlers.remove(prefix);
+  /// Removes the handler for [prefix], or only [handler] when given.
+  void unregister(
+    String prefix, [
+    void Function(Map<String, dynamic> data)? handler,
+  ]) {
+    if (handler != null && _handlers[prefix] != handler) return;
+    _handlers.remove(prefix);
+  }
 
   /// Delivers or buffers [message] when it is a well formed system
   /// message. Returns `false` when it belongs on the raw stream.
@@ -45,7 +59,7 @@ final class FloatyHandlerRegistry {
       handler(data);
       return true;
     }
-    if (_everRegistered.contains(prefix)) return false;
+    if (_everRegistered.contains(prefix)) return true;
     final queue = _pending.putIfAbsent(prefix, () => []);
     if (queue.length < maxPending) queue.add(data);
     return true;

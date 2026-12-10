@@ -17,12 +17,14 @@ final class FloatyClosedEvents {
   /// Emits the ID of each closed chathead, attaching the channel handler
   /// on first access.
   static Stream<String> get stream {
-    _ensureHandler();
-    FloatyChannel.ensureListening();
+    attach();
     return _controller.stream;
   }
 
-  static void _ensureHandler() {
+  /// Attaches the channel handler so a close always stops the animated
+  /// icon, even when nothing listens to [stream].
+  static void attach() {
+    FloatyChannel.ensureListening();
     if (_registered) return;
     FloatyChannel.registerHandler(_prefix, (data) {
       final id = data['id'] as String? ?? 'default';

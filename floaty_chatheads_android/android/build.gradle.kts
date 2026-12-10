@@ -56,12 +56,11 @@ kotlin {
 
 dependencies {
     "implementation"("com.facebook.rebound:rebound:0.3.8")
-    "implementation"("com.google.android.material:material:1.14.0")
     "implementation"("androidx.core:core-ktx:1.18.0")
     "implementation"("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     "testImplementation"(platform("org.junit:junit-bom:6.1.3"))
     "testImplementation"("org.junit.jupiter:junit-jupiter")
     "testImplementation"("org.jetbrains.kotlin:kotlin-test")
     "testRuntimeOnly"("org.junit.platform:junit-platform-launcher")
-    "testImplementation"("org.mockito:mockito-core:5.24.0")
+    "testImplementation"("org.mockito:mockito-core:5.25.0")
 }
