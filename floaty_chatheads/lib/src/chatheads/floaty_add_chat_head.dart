@@ -2,7 +2,7 @@ import 'package:floaty_chatheads/src/widget_to_icon_source.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 import 'package:flutter/widgets.dart';
 
-/// Implementation of `FloatyChatheads.addChatHead`.
+/// Implementation of `Floaty.addChatHead`.
 abstract final class FloatyAddChatHead {
   /// Adds bubble [id] with [iconSource], or with [iconWidget] rendered at
   /// [iconSize] when no source is given and the platform draws icons.

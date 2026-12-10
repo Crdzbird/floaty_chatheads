@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:floaty_chatheads/src/generated/floaty_chatheads_overlay_api.g.dart';
 import 'package:floaty_chatheads/src/overlay/chat_head_drag_event.dart';
+import 'package:floaty_chatheads_platform_interface/overlay_api.dart';
 
 /// Receives the native overlay callbacks and fans them out as broadcast
 /// streams for `FloatyOverlay`.

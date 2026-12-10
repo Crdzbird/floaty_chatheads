@@ -10,7 +10,7 @@
 
     <application>
         <service
-            android:name="ni.devotion.floaty_chatheads.services.FloatyContentJobService"
+            android:name="ni.devotion.floaty_chatheads.services.FloatyOverlayService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property

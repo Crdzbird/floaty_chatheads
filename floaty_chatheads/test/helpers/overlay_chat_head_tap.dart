@@ -1,4 +1,4 @@
-import 'package:floaty_chatheads/src/generated/floaty_chatheads_overlay_api.g.dart';
+import 'package:floaty_chatheads_platform_interface/overlay_api.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Simulates the native side reporting a tap on the chathead [id].

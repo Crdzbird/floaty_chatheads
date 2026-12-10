@@ -4,6 +4,7 @@ import 'package:floaty_chatheads_android/floaty_chatheads_android.dart';
 import 'package:floaty_chatheads_android/src/generated/floaty_chatheads_api.g.dart'
     as pigeon;
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
+import 'package:floaty_chatheads_platform_interface/overlay_api.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/pigeon_host_recorder.dart';
@@ -20,10 +21,10 @@ void main() {
         'FloatyHostApi.checkPermission': true,
         'FloatyHostApi.requestPermission': false,
         'FloatyHostApi.isChatHeadActive': true,
-        'FloatyOverlayHostApi.getOverlayPosition': <String?, Object?>{
-          'x': 12,
-          'y': 34.5,
-        },
+        'FloatyOverlayHostApi.getOverlayPosition': OverlayPositionMessage(
+          x: 12,
+          y: 34.5,
+        ),
       },
     )..install();
     platform = FloatyChatheadsAndroid();

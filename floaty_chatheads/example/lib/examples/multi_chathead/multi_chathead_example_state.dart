@@ -10,7 +10,7 @@ final class _MultiChatheadExampleState extends State<MultiChatheadExample> {
   @override
   void initState() {
     super.initState();
-    _dataSub = FloatyChatheads.onData.listen(_onData);
+    _dataSub = Floaty.onData.listen(_onData);
   }
 
   void _onData(Object? data) {
@@ -28,13 +28,7 @@ final class _MultiChatheadExampleState extends State<MultiChatheadExample> {
 
   Future<void> _showChatHead() async {
     if (!await ensureOverlayPermission()) return;
-    await FloatyChatheads.showChatHead(
-      entryPoint: 'multiChatOverlayMain',
-      assets: const ChatHeadAssets.defaults(),
-      notification: const NotificationConfig(title: 'Multi-Chat Active'),
-      contentWidth: 240,
-      contentHeight: 220,
-    );
+    await Floaty.showWith(multiChatheadOptions);
     setState(() {
       _chatIds.clear();
       _activeId = 'default';
@@ -44,17 +38,17 @@ final class _MultiChatheadExampleState extends State<MultiChatheadExample> {
   Future<void> _addChatHead() async {
     final id = 'chat_$_nextId';
     _nextId++;
-    await FloatyChatheads.addChatHead(id: id);
+    await Floaty.addChatHead(id: id);
     setState(() => _chatIds.add(id));
   }
 
   Future<void> _removeChatHead(String id) async {
-    await FloatyChatheads.removeChatHead(id);
+    await Floaty.removeChatHead(id);
     setState(() => _chatIds.remove(id));
   }
 
   void _closeAll() {
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     setState(() {
       _chatIds.clear();
       _activeId = null;
@@ -94,7 +88,7 @@ final class _MultiChatheadExampleState extends State<MultiChatheadExample> {
   @override
   void dispose() {
     unawaited(_dataSub?.cancel());
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     super.dispose();
   }
 }

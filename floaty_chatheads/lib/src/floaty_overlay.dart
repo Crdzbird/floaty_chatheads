@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:floaty_chatheads/src/floaty_channel.dart';
 import 'package:floaty_chatheads/src/floaty_connection_state.dart';
-import 'package:floaty_chatheads/src/generated/floaty_chatheads_overlay_api.g.dart';
 import 'package:floaty_chatheads/src/overlay/chat_head_drag_event.dart';
 import 'package:floaty_chatheads/src/overlay/floaty_overlay_events.dart';
 import 'package:floaty_chatheads/src/overlay/floaty_overlay_host.dart';
 import 'package:floaty_chatheads/src/overlay/overlay_ready_announcer.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart'
     show OverlayFlag, OverlayPosition;
+import 'package:floaty_chatheads_platform_interface/overlay_api.dart';
 import 'package:flutter/services.dart';
 
 export 'package:floaty_chatheads/src/overlay/chat_head_drag_event.dart';
@@ -33,7 +33,7 @@ abstract final class FloatyOverlay {
     unawaited(OverlayReadyAnnouncer.announce());
   }
 
-  /// Stream of messages sent from the main app.
+  /// Raw data sent by the main app with `Floaty.send`.
   static Stream<Object?> get onData => FloatyChannel.rawMessages;
 
   /// Emits the ID of the chathead bubble that was tapped.
@@ -86,7 +86,7 @@ abstract final class FloatyOverlay {
   static Future<Map<String, Object?>> getDebugInfo() =>
       FloatyOverlayHost.debugInfo();
 
-  /// Sends data from the overlay to the main app. Supports the types of
+  /// Sends [data] to the main app's `Floaty.onData`. Supports the types of
   /// [StandardMessageCodec], including `Uint8List` and exact doubles.
   static Future<void> shareData(Object? data) => FloatyChannel.send(data);
 

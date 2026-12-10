@@ -21,6 +21,7 @@ import 'package:floaty_chatheads/src/kit/floaty_kit_members.dart';
 ///
 /// Do not create standalone routers, state channels or proxy hosts next
 /// to a kit: they register on the same channel prefixes and would collide.
+/// For untyped data use `Floaty.send` and `Floaty.onData`.
 final class FloatyHostKit<S> with FloatyKitMembers<S> {
   /// Creates the host kit and its components.
   factory({

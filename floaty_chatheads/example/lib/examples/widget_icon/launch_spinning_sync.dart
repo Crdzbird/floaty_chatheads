@@ -16,37 +16,41 @@ import '../../utils.dart';
 Future<bool> launchWidgetIconSpinningSync() async {
   if (!await ensureOverlayPermission()) return false;
 
-  await FloatyChatheads.showChatHead(
-    entryPoint: 'widgetIconOverlayMain',
-    iconBuilder: (value) => Container(
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        color: Colors.teal,
-      ),
-      child: Center(
-        child: Transform.rotate(
-          angle: value * 2 * pi,
-          child: const Icon(Icons.sync, color: Colors.white, size: 40),
+  await Floaty.showWith(
+    FloatyOptions(
+      entryPoint: 'widgetIconOverlayMain',
+      keepEngineWarm: const Duration(seconds: 30),
+      contentWidth: 200,
+      contentHeight: 160,
+      notification: const NotificationConfig(title: 'Animated Icon Active'),
+      icon: FloatyIconOptions(
+        builder: (value) => Container(
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.teal,
+          ),
+          child: Center(
+            child: Transform.rotate(
+              angle: value * 2 * pi,
+              child: const Icon(Icons.sync, color: Colors.white, size: 40),
+            ),
+          ),
+        ),
+        animate: true,
+        loop: true,
+        fps: 24,
+        duration: const Duration(seconds: 2),
+        closeWidget: const Icon(
+          Icons.delete_forever,
+          color: Colors.white,
+          size: 28,
+        ),
+        closeBackgroundWidget: const DecoratedBox(
+          decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.red),
+          child: SizedBox.expand(),
         ),
       ),
     ),
-    animateIcon: true,
-    iconAnimationLoop: true,
-    keepEngineWarm: const Duration(seconds: 30),
-    iconAnimationFps: 24,
-    iconAnimationDuration: const Duration(seconds: 2),
-    closeIconWidget: const Icon(
-      Icons.delete_forever,
-      color: Colors.white,
-      size: 28,
-    ),
-    closeBackgroundWidget: const DecoratedBox(
-      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.red),
-      child: SizedBox.expand(),
-    ),
-    contentWidth: 200,
-    contentHeight: 160,
-    notification: const NotificationConfig(title: 'Animated Icon Active'),
   );
   return true;
 }

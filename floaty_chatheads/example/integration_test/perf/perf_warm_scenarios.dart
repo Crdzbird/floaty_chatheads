@@ -31,12 +31,16 @@ final class PerfWarmScenarios {
   /// Icon frames rendered per second with `iconAnimationLoop`, once the
   /// single cycle has been rendered and handed to native code.
   static Future<double> loopedIconFrames() async {
-    await Floaty.show(
-      entryPoint: 'perfOverlayMain',
-      entryPointLibrary: PerfOverlayEcho.library,
-      iconBuilder: PerfIconCounter.build,
-      animateIcon: true,
-      iconAnimationLoop: true,
+    await Floaty.showWith(
+      FloatyOptions(
+        entryPoint: 'perfOverlayMain',
+        entryPointLibrary: PerfOverlayEcho.library,
+        icon: FloatyIconOptions(
+          builder: PerfIconCounter.build,
+          animate: true,
+          loop: true,
+        ),
+      ),
     );
     await Future<void>.delayed(const Duration(milliseconds: 1500));
     PerfIconCounter.reset();

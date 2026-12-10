@@ -9,15 +9,19 @@ import 'widget_icon_pulse.dart';
 Future<bool> launchWidgetIconPulsingAlert() async {
   if (!await ensureOverlayPermission()) return false;
 
-  await FloatyChatheads.showChatHead(
-    entryPoint: 'widgetIconOverlayMain',
-    iconBuilder: (value) => WidgetIconPulse(value: value),
-    animateIcon: true,
-    iconAnimationFps: 20,
-    iconAnimationDuration: const Duration(milliseconds: 1200),
-    contentWidth: 200,
-    contentHeight: 160,
-    notification: const NotificationConfig(title: 'Pulsing Dot Active'),
+  await Floaty.showWith(
+    FloatyOptions(
+      entryPoint: 'widgetIconOverlayMain',
+      contentWidth: 200,
+      contentHeight: 160,
+      notification: const NotificationConfig(title: 'Pulsing Dot Active'),
+      icon: FloatyIconOptions(
+        builder: (value) => WidgetIconPulse(value: value),
+        animate: true,
+        fps: 20,
+        duration: const Duration(milliseconds: 1200),
+      ),
+    ),
   );
   return true;
 }

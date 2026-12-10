@@ -1,20 +1,15 @@
-import 'package:floaty_chatheads/src/generated/floaty_chatheads_overlay_api.g.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart'
     show OverlayPosition;
+import 'package:floaty_chatheads_platform_interface/overlay_api.dart';
 
 /// Calls from the overlay isolate into the native overlay host.
 abstract final class FloatyOverlayHost {
   /// The generated Pigeon host API.
   static final FloatyOverlayHostApi api = FloatyOverlayHostApi();
 
-  /// Reads the overlay position from its `{'x': num, 'y': num}` reply.
-  static Future<OverlayPosition> position() async {
-    final msg = await api.getOverlayPosition();
-    return OverlayPosition(
-      x: (msg['x']! as num).toDouble(),
-      y: (msg['y']! as num).toDouble(),
-    );
-  }
+  /// Reads the overlay position from the typed Pigeon reply.
+  static Future<OverlayPosition> position() async =>
+      (await api.getOverlayPosition()).toOverlayPosition();
 
   /// Reads the native debug information with string keys.
   static Future<Map<String, Object?>> debugInfo() async {

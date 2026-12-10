@@ -1,6 +1,6 @@
 import 'package:floaty_chatheads/src/animated_widget_icon.dart';
-import 'package:floaty_chatheads/src/chatheads/floaty_icon_request.dart';
 import 'package:floaty_chatheads/src/chatheads/floaty_show_run.dart';
+import 'package:floaty_chatheads/src/floaty_icon_options.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 import 'package:flutter/widgets.dart';
 
@@ -39,12 +39,12 @@ abstract final class FloatyShowChatHead {
     Duration? keepEngineWarm,
   }) => FloatyShowRun.run(
     assets: assets,
-    icons: FloatyIconRequest(
-      iconWidget: iconWidget,
-      iconBuilder: iconBuilder,
-      closeIconWidget: closeIconWidget,
+    icons: FloatyIconOptions(
+      widget: iconWidget,
+      builder: iconBuilder,
+      closeWidget: closeIconWidget,
       closeBackgroundWidget: closeBackgroundWidget,
-      animateIcon: animateIcon,
+      animate: animateIcon,
       loop: iconAnimationLoop,
       fps: iconAnimationFps,
       size: iconSize,

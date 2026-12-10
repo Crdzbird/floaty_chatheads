@@ -1,5 +1,6 @@
 part of 'floaty_controller_widget.dart';
 
+@Deprecated('Removed in 4.0.0 with FloatyControllerWidget.')
 final class _FloatyControllerWidgetState extends State<FloatyControllerWidget> {
   late FloatyController _controller;
 

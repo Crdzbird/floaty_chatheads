@@ -1,6 +1,6 @@
 import 'package:floaty_chatheads/src/animated_widget_icon.dart';
 import 'package:floaty_chatheads/src/chatheads/floaty_icon_animation.dart';
-import 'package:floaty_chatheads/src/chatheads/floaty_icon_request.dart';
+import 'package:floaty_chatheads/src/floaty_icon_options.dart';
 import 'package:floaty_chatheads/src/widget_to_icon_source.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
 import 'package:flutter/widgets.dart';
@@ -9,11 +9,11 @@ import 'package:flutter/widgets.dart';
 abstract final class FloatyIconResolver {
   /// Renders the widget icons of [request] in parallel and merges them
   /// over [assets]; widget sources win. Returns [assets] unchanged when no
-  /// widget is given. An `iconBuilder` becomes the active
+  /// widget is given. A `builder` becomes the active
   /// [FloatyIconAnimation].
   static Future<ChatHeadAssets?> resolve(
     ChatHeadAssets? assets,
-    FloatyIconRequest request,
+    FloatyIconOptions request,
   ) async {
     Future<IconSource?> render(Widget? widget) async => widget == null
         ? null
@@ -22,7 +22,7 @@ abstract final class FloatyIconResolver {
             size: request.size,
             pixelRatio: request.pixelRatio,
           );
-    final builder = request.iconBuilder;
+    final builder = request.builder;
     final animated = builder == null
         ? null
         : AnimatedWidgetIcon(
@@ -36,8 +36,8 @@ abstract final class FloatyIconResolver {
           );
     final rendered = await Future.wait([
       if (animated != null) animated.init().then((_) => animated.initialFrame),
-      if (animated == null) render(request.iconWidget),
-      render(request.closeIconWidget),
+      if (animated == null) render(request.widget),
+      render(request.closeWidget),
       render(request.closeBackgroundWidget),
     ]);
     if (animated != null) FloatyIconAnimation.active = animated;

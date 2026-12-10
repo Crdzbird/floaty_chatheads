@@ -5,20 +5,24 @@ import XCTest
 
 @MainActor
 final class BadgeViewTests: XCTestCase {
+    private func pill(in window: UIWindow) -> UIView? {
+        window.subviews.first { view in view.subviews.contains { $0 is UILabel } }
+    }
+
     private func label(in window: UIWindow) -> UILabel? {
-        window.subviews.compactMap { $0 as? UILabel }.first
+        pill(in: window)?.subviews.compactMap { $0 as? UILabel }.first
     }
 
     func testHiddenUntilACountIsSet() {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 64, height: 64))
         let badge = BadgeView()
         badge.install(on: window)
-        XCTAssertEqual(label(in: window)?.isHidden, true)
+        XCTAssertEqual(pill(in: window)?.isHidden, true)
         badge.setCount(3)
-        XCTAssertEqual(label(in: window)?.isHidden, false)
+        XCTAssertEqual(pill(in: window)?.isHidden, false)
         XCTAssertEqual(label(in: window)?.text, "3")
         badge.setCount(0)
-        XCTAssertEqual(label(in: window)?.isHidden, true)
+        XCTAssertEqual(pill(in: window)?.isHidden, true)
     }
 
     func testCapsLargeCounts() {
@@ -39,7 +43,7 @@ final class BadgeViewTests: XCTestCase {
         let second = UIWindow(frame: CGRect(x: 0, y: 0, width: 64, height: 64))
         badge.install(on: second)
         XCTAssertNil(label(in: first))
-        XCTAssertEqual(label(in: second)?.isHidden, false)
+        XCTAssertEqual(pill(in: second)?.isHidden, false)
         XCTAssertEqual(label(in: second)?.text, "4")
     }
 
@@ -49,21 +53,34 @@ final class BadgeViewTests: XCTestCase {
         badge.install(on: window)
         badge.setCount(2)
         window.frame = CGRect(x: 0, y: 0, width: 64, height: 64)
-        XCTAssertEqual(label(in: window)?.frame.midX ?? 0, 64, accuracy: 0.5)
-        XCTAssertEqual(label(in: window)?.frame.midY ?? 0, 0, accuracy: 0.5)
+        XCTAssertEqual(pill(in: window)?.frame.midX ?? 0, 64, accuracy: 0.5)
+        XCTAssertEqual(pill(in: window)?.frame.midY ?? 0, 0, accuracy: 0.5)
     }
 
-    func testDrawsTheColorOnTheLayerWithoutClipping() {
+    func testDrawsARoundedPillBehindAClearLabelWithoutClipping() {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 64, height: 64))
         let badge = BadgeView()
         badge.backgroundColor = .blue
         badge.install(on: window)
         badge.setCount(5)
+        let badgePill = pill(in: window)
         let badgeLabel = label(in: window)
-        XCTAssertEqual(badgeLabel?.layer.backgroundColor, UIColor.blue.cgColor)
-        XCTAssertEqual(badgeLabel?.layer.masksToBounds, false)
-        XCTAssertNil(badgeLabel?.backgroundColor)
-        XCTAssertEqual(badgeLabel?.layer.cornerRadius ?? 0, (badgeLabel?.bounds.height ?? 0) / 2, accuracy: 0.01)
+        XCTAssertEqual(badgePill?.layer.backgroundColor, UIColor.blue.cgColor)
+        XCTAssertEqual(badgePill?.layer.masksToBounds, false)
+        XCTAssertEqual(badgePill?.layer.cornerRadius ?? 0, (badgePill?.bounds.height ?? 0) / 2, accuracy: 0.01)
+        XCTAssertEqual(badgeLabel?.backgroundColor, .clear)
+        XCTAssertEqual(badgeLabel?.isOpaque, false)
+        XCTAssertEqual(badgeLabel?.frame, badgePill?.bounds)
+    }
+
+    func testAThemeSetsTheColorsAndANewOneRestoresTheDefaults() {
+        let badge = BadgeView()
+        badge.applyTheme(ChatHeadThemeMessage(badgeColor: 0xFF00_00FF, badgeTextColor: 0xFF00_0000))
+        XCTAssertEqual(badge.backgroundColor, UIColor(argb: 0xFF00_00FF))
+        XCTAssertEqual(badge.textColor, UIColor(argb: 0xFF00_0000))
+        badge.applyTheme(nil)
+        XCTAssertEqual(badge.backgroundColor, .red)
+        XCTAssertEqual(badge.textColor, .white)
     }
 
     func testRemoveDetachesTheLabel() {
@@ -71,7 +88,7 @@ final class BadgeViewTests: XCTestCase {
         let badge = BadgeView()
         badge.install(on: window)
         badge.remove()
-        XCTAssertNil(label(in: window))
+        XCTAssertNil(pill(in: window))
     }
 }
 

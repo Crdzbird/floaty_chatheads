@@ -21,8 +21,13 @@ part 'builders/floaty_overlay_builder_state.dart';
 ///
 /// For typed state sync, actions and proxy services use
 /// `FloatyOverlayScope` instead.
+@Deprecated(
+  'Use FloatyOverlayScope for typed state, or FloatyScope or the '
+  'FloatyOverlay streams for raw events. Removed in 4.0.0.',
+)
 final class FloatyOverlayBuilder<T> extends StatefulWidget {
   /// Creates a builder starting from [initialState].
+  @Deprecated('Use FloatyOverlayScope or FloatyOverlay. Removed in 4.0.0.')
   const factory({
     required T initialState,
     required T Function(T current, Object? data) onData,
@@ -32,6 +37,7 @@ final class FloatyOverlayBuilder<T> extends StatefulWidget {
     Key? key,
   }) = FloatyOverlayBuilder<T>._;
 
+  @Deprecated('Use FloatyOverlayScope or FloatyOverlay. Removed in 4.0.0.')
   const new _({
     required this.initialState,
     required this.onData,

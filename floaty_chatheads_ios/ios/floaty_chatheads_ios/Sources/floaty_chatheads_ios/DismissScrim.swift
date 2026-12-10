@@ -8,9 +8,6 @@ final class DismissScrim: NSObject {
     private var window: UIWindow?
     private var onTap: (() -> Void)?
 
-    /// True while the scrim is on screen.
-    var isShown: Bool { window != nil }
-
     /// Shows the scrim under [overlay], calling [onTap] for a tap on it.
     func show(below overlay: UIWindow, onTap: @escaping () -> Void) {
         hide()

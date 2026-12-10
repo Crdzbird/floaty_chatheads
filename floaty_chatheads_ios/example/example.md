@@ -12,26 +12,27 @@ import 'package:material_ui/material_ui.dart';
 void main() => runApp(const MaterialApp(home: BasicExample()));
 
 @pragma('vm:entry-point')
-void overlayMain() => FloatyOverlayApp.run(const OverlayContent());
+void overlayMain() => FloatyOverlayApp.run(
+  const OverlayContent(),
+  bubble: const FloatyBubble(label: 'Hello'),
+);
+
+Future<void> showChathead() async {
+  await Floaty.showWith(
+    const FloatyOptions(contentWidth: 300, contentHeight: 400),
+  );
+}
 
 class BasicExample extends StatelessWidget {
   const BasicExample({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return const Scaffold(
       body: Center(
         child: ElevatedButton(
-          onPressed: () async {
-            await FloatyChatheads.showChatHead(
-              ChatHeadConfig(
-                entryPoint: 'overlayMain',
-                contentWidth: 300,
-                contentHeight: 400,
-              ),
-            );
-          },
-          child: const Text('Show Chathead'),
+          onPressed: showChathead,
+          child: Text('Show Chathead'),
         ),
       ),
     );

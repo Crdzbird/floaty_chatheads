@@ -7,7 +7,7 @@ final class _FeaturesShowcaseExampleState extends State<FeaturesShowcaseExample>
   @override
   void initState() {
     super.initState();
-    _dataSub = FloatyChatheads.onData.listen(_onData);
+    _dataSub = Floaty.onData.listen(_onData);
   }
 
   @override
@@ -46,7 +46,7 @@ final class _FeaturesShowcaseExampleState extends State<FeaturesShowcaseExample>
           FeaturesExpandRow(onExpand: _expand, onCollapse: _collapse),
           const SizedBox(height: 8),
           OutlinedButton.icon(
-            onPressed: () => unawaited(FloatyChatheads.closeChatHead()),
+            onPressed: () => unawaited(Floaty.close()),
             icon: const Icon(Icons.close),
             label: const Text('Close Chathead'),
           ),
@@ -64,7 +64,7 @@ final class _FeaturesShowcaseExampleState extends State<FeaturesShowcaseExample>
   @override
   void dispose() {
     unawaited(_dataSub?.cancel());
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     super.dispose();
   }
 }

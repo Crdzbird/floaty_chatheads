@@ -3,7 +3,7 @@ package ni.devotion.floaty_chatheads.services
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
-import ni.devotion.floaty_chatheads.FloatyChatheadsPlugin
+import ni.devotion.floaty_chatheads.plugin.AutoLaunchController
 
 /**
  * Tracks how many activities are in the started state. When the count drops
@@ -14,7 +14,7 @@ import ni.devotion.floaty_chatheads.FloatyChatheadsPlugin
  * in the `lifecycle-process` dependency.
  */
 internal class AutoLaunchLifecycleCallbacks(
-    private val plugin: FloatyChatheadsPlugin,
+    private val plugin: AutoLaunchController,
 ) : Application.ActivityLifecycleCallbacks {
 
     private var startedCount = 0

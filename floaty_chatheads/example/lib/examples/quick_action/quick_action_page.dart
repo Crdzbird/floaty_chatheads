@@ -21,12 +21,14 @@ final class QuickActionPage extends StatelessWidget {
 
   Future<void> _launch() async {
     if (!await ensureOverlayPermission()) return;
-    await FloatyChatheads.showChatHead(
-      entryPoint: 'quickActionOverlayMain',
-      assets: const ChatHeadAssets.defaults(),
-      notification: const NotificationConfig(title: 'Quick Actions Active'),
-      contentWidth: 200,
-      contentHeight: 300,
+    await Floaty.showWith(
+      FloatyOptions(
+        entryPoint: 'quickActionOverlayMain',
+        assets: const ChatHeadAssets.defaults(),
+        notification: const NotificationConfig(title: 'Quick Actions Active'),
+        contentWidth: 200,
+        contentHeight: 300,
+      ),
     );
   }
 

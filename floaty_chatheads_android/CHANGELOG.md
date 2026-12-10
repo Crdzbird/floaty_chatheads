@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.3.0
+
+Internal restructure; behaviour is unchanged.
+
+- The overlay runs through a process-wide `OverlaySession` that holds
+  immutable `OverlaySettings` in place of the old mutable statics. The
+  service only runs the notification and the foreground lifecycle and is
+  renamed `FloatyOverlayService`; the plugin's manifest declares it, so
+  apps need no change.
+- `ChatHeads`, the plugin and the service are split into small parts,
+  and the pure logic (layout, fling, start mode, settings) has JVM unit
+  tests.
+- Settings are saved as one value. Settings saved by 3.2.0 are still
+  read.
+- After a rotation the hidden close target moves to its spot for the new
+  size. It could stay on screen at the right edge before.
+- The overlay Pigeon API is generated from the shared schema in
+  `floaty_chatheads_platform_interface`.
+- Dead code is removed.
+
 ## 3.2.0
 
 - After a rotation, a foldable or multi-window resize, a collapsed bubble

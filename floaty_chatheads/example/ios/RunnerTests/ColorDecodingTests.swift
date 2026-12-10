@@ -41,16 +41,16 @@ final class FakeMessenger: NSObject, FlutterBinaryMessenger {
     func cleanUpConnection(_ connection: FlutterBinaryMessengerConnection) {}
 
     func deliver(_ message: Data?, onReply: @escaping (Data?) -> Void) {
-        handlers[MessengerRelay.channel]?(message, onReply)
+        handlers[MessengerBridge.channel]?(message, onReply)
     }
 }
 
 @MainActor
-final class MessengerRelayTests: XCTestCase {
+final class MessengerBridgeTests: XCTestCase {
     private let codec = FlutterStandardMessageCodec.sharedInstance()
 
-    private func makeRelay() -> (MessengerRelay, FakeMessenger, FakeMessenger) {
-        let relay = MessengerRelay()
+    private func makeRelay() -> (MessengerBridge, FakeMessenger, FakeMessenger) {
+        let relay = MessengerBridge()
         let main = FakeMessenger()
         let overlay = FakeMessenger()
         relay.attachMain(main)
@@ -83,7 +83,7 @@ final class MessengerRelayTests: XCTestCase {
     }
 
     func testAnswersNilWhenNoOverlayIsAttached() {
-        let relay = MessengerRelay()
+        let relay = MessengerBridge()
         let main = FakeMessenger()
         relay.attachMain(main)
         var replies: [Data?] = []
@@ -102,7 +102,7 @@ final class MessengerRelayTests: XCTestCase {
         XCTAssertNil(replies[0] as Data?)
         overlay.sent[0].reply?(Data([0x01]))
         XCTAssertEqual(replies.count, 1)
-        XCTAssertNil(overlay.handlers[MessengerRelay.channel])
+        XCTAssertNil(overlay.handlers[MessengerBridge.channel])
     }
 
     func testReattachingTheSameOverlayKeepsPendingReplies() {
@@ -116,7 +116,7 @@ final class MessengerRelayTests: XCTestCase {
     }
 
     func testSendsThePaletteWithTheStandardCodecAndResendsItOnTheFirstPong() throws {
-        let relay = MessengerRelay()
+        let relay = MessengerBridge()
         let main = FakeMessenger()
         let overlay = FakeMessenger()
         relay.attachMain(main)
@@ -130,18 +130,18 @@ final class MessengerRelayTests: XCTestCase {
         XCTAssertTrue(relay.isPaletteUnconfirmed)
 
         main.deliver(Data([0x00])) { _ in }
-        overlay.sent[1].reply?(codec.encode(MessengerRelay.pong))
+        overlay.sent[1].reply?(codec.encode(MessengerBridge.pong))
         XCTAssertEqual(overlay.sent.count, 3)
         XCTAssertEqual(overlay.sent[2].message, overlay.sent[0].message)
         XCTAssertFalse(relay.isPaletteUnconfirmed)
 
         main.deliver(Data([0x00])) { _ in }
-        overlay.sent[3].reply?(codec.encode(MessengerRelay.pong))
+        overlay.sent[3].reply?(codec.encode(MessengerBridge.pong))
         XCTAssertEqual(overlay.sent.count, 4)
     }
 
     func testResendsThePaletteOnTheFirstOverlayMessage() {
-        let relay = MessengerRelay()
+        let relay = MessengerBridge()
         let main = FakeMessenger()
         let overlay = FakeMessenger()
         relay.attachMain(main)
@@ -152,10 +152,20 @@ final class MessengerRelayTests: XCTestCase {
     }
 
     func testEncodesNativeMessagesForTheMainAppWithTheStandardCodec() throws {
-        let relay = MessengerRelay()
+        let relay = MessengerBridge()
         let main = FakeMessenger()
         relay.attachMain(main)
         relay.sendToMain(["__floaty__": "_floaty_closed", "_floaty_closed": ["id": "default"]])
+        let decoded = try XCTUnwrap(codec.decode(main.sent[0].message) as? [String: Any])
+        XCTAssertEqual(decoded["__floaty__"] as? String, "_floaty_closed")
+        XCTAssertEqual((decoded["_floaty_closed"] as? [String: Any])?["id"] as? String, "default")
+    }
+
+    func testSendsTheClosedSystemMessageToTheMainApp() throws {
+        let relay = MessengerBridge()
+        let main = FakeMessenger()
+        relay.attachMain(main)
+        relay.sendClosed(id: "default")
         let decoded = try XCTUnwrap(codec.decode(main.sent[0].message) as? [String: Any])
         XCTAssertEqual(decoded["__floaty__"] as? String, "_floaty_closed")
         XCTAssertEqual((decoded["_floaty_closed"] as? [String: Any])?["id"] as? String, "default")

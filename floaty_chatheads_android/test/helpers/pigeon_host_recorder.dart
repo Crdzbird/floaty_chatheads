@@ -1,6 +1,7 @@
 import 'package:floaty_chatheads_android/src/generated/floaty_chatheads_api.g.dart'
     as pigeon;
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
+import 'package:floaty_chatheads_platform_interface/overlay_api.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -63,7 +64,9 @@ final class PigeonHostRecorder {
   static BasicMessageChannel<Object?> _channel(String method) =>
       BasicMessageChannel<Object?>(
         '$_prefix$method',
-        pigeon.FloatyHostApi.pigeonChannelCodec,
+        method.startsWith('FloatyOverlayHostApi.')
+            ? FloatyOverlayHostApi.pigeonChannelCodec
+            : pigeon.FloatyHostApi.pigeonChannelCodec,
       );
 
   /// Installs the mock handlers.

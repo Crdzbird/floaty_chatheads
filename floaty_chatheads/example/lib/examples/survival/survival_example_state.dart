@@ -7,7 +7,7 @@ final class _SurvivalExampleState extends State<SurvivalExample>
   @override
   void initState() {
     super.initState();
-    _closeSub = FloatyChatheads.onClosed.listen((_) {
+    _closeSub = Floaty.onClosed.listen((_) {
       if (mounted) setState(() => _chatheadActive = false);
     });
     _wireKit();

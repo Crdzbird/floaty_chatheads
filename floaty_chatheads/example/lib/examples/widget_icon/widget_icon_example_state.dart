@@ -19,7 +19,7 @@ final class _WidgetIconExampleState extends State<WidgetIconExample> {
   }
 
   void _close() {
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     setState(() => _animating = false);
   }
 
@@ -55,7 +55,7 @@ final class _WidgetIconExampleState extends State<WidgetIconExample> {
 
   @override
   void dispose() {
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     super.dispose();
   }
 }

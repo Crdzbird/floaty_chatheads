@@ -7,7 +7,7 @@ final class _AccessibilityExampleState extends State<AccessibilityExample> {
   @override
   void initState() {
     super.initState();
-    _sub = FloatyChatheads.onData.listen((data) {
+    _sub = Floaty.onData.listen((data) {
       if (!mounted) return;
       setState(() {
         _events.insert(0, '$data');
@@ -18,19 +18,21 @@ final class _AccessibilityExampleState extends State<AccessibilityExample> {
 
   Future<void> _launch() async {
     if (!await ensureOverlayPermission()) return;
-    await FloatyChatheads.showChatHead(
-      entryPoint: 'accessibilityOverlayMain',
-      assets: const ChatHeadAssets(
-        icon: IconSource.asset('assets/showcase_bubble.png'),
-        closeIcon: IconSource.asset('assets/showcase_close.png'),
-        closeBackground: IconSource.asset('assets/showcase_close_bg.png'),
+    await Floaty.showWith(
+      FloatyOptions(
+        entryPoint: 'accessibilityOverlayMain',
+        assets: const ChatHeadAssets(
+          icon: IconSource.asset('assets/showcase_bubble.png'),
+          closeIcon: IconSource.asset('assets/showcase_close.png'),
+          closeBackground: IconSource.asset('assets/showcase_close_bg.png'),
+        ),
+        notification: const NotificationConfig(title: 'Accessibility Test'),
+        contentWidth: 200,
+        contentHeight: 240,
       ),
-      notification: const NotificationConfig(title: 'Accessibility Test'),
-      contentWidth: 200,
-      contentHeight: 240,
     );
     await Future<void>.delayed(const Duration(milliseconds: 500));
-    await FloatyChatheads.updateBadge(2);
+    await Floaty.updateBadge(2);
   }
 
   @override
@@ -61,7 +63,7 @@ final class _AccessibilityExampleState extends State<AccessibilityExample> {
   @override
   void dispose() {
     unawaited(_sub?.cancel());
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     super.dispose();
   }
 }

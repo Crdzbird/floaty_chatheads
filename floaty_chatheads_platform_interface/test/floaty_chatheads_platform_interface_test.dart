@@ -1,5 +1,5 @@
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
-import 'package:floaty_chatheads_platform_interface/src/method_channel_floaty_chatheads.dart';
+import 'package:floaty_chatheads_platform_interface/src/unsupported_floaty_chatheads.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/floaty_chatheads_mock.dart';
@@ -18,8 +18,8 @@ void main() {
 
     tearDown(() => FloatyChatheadsPlatform.instance = original);
 
-    test('defaults to the method channel implementation', () {
-      expect(original, isA<MethodChannelFloatyChatheads>());
+    test('defaults to the unsupported implementation', () {
+      expect(original, isA<UnsupportedFloatyChatheads>());
     });
 
     test('instance can be replaced by a registered platform', () {

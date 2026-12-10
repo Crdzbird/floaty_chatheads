@@ -1,84 +1,72 @@
-import 'package:floaty_chatheads/src/animated_widget_icon.dart';
-import 'package:floaty_chatheads/src/floaty_chatheads.dart';
+import 'package:floaty_chatheads/src/chatheads/floaty_icon_animation.dart';
+import 'package:floaty_chatheads/src/chatheads/floaty_show_run.dart';
+import 'package:floaty_chatheads/src/floaty_options.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
-import 'package:flutter/widgets.dart';
 
-/// Implementation of `Floaty.show` and `Floaty.ensurePermission`.
+/// Implementation of `Floaty.showWith`, `Floaty.ensurePermission` and
+/// `Floaty.close`.
 abstract final class FloatyShowCommand {
+  static FloatyChatheadsPlatform get _platform =>
+      FloatyChatheadsPlatform.instance;
+
   /// Returns `true` when the overlay permission is granted, requesting it
   /// first if needed.
   static Future<bool> ensurePermission() async {
-    if (await FloatyChatheads.checkPermission()) return true;
-    return await FloatyChatheads.requestPermission();
+    if (await _platform.checkPermission()) return true;
+    return await _platform.requestPermission();
   }
 
-  /// Ensures the permission, then shows the chathead. Returns `false` when
-  /// the permission was denied.
-  static Future<bool> show({
-    String entryPoint = 'overlayMain',
-    String? entryPointLibrary,
-    String? title,
-    ContentSizePreset? size = ContentSizePreset.card,
-    int? contentWidth,
-    int? contentHeight,
-    PanelAnchor panelAnchor = PanelAnchor.below,
-    EntranceAnimation entranceAnimation = EntranceAnimation.none,
-    OverlayFlag flag = OverlayFlag.defaultFlag,
-    bool enableDrag = true,
-    ChatHeadTheme? theme,
-    SnapConfig? snap,
-    ChatHeadAssets? assets,
-    NotificationConfig? notification,
-    bool autoLaunchOnBackground = false,
-    bool persistOnAppClose = false,
-    bool debugMode = false,
-    Widget? iconWidget,
-    AnimatedIconBuilder? iconBuilder,
-    Widget? closeIconWidget,
-    Widget? closeBackgroundWidget,
-    bool animateIcon = false,
-    int iconAnimationFps = 24,
-    double iconSize = 80,
-    double iconPixelRatio = 3,
-    Duration iconAnimationDuration = const Duration(seconds: 1),
-    Duration readyTimeout = const Duration(seconds: 10),
-    bool iconAnimationLoop = false,
-    Duration? keepEngineWarm,
-  }) async {
+  /// Ensures the permission, then shows the chathead configured by
+  /// [options]. Returns `false` when the permission was denied.
+  static Future<bool> showWith([
+    FloatyOptions options = const FloatyOptions(),
+  ]) async {
     if (!await ensurePermission()) return false;
-    final explicitSize = contentWidth != null || contentHeight != null;
-    await FloatyChatheads.showChatHead(
-      entryPoint: entryPoint,
-      entryPointLibrary: entryPointLibrary,
-      contentWidth: contentWidth,
-      contentHeight: contentHeight,
-      sizePreset: explicitSize ? null : size,
-      panelAnchor: panelAnchor,
-      entranceAnimation: entranceAnimation,
-      flag: flag,
-      enableDrag: enableDrag,
-      theme: theme,
-      snap: snap,
-      assets: assets,
-      notification:
-          notification ??
-          (title != null ? NotificationConfig(title: title) : null),
-      autoLaunchOnBackground: autoLaunchOnBackground,
-      persistOnAppClose: persistOnAppClose,
-      debugMode: debugMode,
-      iconWidget: iconWidget,
-      iconBuilder: iconBuilder,
-      closeIconWidget: closeIconWidget,
-      closeBackgroundWidget: closeBackgroundWidget,
-      animateIcon: animateIcon,
-      iconAnimationFps: iconAnimationFps,
-      iconSize: iconSize,
-      iconPixelRatio: iconPixelRatio,
-      iconAnimationDuration: iconAnimationDuration,
-      readyTimeout: readyTimeout,
-      iconAnimationLoop: iconAnimationLoop,
-      keepEngineWarm: keepEngineWarm,
+    await FloatyShowRun.run(
+      assets: options.assets,
+      icons: options.icon,
+      config: (assets) => config(options, assets),
     );
     return true;
+  }
+
+  /// The [ChatHeadConfig] that [options] show with [assets] as icons.
+  ///
+  /// Explicit [FloatyOptions.contentWidth] or
+  /// [FloatyOptions.contentHeight] drop the size preset, and
+  /// [FloatyOptions.title] becomes the notification title unless
+  /// [FloatyOptions.notification] is set.
+  static ChatHeadConfig config(FloatyOptions options, ChatHeadAssets? assets) {
+    final explicitSize =
+        options.contentWidth != null || options.contentHeight != null;
+    final title = options.title;
+    return ChatHeadConfig(
+      entryPoint: options.entryPoint,
+      entryPointLibrary: options.entryPointLibrary,
+      contentWidth: options.contentWidth,
+      contentHeight: options.contentHeight,
+      sizePreset: explicitSize ? null : options.size,
+      flag: options.flag,
+      enableDrag: options.enableDrag,
+      entranceAnimation: options.entranceAnimation,
+      panelAnchor: options.panelAnchor,
+      theme: options.theme,
+      debugMode: options.debugMode,
+      autoLaunchOnBackground: options.autoLaunchOnBackground,
+      persistOnAppClose: options.persistOnAppClose,
+      assets: assets,
+      notification:
+          options.notification ??
+          (title == null ? null : NotificationConfig(title: title)),
+      snap: options.snap,
+      readyTimeout: options.readyTimeout,
+      keepEngineWarm: options.keepEngineWarm,
+    );
+  }
+
+  /// Stops any icon animation and closes the chathead.
+  static Future<void> close() {
+    FloatyIconAnimation.dispose();
+    return _platform.closeChatHead();
   }
 }

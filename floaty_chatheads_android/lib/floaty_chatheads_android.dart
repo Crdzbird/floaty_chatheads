@@ -3,8 +3,8 @@ import 'package:floaty_chatheads_android/src/android_icon_calls.dart';
 import 'package:floaty_chatheads_android/src/chat_head_config_mapper.dart';
 import 'package:floaty_chatheads_android/src/generated/floaty_chatheads_api.g.dart'
     as pigeon;
-import 'package:floaty_chatheads_android/src/overlay_position_mapper.dart';
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
+import 'package:floaty_chatheads_platform_interface/overlay_api.dart';
 
 /// {@template floaty_chatheads_android}
 /// The Android implementation of [FloatyChatheadsPlatform].
@@ -20,8 +20,7 @@ final class FloatyChatheadsAndroid extends FloatyChatheadsPlatform
   FloatyChatheadsAndroid._();
 
   final pigeon.FloatyHostApi _hostApi = pigeon.FloatyHostApi();
-  final pigeon.FloatyOverlayHostApi _overlayHostApi =
-      pigeon.FloatyOverlayHostApi();
+  final FloatyOverlayHostApi _overlayHostApi = FloatyOverlayHostApi();
 
   /// Registers this class as the default instance of
   /// [FloatyChatheadsPlatform].

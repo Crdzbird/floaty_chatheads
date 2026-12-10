@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:floaty_chatheads/src/floaty_chatheads.dart';
+import 'package:floaty_chatheads/src/floaty.dart';
 import 'package:floaty_chatheads/src/floaty_overlay.dart';
 
 /// Type-safe messaging between the main app and the overlay isolate.
@@ -19,9 +19,14 @@ import 'package:floaty_chatheads/src/floaty_overlay.dart';
 ///
 /// Use [FloatyMessenger.overlay] on the overlay side. `serialize` turns a
 /// `T` into a JSON-compatible value; `deserialize` turns it back.
+@Deprecated(
+  'Use Floaty.send and Floaty.onData, or FloatyHostKit and '
+  'FloatyOverlayKit for typed messages. Removed in 4.0.0.',
+)
 final class FloatyMessenger<T> {
   /// Creates a messenger for the main app side, backed by
-  /// [FloatyChatheads.shareData] and [FloatyChatheads.onData].
+  /// [Floaty.send] and [Floaty.onData].
+  @Deprecated('Use Floaty.send and Floaty.onData. Removed in 4.0.0.')
   factory({
     required Object? Function(T value) serialize,
     required T Function(Object? raw) deserialize,
@@ -29,14 +34,17 @@ final class FloatyMessenger<T> {
 
   /// Creates a messenger for the overlay side, backed by
   /// [FloatyOverlay.shareData] and [FloatyOverlay.onData].
+  @Deprecated('Use Floaty.send and Floaty.onData. Removed in 4.0.0.')
   factory overlay({
     required Object? Function(T value) serialize,
     required T Function(Object? raw) deserialize,
   }) = FloatyMessenger<T>._overlay;
 
+  @Deprecated('Use Floaty.send and Floaty.onData. Removed in 4.0.0.')
   new _main({required this._serialize, required this._deserialize})
     : _isOverlay = false;
 
+  @Deprecated('Use Floaty.send and Floaty.onData. Removed in 4.0.0.')
   new _overlay({required this._serialize, required this._deserialize})
     : _isOverlay = true;
 
@@ -55,7 +63,7 @@ final class FloatyMessenger<T> {
 
   StreamController<T> _listen() {
     final controller = StreamController<T>.broadcast();
-    final source = _isOverlay ? FloatyOverlay.onData : FloatyChatheads.onData;
+    final source = _isOverlay ? FloatyOverlay.onData : Floaty.onData;
     _subscription = source.listen((raw) {
       try {
         controller.add(_deserialize(raw));
@@ -71,7 +79,7 @@ final class FloatyMessenger<T> {
     final serialized = _serialize(value);
     return _isOverlay
         ? FloatyOverlay.shareData(serialized)
-        : FloatyChatheads.shareData(serialized);
+        : Floaty.send(serialized);
   }
 
   /// Cancels the underlying stream subscription and closes the controller.

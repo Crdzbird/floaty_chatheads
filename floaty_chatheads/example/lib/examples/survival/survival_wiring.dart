@@ -51,7 +51,7 @@ mixin _SurvivalWiring on _SurvivalStore {
     _bufferedActions.clear();
     if (hadBuffered) unawaited(_persistCounter());
     if (!mounted) return;
-    final active = await FloatyChatheads.isActive();
+    final active = await Floaty.isActive();
     if (!mounted) return;
     if (!active) {
       if (_counter != 0) setState(() {});

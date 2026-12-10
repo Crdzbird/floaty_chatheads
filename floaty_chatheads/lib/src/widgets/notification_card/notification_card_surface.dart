@@ -1,6 +1,8 @@
 part of '../floaty_notification_card.dart';
 
+@Deprecated('Moves to a separate package in 4.0.0.')
 final class _NotificationCardSurface extends StatelessWidget {
+  @Deprecated('Moves to a separate package in 4.0.0.')
   const new(this.card);
 
   final FloatyNotificationCard card;

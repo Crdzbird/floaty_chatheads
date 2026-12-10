@@ -41,4 +41,18 @@ class ChatHeadSnapResolverTest {
         val snap = ChatHeadSnapResolver.resolve(900.0, width, screen, -24, SnapEdge.BOTH)
         assertEquals(ChatHeadSnapResolver.Snap(856.0, onRight = true), snap)
     }
+
+    @Test
+    fun sideXMatchesTheSnappedEdges() {
+        assertEquals(910.0, ChatHeadSnapResolver.sideX(true, width, screen, 30))
+        assertEquals(-30.0, ChatHeadSnapResolver.sideX(false, width, screen, 30))
+    }
+
+    @Test
+    fun snapOffsetHidesPartOfTheBubbleForNegativeMargins() {
+        val toPx = { dp: Float -> (dp * 2.5f).toInt() }
+        assertEquals(25, ChatHeadSnapResolver.snapOffsetPx(-10f, toPx))
+        assertEquals(-20, ChatHeadSnapResolver.snapOffsetPx(8f, toPx))
+        assertEquals(0, ChatHeadSnapResolver.snapOffsetPx(0f, toPx))
+    }
 }

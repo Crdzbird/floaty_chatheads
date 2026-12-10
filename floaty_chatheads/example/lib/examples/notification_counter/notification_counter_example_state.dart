@@ -8,7 +8,7 @@ final class _NotificationCounterExampleState
   @override
   void initState() {
     super.initState();
-    _sub = FloatyChatheads.onData.listen((data) {
+    _sub = Floaty.onData.listen((data) {
       if (data is! Map || !mounted) return;
       final action = data['action'];
       if (action == 'clear') {
@@ -19,7 +19,7 @@ final class _NotificationCounterExampleState
     });
   }
 
-  Future<void> _pushCount() => FloatyChatheads.shareData({'count': _counter});
+  Future<void> _pushCount() => Floaty.send({'count': _counter});
 
   Future<void> _updateCounter(int value) async {
     setState(() => _counter = value);
@@ -28,16 +28,18 @@ final class _NotificationCounterExampleState
 
   Future<void> _launch() async {
     if (!await ensureOverlayPermission()) return;
-    await FloatyChatheads.showChatHead(
-      entryPoint: 'counterOverlayMain',
-      assets: const ChatHeadAssets(
-        icon: IconSource.asset('assets/showcase_bubble.png'),
-        closeIcon: IconSource.asset('assets/showcase_close.png'),
-        closeBackground: IconSource.asset('assets/showcase_close_bg.png'),
+    await Floaty.showWith(
+      FloatyOptions(
+        entryPoint: 'counterOverlayMain',
+        assets: const ChatHeadAssets(
+          icon: IconSource.asset('assets/showcase_bubble.png'),
+          closeIcon: IconSource.asset('assets/showcase_close.png'),
+          closeBackground: IconSource.asset('assets/showcase_close_bg.png'),
+        ),
+        notification: const NotificationConfig(title: 'Counter Badge Active'),
+        contentWidth: 140,
+        contentHeight: 140,
       ),
-      notification: const NotificationConfig(title: 'Counter Badge Active'),
-      contentWidth: 140,
-      contentHeight: 140,
     );
   }
 
@@ -75,7 +77,7 @@ final class _NotificationCounterExampleState
   @override
   void dispose() {
     unawaited(_sub?.cancel());
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     super.dispose();
   }
 }

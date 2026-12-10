@@ -1,45 +1,55 @@
 # Floaty Chatheads Example
 
-## Basic chathead with bidirectional messaging
+## Basic chathead with two-way messaging
 
 ```dart
+import 'dart:async';
+
 import 'package:floaty_chatheads/floaty_chatheads.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() => runApp(const MaterialApp(home: BasicExample()));
 
-/// Overlay entry point. It must be top-level for AOT discoverability.
+/// Overlay entry point. It must be top level and kept by the compiler.
 @pragma('vm:entry-point')
-void overlayMain() => FloatyOverlayApp.run(const OverlayContent());
+void overlayMain() => FloatyOverlayApp.run(
+  const OverlayContent(),
+  bubble: const FloatyBubble(label: 'Basic'),
+);
 
 class BasicExample extends StatefulWidget {
   const BasicExample({super.key});
+
   @override
   State<BasicExample> createState() => _BasicExampleState();
 }
 
 class _BasicExampleState extends State<BasicExample> {
+  late final StreamSubscription<Object?> _subscription;
   int _received = 0;
 
   @override
   void initState() {
     super.initState();
-    FloatyChatheads.onData.listen((data) {
+    _subscription = Floaty.onData.listen((data) {
       if (mounted) setState(() => _received++);
     });
   }
 
-  Future<void> _show() async {
-    final hasPermission = await FloatyChatheads.requestPermission();
-    if (!hasPermission) return;
+  @override
+  void dispose() {
+    unawaited(_subscription.cancel());
+    super.dispose();
+  }
 
-    await FloatyChatheads.showChatHead(
-      ChatHeadConfig(
-        entryPoint: 'overlayMain',
-        contentWidth: 300,
-        contentHeight: 400,
-      ),
+  Future<void> _show() async {
+    await Floaty.showWith(
+      const FloatyOptions(contentWidth: 300, contentHeight: 400),
     );
+  }
+
+  Future<void> _send() async {
+    await Floaty.send('Hello overlay!');
   }
 
   @override
@@ -53,7 +63,7 @@ class _BasicExampleState extends State<BasicExample> {
             ElevatedButton(onPressed: _show, child: const Text('Show')),
             Text('Received from overlay: $_received'),
             ElevatedButton(
-              onPressed: () => FloatyChatheads.shareData('Hello overlay!'),
+              onPressed: _send,
               child: const Text('Send to overlay'),
             ),
           ],
@@ -81,5 +91,6 @@ class OverlayContent extends StatelessWidget {
 ```
 
 See the [full gallery app](https://github.com/crdzbird/floaty_chatheads/tree/main/floaty_chatheads/example)
-for 14 runnable examples covering messenger chat, mini player, map sync,
-notification counters, multi-chathead, survival after app death, and more.
+for 20 runnable examples covering messenger chat, a mini player, map
+sync, notification counters, several bubbles, survival after app death,
+proxy streams and more.

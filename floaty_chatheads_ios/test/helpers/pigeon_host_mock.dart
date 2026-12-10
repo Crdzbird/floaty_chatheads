@@ -1,5 +1,6 @@
 import 'package:floaty_chatheads_ios/src/generated/floaty_chatheads_api.g.dart'
     as pigeon;
+import 'package:floaty_chatheads_platform_interface/overlay_api.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -70,7 +71,9 @@ final class PigeonHostMock {
         .setMockDecodedMessageHandler<Object?>(
           BasicMessageChannel<Object?>(
             name,
-            pigeon.FloatyHostApi.pigeonChannelCodec,
+            name.contains('.FloatyOverlayHostApi.')
+                ? FloatyOverlayHostApi.pigeonChannelCodec
+                : pigeon.FloatyHostApi.pigeonChannelCodec,
           ),
           handler,
         );

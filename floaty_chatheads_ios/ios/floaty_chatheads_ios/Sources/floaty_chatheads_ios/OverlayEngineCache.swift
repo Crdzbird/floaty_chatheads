@@ -36,12 +36,6 @@ final class OverlayEngineCache {
         self.releaseDelay = releaseDelay
     }
 
-    /// Entry key of the spare engine, if one is held.
-    var heldKey: String? { spare == nil ? nil : spareKey }
-
-    /// Whether an engine waits to be destroyed.
-    var retiringCount: Int { retiring.count }
-
     private static var uptime: TimeInterval { ProcessInfo.processInfo.systemUptime }
 
     /// Keeps the spare for [key] until it is taken, cancelling any expiry.

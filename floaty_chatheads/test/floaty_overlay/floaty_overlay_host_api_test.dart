@@ -1,4 +1,5 @@
 import 'package:floaty_chatheads/floaty_chatheads.dart';
+import 'package:floaty_chatheads_platform_interface/overlay_api.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/overlay_host_recorder.dart';
@@ -53,11 +54,10 @@ void main() {
       ]);
     });
 
-    test('getOverlayPosition converts numbers to doubles', () async {
-      host.reply = <Object?, Object?>{'x': 12, 'y': 34.5};
+    test('getOverlayPosition maps the typed reply', () async {
+      host.reply = OverlayPositionMessage(x: 12, y: 34.5);
       final position = await FloatyOverlay.getOverlayPosition();
       expect(position, const OverlayPosition(x: 12, y: 34.5));
-      expect(position.x, isA<double>());
       expect(host.calls.single.first, 'getOverlayPosition');
     });
 

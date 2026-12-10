@@ -7,6 +7,7 @@ import '../utils.dart';
 import 'multi_chathead/multi_chathead_bubble_chips.dart';
 import 'multi_chathead/multi_chathead_controls.dart';
 import 'multi_chathead/multi_chathead_message_list.dart';
+import 'multi_chathead/multi_chathead_options.dart';
 import 'multi_chathead/multi_chathead_status.dart';
 
 part 'multi_chathead/multi_chathead_example_state.dart';

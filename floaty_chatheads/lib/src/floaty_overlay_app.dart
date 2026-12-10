@@ -1,5 +1,6 @@
 import 'package:floaty_chatheads/src/floaty_overlay.dart';
 import 'package:floaty_chatheads/src/floaty_scope.dart';
+import 'package:floaty_chatheads/src/overlay_app/compact_switch.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Convenience wrapper that removes overlay entry-point boilerplate:
@@ -19,9 +20,15 @@ abstract final class FloatyOverlayApp {
   /// [theme] and [navigatorObservers] are forwarded to the [MaterialApp];
   /// [debugBanner] controls `debugShowCheckedModeBanner` (defaults to
   /// `false`).
+  ///
+  /// With [bubble], the overlay draws [bubble] instead of [child] while
+  /// it is smaller than `FloatyBubble.compactSize`, which is the collapsed
+  /// chathead on iOS. Android draws its bubble natively and never lays the
+  /// overlay out that small.
   /// {@endtemplate}
   static void run(
     Widget child, {
+    Widget? bubble,
     ThemeData? theme,
     bool debugBanner = false,
     List<NavigatorObserver> navigatorObservers = const [],
@@ -33,7 +40,9 @@ abstract final class FloatyOverlayApp {
         debugShowCheckedModeBanner: debugBanner,
         theme: theme,
         navigatorObservers: navigatorObservers,
-        home: child,
+        home: bubble == null
+            ? child
+            : CompactSwitch(compact: bubble, child: child),
       ),
     );
   }
@@ -44,12 +53,14 @@ abstract final class FloatyOverlayApp {
   /// {@endtemplate}
   static void runScoped(
     Widget child, {
+    Widget? bubble,
     ThemeData? theme,
     bool debugBanner = false,
     List<NavigatorObserver> navigatorObservers = const [],
   }) {
     run(
       FloatyScope(child: child),
+      bubble: bubble,
       theme: theme,
       debugBanner: debugBanner,
       navigatorObservers: navigatorObservers,

@@ -7,7 +7,7 @@ final class _ThemedExampleState extends State<ThemedExample> {
   @override
   void initState() {
     super.initState();
-    _sub = FloatyChatheads.onData.listen((data) {
+    _sub = Floaty.onData.listen((data) {
       if (!mounted) return;
       setState(() {
         _received.insert(0, '$data');
@@ -25,7 +25,7 @@ final class _ThemedExampleState extends State<ThemedExample> {
           ThemedLaunchPanel(
             onPurple: () => unawaited(launchThemedPurple()),
             onGreen: () => unawaited(launchThemedGreen()),
-            onClose: () => unawaited(FloatyChatheads.closeChatHead()),
+            onClose: () => unawaited(Floaty.close()),
           ),
           const Divider(),
           ThemedResponsesHeader(
@@ -41,7 +41,7 @@ final class _ThemedExampleState extends State<ThemedExample> {
   @override
   void dispose() {
     unawaited(_sub?.cancel());
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     super.dispose();
   }
 }

@@ -1,9 +1,9 @@
 package ni.devotion.floaty_chatheads.floating_chathead
 
+import android.annotation.SuppressLint
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.os.Build
 import android.view.Choreographer
 import android.view.View
 import android.widget.FrameLayout
@@ -11,13 +11,14 @@ import android.widget.FrameLayout
 /**
  * Transparent debug overlay drawn on top of the ChatHeads FrameLayout.
  *
- * When `OverlayConfig.debugMode == true`, this view renders:
+ * Shown when the overlay's debug mode is on. Renders:
  * - Translucent colored bounds around each ChatHead, content panel, and close target
  * - Position/size labels at each view
  * - Spring velocity HUD for the top chathead
  * - Live FPS counter
  */
-class DebugOverlayView(private val chatHeads: ChatHeads) : View(chatHeads.context) {
+@SuppressLint("ViewConstructor")
+internal class DebugOverlayView(private val chatHeads: ChatHeads) : View(chatHeads.context) {
 
     private val boundsPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -54,9 +55,7 @@ class DebugOverlayView(private val chatHeads: ChatHeads) : View(chatHeads.contex
     }
 
     init {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            z = 200f
-        }
+        z = 200f
         isClickable = false
         isFocusable = false
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -95,14 +94,14 @@ class DebugOverlayView(private val chatHeads: ChatHeads) : View(chatHeads.contex
             canvas.drawText(springInfo, 16f, yOffset, labelPaint)
             yOffset += 36f
 
-            val stateInfo = "toggled=${chatHeads.toggled} captured=${chatHeads.captured} heads=${chatHeads.chatHeads.size}"
+            val stateInfo = "toggled=${chatHeads.expanded} captured=${chatHeads.captured} heads=${chatHeads.heads.size}"
             canvas.drawRect(8f, yOffset - 24f, 8f + labelPaint.measureText(stateInfo) + 16f, yOffset + 8f, bgPaint)
             canvas.drawText(stateInfo, 16f, yOffset, labelPaint)
             yOffset += 36f
         }
 
         boundsPaint.color = Color.argb(128, 0, 255, 0)
-        for (chatHead in chatHeads.chatHeads) {
+        for (chatHead in chatHeads.heads) {
             if (chatHead.visibility == VISIBLE) {
                 canvas.drawRect(
                     chatHead.x, chatHead.y,

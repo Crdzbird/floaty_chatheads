@@ -19,7 +19,7 @@ final class AccessibilityControls extends StatelessWidget {
           children: [
             Expanded(
               child: ElevatedButton.icon(
-                onPressed: () => unawaited(FloatyChatheads.expandChatHead()),
+                onPressed: () => unawaited(Floaty.expand()),
                 icon: const Icon(Icons.open_in_full),
                 label: const Text('Expand'),
               ),
@@ -27,7 +27,7 @@ final class AccessibilityControls extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: ElevatedButton.icon(
-                onPressed: () => unawaited(FloatyChatheads.collapseChatHead()),
+                onPressed: () => unawaited(Floaty.collapse()),
                 icon: const Icon(Icons.close_fullscreen),
                 label: const Text('Collapse'),
               ),
@@ -36,7 +36,7 @@ final class AccessibilityControls extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         OutlinedButton.icon(
-          onPressed: () => unawaited(FloatyChatheads.closeChatHead()),
+          onPressed: () => unawaited(Floaty.close()),
           icon: const Icon(Icons.close),
           label: const Text('Close Chathead'),
         ),

@@ -7,12 +7,8 @@ import 'package:flutter/widgets.dart';
 
 export 'package:floaty_chatheads/src/icons/render_widget_to_image.dart';
 
-/// Test-only override for [ui.Image.toByteData].
-///
-/// The Flutter test harness cannot extract bytes from rasterised images,
-/// so set this in `setUp` to return synthetic [ByteData] and exercise
-/// every render helper; reset it to `null` in `tearDown`.
-@visibleForTesting
+/// Test-only override for [ui.Image.toByteData], set through
+/// `FloatyWidgetRenderer.testImageEncoder`.
 Future<ByteData> Function(ui.Image image, ui.ImageByteFormat format)?
 testImageEncoder;
 
@@ -20,7 +16,8 @@ testImageEncoder;
 /// icons, e.g. `await widgetToIconSource(const CircleAvatar(), size: 80)`.
 ///
 /// The widget is laid out in a [size] x [size] box and rasterised at
-/// [pixelRatio] through the offscreen pipeline of [renderWidgetToImage].
+/// [pixelRatio] through the offscreen pipeline of
+/// `FloatyWidgetRenderer.toImage`.
 Future<IconSource> widgetToIconSource(
   Widget widget, {
   double size = 80,

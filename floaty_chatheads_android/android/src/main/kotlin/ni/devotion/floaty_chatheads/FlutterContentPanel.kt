@@ -10,12 +10,12 @@ import io.flutter.embedding.android.FlutterTextureView
 import io.flutter.embedding.android.FlutterView
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.renderer.FlutterUiDisplayListener
-import ni.devotion.floaty_chatheads.floating_chathead.ChatHeads
+import ni.devotion.floaty_chatheads.floating_chathead.ChatHeadMetrics
 import ni.devotion.floaty_chatheads.floating_chathead.SpringConfigs
 import ni.devotion.floaty_chatheads.floating_chathead.spring.SimpleSpringListener
 import ni.devotion.floaty_chatheads.floating_chathead.spring.Spring
 import ni.devotion.floaty_chatheads.floating_chathead.spring.SpringSystem
-import ni.devotion.floaty_chatheads.utils.OverlayConfig
+import ni.devotion.floaty_chatheads.utils.FloatyLog
 
 /**
  * Hosts the overlay's [FlutterView] and animates it open and closed.
@@ -28,7 +28,7 @@ import ni.devotion.floaty_chatheads.utils.OverlayConfig
  * panel opens and paused once it has fully closed; platform messages keep
  * flowing while it is paused.
  */
-class FlutterContentPanel(
+internal class FlutterContentPanel(
     context: Context,
     springSystem: SpringSystem = SpringSystem.create(),
 ) : FrameLayout(context) {
@@ -78,7 +78,7 @@ class FlutterContentPanel(
      * survive the GONE to VISIBLE layout transition.
      */
     fun setContentSize(widthPx: Int, heightPx: Int) {
-        OverlayConfig.logD { "setContentSize() widthPx=$widthPx, heightPx=$heightPx" }
+        FloatyLog.d { "setContentSize() widthPx=$widthPx, heightPx=$heightPx" }
         targetWidthPx = widthPx
         targetHeightPx = heightPx
         applyTargetSize()
@@ -90,7 +90,7 @@ class FlutterContentPanel(
         layoutParams = LayoutParams(w, h).apply {
             gravity = Gravity.CENTER
         }
-        OverlayConfig.logD { "applyTargetSize() w=$w, h=$h" }
+        FloatyLog.d { "applyTargetSize() w=$w, h=$h" }
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -99,7 +99,7 @@ class FlutterContentPanel(
         if (tw != null && tw > 0 && th != null && th > 0) {
             val wSpec = MeasureSpec.makeMeasureSpec(fit(tw, maxWidthPx), MeasureSpec.EXACTLY)
             val hSpec = MeasureSpec.makeMeasureSpec(fit(th, maxHeightPx), MeasureSpec.EXACTLY)
-            OverlayConfig.logD {
+            FloatyLog.d {
                 "onMeasure() FORCING tw=$tw, th=$th (incoming: " +
                     "${MeasureSpec.getSize(widthMeasureSpec)}x${MeasureSpec.getSize(heightMeasureSpec)})"
             }
@@ -118,7 +118,7 @@ class FlutterContentPanel(
      * example after a rotation) is shrunk instead of covering the row.
      */
     fun fitTo(width: Int, height: Int) {
-        val row = ChatHeads.CHAT_HEAD_SIZE + 2 * ChatHeads.CHAT_HEAD_EXPANDED_MARGIN_TOP.toInt()
+        val row = ChatHeadMetrics.CHAT_HEAD_SIZE + 2 * ChatHeadMetrics.CHAT_HEAD_EXPANDED_MARGIN_TOP.toInt()
         val maxHeight = (height - row).coerceAtLeast(row)
         maxWidthPx = width
         maxHeightPx = maxHeight
@@ -130,13 +130,13 @@ class FlutterContentPanel(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        OverlayConfig.logD {
+        FloatyLog.d {
             "onSizeChanged() ${oldw}x$oldh -> ${w}x$h (target=${targetWidthPx}x$targetHeightPx)"
         }
     }
 
     fun attachEngine(engine: FlutterEngine) {
-        OverlayConfig.logD { "attachEngine() called. visibility=$visibility, childCount=$childCount" }
+        FloatyLog.d { "attachEngine() called. visibility=$visibility, childCount=$childCount" }
         val textureView = FlutterTextureView(context)
         flutterView = FlutterView(context, textureView).apply {
             attachToFlutterEngine(engine)
@@ -151,7 +151,7 @@ class FlutterContentPanel(
         this.engine = engine
         engine.lifecycleChannel.appIsResumed()
         engineActive = true
-        OverlayConfig.logD { "attachEngine() done. childCount=$childCount" }
+        FloatyLog.d { "attachEngine() done. childCount=$childCount" }
     }
 
     fun detachEngine() {
@@ -173,7 +173,7 @@ class FlutterContentPanel(
     fun showContent() {
         applyTargetSize()
         setEngineActive(true)
-        OverlayConfig.logD {
+        FloatyLog.d {
             "showContent() lp.w=${layoutParams?.width}, lp.h=${layoutParams?.height}, " +
                 "targetW=$targetWidthPx, targetH=$targetHeightPx"
         }
@@ -188,7 +188,7 @@ class FlutterContentPanel(
             awaitFirstFrame(view)
         }
         post {
-            OverlayConfig.logD {
+            FloatyLog.d {
                 "showContent() POST-LAYOUT: measuredW=$measuredWidth, measuredH=$measuredHeight, " +
                     "w=$width, h=$height, lp.w=${layoutParams?.width}, lp.h=${layoutParams?.height}"
             }
@@ -196,7 +196,7 @@ class FlutterContentPanel(
             val th = targetHeightPx
             if (tw != null && tw > 0 && th != null && th > 0) {
                 if (measuredWidth != tw || measuredHeight != th) {
-                    OverlayConfig.logW {
+                    FloatyLog.w {
                         "DIMENSION MISMATCH! Forcing re-measure: target=${tw}x$th, " +
                             "actual=${measuredWidth}x$measuredHeight"
                     }
@@ -226,7 +226,7 @@ class FlutterContentPanel(
 
     private fun awaitFirstFrame(view: FlutterView) {
         if (firstFrameListener != null) return
-        OverlayConfig.logD { "showContent() waiting for the first Flutter frame" }
+        FloatyLog.d { "showContent() waiting for the first Flutter frame" }
         val listener = object : FlutterUiDisplayListener {
             override fun onFlutterUiDisplayed() {
                 post { if (firstFrameListener === this) reveal() }

@@ -9,23 +9,27 @@ import '../../utils.dart';
 Future<bool> launchWidgetIconTextAvatar() async {
   if (!await ensureOverlayPermission()) return false;
 
-  await FloatyChatheads.showChatHead(
-    entryPoint: 'widgetIconOverlayMain',
-    iconWidget: const CircleAvatar(
-      backgroundColor: Colors.indigo,
-      child: Text(
-        'JD',
-        style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+  await Floaty.showWith(
+    FloatyOptions(
+      entryPoint: 'widgetIconOverlayMain',
+      contentWidth: 200,
+      contentHeight: 160,
+      notification: const NotificationConfig(title: 'Widget Icon Active'),
+      icon: FloatyIconOptions(
+        widget: const CircleAvatar(
+          backgroundColor: Colors.indigo,
+          child: Text(
+            'JD',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          ),
+        ),
+        closeWidget: const Icon(Icons.close, color: Colors.white, size: 28),
+        closeBackgroundWidget: const DecoratedBox(
+          decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.red),
+          child: SizedBox.expand(),
+        ),
       ),
     ),
-    closeIconWidget: const Icon(Icons.close, color: Colors.white, size: 28),
-    closeBackgroundWidget: const DecoratedBox(
-      decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.red),
-      child: SizedBox.expand(),
-    ),
-    contentWidth: 200,
-    contentHeight: 160,
-    notification: const NotificationConfig(title: 'Widget Icon Active'),
   );
   return true;
 }

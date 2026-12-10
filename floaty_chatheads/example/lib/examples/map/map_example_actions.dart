@@ -5,7 +5,7 @@ mixin _MapExampleActions on State<MapExample>, _MapExampleSetup {
     if (!mounted) return;
     setState(() => _currentLocation = latLng);
     unawaited(
-      FloatyChatheads.shareData({
+      Floaty.send({
         'action': 'location',
         'lat': latLng.latitude,
         'lng': latLng.longitude,
@@ -15,14 +15,16 @@ mixin _MapExampleActions on State<MapExample>, _MapExampleSetup {
 
   Future<void> _launch() async {
     if (!await ensureOverlayPermission()) return;
-    await FloatyChatheads.showChatHead(
-      entryPoint: 'mapOverlayMain',
-      assets: const ChatHeadAssets.defaults(),
-      notification: const NotificationConfig(title: 'Map Overlay Active'),
-      contentWidth: 220,
-      contentHeight: 220,
-      entranceAnimation: EntranceAnimation.pop,
-      snap: const SnapConfig(edge: SnapEdge.both),
+    await Floaty.showWith(
+      FloatyOptions(
+        entryPoint: 'mapOverlayMain',
+        assets: const ChatHeadAssets.defaults(),
+        notification: const NotificationConfig(title: 'Map Overlay Active'),
+        contentWidth: 220,
+        contentHeight: 220,
+        entranceAnimation: EntranceAnimation.pop,
+        snap: const SnapConfig(edge: SnapEdge.both),
+      ),
     );
     setState(() => _chatheadActive = true);
     await _stateChannel.setState(
@@ -41,7 +43,7 @@ mixin _MapExampleActions on State<MapExample>, _MapExampleSetup {
     }
     final current = _currentLocation;
     if (current == null) return;
-    await FloatyChatheads.shareData({
+    await Floaty.send({
       'action': 'location',
       'lat': current.latitude,
       'lng': current.longitude,
@@ -69,7 +71,7 @@ mixin _MapExampleActions on State<MapExample>, _MapExampleSetup {
   }
 
   void _closeChathead() {
-    unawaited(FloatyChatheads.closeChatHead());
+    unawaited(Floaty.close());
     setState(() => _chatheadActive = false);
   }
 }

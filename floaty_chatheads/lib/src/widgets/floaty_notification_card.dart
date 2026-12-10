@@ -15,8 +15,10 @@ part 'notification_card/notification_card_surface.dart';
 ///   const FloatyNotificationCard(title: 'New Message', icon: Icons.message),
 /// );
 /// ```
+@Deprecated('Moves to a separate package in 4.0.0.')
 final class FloatyNotificationCard extends StatelessWidget {
   /// Creates a notification card showing [title].
+  @Deprecated('Moves to a separate package in 4.0.0.')
   const factory({
     required String title,
     Key? key,
@@ -32,6 +34,7 @@ final class FloatyNotificationCard extends StatelessWidget {
     double elevation,
   }) = FloatyNotificationCard._;
 
+  @Deprecated('Moves to a separate package in 4.0.0.')
   const new _({
     required this.title,
     super.key,

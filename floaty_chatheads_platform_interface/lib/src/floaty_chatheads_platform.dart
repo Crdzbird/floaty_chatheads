@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
-import 'package:floaty_chatheads_platform_interface/src/method_channel_floaty_chatheads.dart';
+import 'package:floaty_chatheads_platform_interface/src/unsupported_floaty_chatheads.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 part 'floaty_chatheads_platform_controls.dart';
@@ -19,7 +19,7 @@ abstract class FloatyChatheadsPlatform extends PlatformInterface
 
   static final Object _token = Object();
 
-  static FloatyChatheadsPlatform _instance = MethodChannelFloatyChatheads();
+  static FloatyChatheadsPlatform _instance = UnsupportedFloatyChatheads();
 
   /// The default instance of [FloatyChatheadsPlatform] to use.
   static FloatyChatheadsPlatform get instance => _instance;

@@ -1,5 +1,6 @@
 part of '../floaty_overlay_builder.dart';
 
+@Deprecated('Removed in 4.0.0 with FloatyOverlayBuilder.')
 final class _FloatyOverlayBuilderState<T>
     extends State<FloatyOverlayBuilder<T>> {
   late T _state;

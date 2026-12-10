@@ -1,5 +1,52 @@
 # Changelog
 
+## 3.3.0
+
+A smaller API to learn, plus internal cleanup. Nothing is removed and
+existing code keeps compiling; deprecated APIs go away in 4.0.0. Upgrade
+all four packages together. The steps are in doc/migration.md.
+
+- New `FloatyOptions` and `FloatyIconOptions`: every show option as one
+  `const` value with `copyWith`. `Floaty.showWith(options)` and
+  `Floaty.toggleWith(options)` take it, and `FloatyController` accepts
+  `options:`.
+- `Floaty.addChatHead` and `Floaty.removeChatHead` join the other
+  `Floaty` calls.
+- New `FloatyBubble` and a `bubble:` parameter on `FloatyOverlayApp.run`
+  and `runScoped`. On iOS the collapsed chathead is the overlay's own
+  view at bubble size; with `bubble:` the overlay draws that widget there
+  instead of squeezing the panel into it. The panel stays mounted while
+  the bubble shows, so its state survives a collapse. `FloatySimplePanel`
+  uses the same switch.
+- New `FloatyWidgetRenderer` in `advanced.dart` and `testing.dart` for
+  rendering widgets to images.
+- Deprecated, for removal in 4.0.0:
+  - `Floaty.show` and `Floaty.toggle` with named parameters; use
+    `showWith` and `toggleWith`.
+  - The `FloatyChatheads` calls that `Floaty` covers (`showChatHead`,
+    `closeChatHead`, `prewarm`, `isActive`, `addChatHead`,
+    `removeChatHead`, `updateBadge`, `expandChatHead`,
+    `collapseChatHead`, `shareData`, `onData`, `onClosed`).
+  - The option parameters and getters of `FloatyController`; use
+    `options`.
+  - `FloatyMessenger`, `FloatyDataBuilder`, `FloatyOverlayBuilder` and
+    `FloatyControllerWidget`. Messages go through `Floaty.send` and
+    `Floaty.onData`, the Kits, or `FloatyProxyStream`.
+  - `FloatyPermissionGate.checkInterval`.
+  - The main-barrel `renderWidgetTo*` helpers and `testImageEncoder`;
+    use `FloatyWidgetRenderer`.
+  - `FloatyMiniPlayer`, `FloatyNotificationCard` and
+    `FloatyNotificationAction`, which move to a separate package.
+- The overlay's Pigeon API now comes from one schema shared by all
+  packages, and `getOverlayPosition` is typed end to end.
+- The package README is shorter; options, overlay, messaging, theming,
+  Android, iOS, testing and migration have their own pages under doc/.
+- Android and iOS details are in `floaty_chatheads_android` 3.3.0 and
+  `floaty_chatheads_ios` 3.3.0.
+- The minimum is Flutter 3.47 and Dart 3.13. Material widgets come from
+  the material_ui package, which replaces the deprecated
+  `package:flutter/material.dart`.
+
 ## 3.2.0
 
 Platform robustness release. No API changes; upgrade all four packages

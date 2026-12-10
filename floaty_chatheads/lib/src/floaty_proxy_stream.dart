@@ -9,7 +9,8 @@ part 'proxy/floaty_proxy_stream_registry.dart';
 
 /// A typed, unidirectional stream that pushes values from the main app to
 /// the overlay, for high-frequency data such as GPS coordinates, sensor
-/// readings or playback progress.
+/// readings or playback progress. Use it next to `Floaty.send` and the
+/// Kits, which carry everything else.
 ///
 /// ```dart
 /// final gps = FloatyProxyStream(gpsKey);           // main app

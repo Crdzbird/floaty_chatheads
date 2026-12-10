@@ -1,0 +1,96 @@
+# Theming and accessibility
+
+Back to the [package README](../README.md).
+
+## ChatHeadTheme
+
+`FloatyOptions.theme` colors the native parts of the chathead and sends
+a color palette to the overlay. Colors are ARGB integers, so convert
+Flutter colors with `toARGB32()`:
+
+```dart
+final purpleTheme = FloatyOptions(
+  theme: ChatHeadTheme(
+    badgeColor: Colors.deepPurple.toARGB32(),
+    badgeTextColor: Colors.white.toARGB32(),
+    bubbleBorderColor: Colors.deepPurpleAccent.toARGB32(),
+    bubbleBorderWidth: 2,
+    bubbleShadowColor: Colors.black54.toARGB32(),
+    closeTintColor: Colors.redAccent.toARGB32(),
+    overlayPalette: {
+      'primary': Colors.deepPurple.toARGB32(),
+      'secondary': Colors.amber.toARGB32(),
+      'surface': Colors.white.toARGB32(),
+    },
+  ),
+);
+```
+
+| Field | Android | iOS | Description |
+|---|---|---|---|
+| `badgeColor` | Yes | Yes | Badge background; red by default. |
+| `badgeTextColor` | Yes | Yes | Badge number; white by default. |
+| `bubbleBorderColor` | Yes | Yes | Ring around the bubble. |
+| `bubbleBorderWidth` | Yes | Yes | Width of the ring. |
+| `bubbleShadowColor` | Yes | Yes | Bubble shadow. |
+| `closeTintColor` | Yes | No | Tint of the close target; iOS has no close target. |
+| `overlayPalette` | Yes | Yes | Named colors delivered to the overlay. |
+
+## Using the palette in the overlay
+
+The palette arrives in the overlay as an `OverlayColorPalette`. Read it
+once, listen for changes, or get it from `FloatyScope`:
+
+```dart
+class ThemedPanel extends StatelessWidget {
+  const ThemedPanel({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = FloatyScope.of(context).palette;
+    return ColoredBox(
+      color: palette?.surface ?? Colors.white,
+      child: Text(
+        'Themed',
+        style: TextStyle(color: palette?.primary ?? Colors.black),
+      ),
+    );
+  }
+}
+
+void watchPalette() {
+  debugPrint('Primary now: ${FloatyOverlay.palette?.primary}');
+  FloatyOverlay.onPaletteChanged.listen(
+    (palette) => debugPrint('Primary changed: ${palette.primary}'),
+  );
+}
+```
+
+`OverlayColorPalette` has getters for the keys `primary`, `secondary`,
+`surface`, `background`, `onPrimary`, `onSecondary`, `onSurface`,
+`error` and `onError`. Any other key is read with `palette['custom']`.
+
+For the overlay's own Material theme, pass `theme:` to
+`FloatyOverlayApp.run`.
+
+On iOS the collapsed bubble is drawn by your overlay (see
+[the collapsed bubble](ios.md#the-collapsed-bubble)), so color it in
+Flutter, for example with `FloatyBubble(color: ...)`.
+
+## Accessibility
+
+The native views ship with TalkBack (Android) and VoiceOver (iOS)
+support; no Dart code is needed.
+
+- **Bubble:** the label includes the badge count (for example "Chat
+  bubble, 3 new messages"), with custom actions to expand, collapse and
+  dismiss on Android. The iOS label and badge text are localizable.
+- **Close target (Android):** announced when it appears, with a
+  descriptive label.
+- **Panel:** takes focus when it expands and announces when it hides.
+  On iOS, VoiceOver reaches the panel's contents.
+- **Collapsed bubble window and debug overlay:** hidden from the
+  accessibility tree, since the bubble views carry the labels.
+- **Reduce Motion (iOS):** entrance animations fade instead of moving.
+
+Inside the overlay, use Flutter's `Semantics` widget as in any app.

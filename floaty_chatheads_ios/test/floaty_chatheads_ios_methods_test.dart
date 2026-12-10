@@ -4,6 +4,7 @@ import 'package:floaty_chatheads_ios/floaty_chatheads_ios.dart';
 import 'package:floaty_chatheads_ios/src/generated/floaty_chatheads_api.g.dart'
     as pigeon;
 import 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_interface.dart';
+import 'package:floaty_chatheads_platform_interface/overlay_api.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'helpers/pigeon_host_mock.dart';
@@ -20,7 +21,7 @@ void main() {
         'checkPermission': true,
         'requestPermission': false,
         'isChatHeadActive': true,
-        'getOverlayPosition': <Object?, Object?>{'x': 3, 'y': 4.5},
+        'getOverlayPosition': OverlayPositionMessage(x: 3, y: 4.5),
       })..install();
       platform = FloatyChatheadsIOS();
     });
