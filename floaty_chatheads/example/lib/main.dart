@@ -1,75 +1,82 @@
-import 'package:floaty_chatheads/floaty_chatheads.dart';
 import 'package:flutter/material.dart';
 
 import 'gallery/gallery_page.dart';
 import 'overlays/overlays.dart';
+import 'overlays/run_overlay.dart';
 
 void main() => runApp(const MaterialApp(home: GalleryPage()));
 
 @pragma('vm:entry-point')
-void overlayMain() => FloatyOverlayApp.run(const OverlayContent());
+void overlayMain() => runOverlay(const OverlayContent(), 'Basic');
 
 @pragma('vm:entry-point')
-void messengerOverlayMain() => FloatyOverlayApp.run(const MessengerOverlay());
+void messengerOverlayMain() =>
+    runOverlay(const MessengerOverlay(), 'Messenger');
 
 @pragma('vm:entry-point')
-void miniPlayerOverlayMain() => FloatyOverlayApp.run(const MiniPlayerOverlay());
+void miniPlayerOverlayMain() =>
+    runOverlay(const MiniPlayerOverlay(), 'Mini Player');
 
 @pragma('vm:entry-point')
 void quickActionOverlayMain() =>
-    FloatyOverlayApp.run(const QuickActionOverlay());
+    runOverlay(const QuickActionOverlay(), 'Quick Action');
 
 @pragma('vm:entry-point')
 void counterOverlayMain() =>
-    FloatyOverlayApp.run(const NotificationCounterOverlay());
+    runOverlay(const NotificationCounterOverlay(), 'Notification Counter');
 
 @pragma('vm:entry-point')
-void timerOverlayMain() => FloatyOverlayApp.run(const TimerOverlay());
+void timerOverlayMain() => runOverlay(const TimerOverlay(), 'Timer');
 
 @pragma('vm:entry-point')
-void multiChatOverlayMain() => FloatyOverlayApp.run(const MultiChatOverlay());
+void multiChatOverlayMain() =>
+    runOverlay(const MultiChatOverlay(), 'Multi Chat');
 
 @pragma('vm:entry-point')
-void dashboardOverlayMain() => FloatyOverlayApp.run(const DashboardOverlay());
+void dashboardOverlayMain() =>
+    runOverlay(const DashboardOverlay(), 'Dashboard');
 
 @pragma('vm:entry-point')
 void messengerFullscreenOverlayMain() =>
-    FloatyOverlayApp.run(const MessengerFullscreenOverlay());
+    runOverlay(const MessengerFullscreenOverlay(), 'Messenger Fullscreen');
 
 @pragma('vm:entry-point')
 void featuresOverlayMain() =>
-    FloatyOverlayApp.run(const FeaturesShowcaseOverlay());
+    runOverlay(const FeaturesShowcaseOverlay(), 'Features Showcase');
 
 @pragma('vm:entry-point')
-void themedOverlayMain() => FloatyOverlayApp.run(const ThemedOverlay());
+void themedOverlayMain() => runOverlay(const ThemedOverlay(), 'Themed');
 
 @pragma('vm:entry-point')
-void mapOverlayMain() => FloatyOverlayApp.run(const MapOverlay());
+void mapOverlayMain() => runOverlay(const MapOverlay(), 'Map');
 
 @pragma('vm:entry-point')
 void accessibilityOverlayMain() =>
-    FloatyOverlayApp.run(const AccessibilityOverlay());
+    runOverlay(const AccessibilityOverlay(), 'Accessibility');
 
 @pragma('vm:entry-point')
-void survivalOverlayMain() => FloatyOverlayApp.run(const SurvivalOverlay());
+void survivalOverlayMain() => runOverlay(const SurvivalOverlay(), 'Survival');
 
 @pragma('vm:entry-point')
 void todoSurvivalOverlayMain() =>
-    FloatyOverlayApp.run(const TodoSurvivalOverlay());
+    runOverlay(const TodoSurvivalOverlay(), 'Todo Survival');
 
 @pragma('vm:entry-point')
-void gpsStreamOverlayMain() => FloatyOverlayApp.run(const GpsStreamOverlay());
+void gpsStreamOverlayMain() =>
+    runOverlay(const GpsStreamOverlay(), 'Gps Stream');
 
 @pragma('vm:entry-point')
 void sensorStreamOverlayMain() =>
-    FloatyOverlayApp.run(const SensorStreamOverlay());
+    runOverlay(const SensorStreamOverlay(), 'Sensor Stream');
 
 @pragma('vm:entry-point')
-void autoLaunchOverlayMain() => FloatyOverlayApp.run(const AutoLaunchOverlay());
+void autoLaunchOverlayMain() =>
+    runOverlay(const AutoLaunchOverlay(), 'Auto Launch');
 
 @pragma('vm:entry-point')
-void widgetIconOverlayMain() => FloatyOverlayApp.run(const WidgetIconOverlay());
+void widgetIconOverlayMain() =>
+    runOverlay(const WidgetIconOverlay(), 'Widget Icon');
 
 @pragma('vm:entry-point')
 void panelAnchorOverlayMain() =>
-    FloatyOverlayApp.run(const PanelAnchorOverlay());
+    runOverlay(const PanelAnchorOverlay(), 'Panel Anchor');

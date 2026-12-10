@@ -81,6 +81,7 @@ export 'src/floaty_proxy_stream.dart' show FloatyProxyStream, StreamKey;
 export 'src/floaty_scope.dart';
 export 'src/icons/legacy_render_helpers.dart';
 export 'src/widget_to_icon_source.dart' show widgetToIconSource;
+export 'src/widgets/floaty_bubble.dart';
 export 'src/widgets/floaty_mini_player.dart';
 export 'src/widgets/floaty_notification_card.dart';
 export 'src/widgets/floaty_simple_panel.dart';
