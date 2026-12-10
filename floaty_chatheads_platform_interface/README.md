@@ -6,10 +6,11 @@
 The platform interface for [`floaty_chatheads`][main_link], the successor to
 [`floaty_chathead`](https://pub.dev/packages/floaty_chathead).
 
-This package defines the abstract contract (`FloatyChatheadsPlatform`),
-configuration models (`ChatHeadConfig`, `ChatHeadTheme`, `ContentSizePreset`,
-etc.), and the method-channel fallback shared by the Android and iOS
-implementations.
+This package defines the abstract contract (`FloatyChatheadsPlatform`)
+and the configuration models shared by the Android and iOS
+implementations. Apps use `floaty_chatheads` and never depend on this
+package directly, except in tests that install a `FakeFloatyPlatform`
+from `package:floaty_chatheads/testing.dart`.
 
 ## Usage
 
@@ -18,19 +19,28 @@ extend `FloatyChatheadsPlatform` with an implementation that performs the
 platform-specific behavior, and register it via
 `FloatyChatheadsPlatform.instance`.
 
+When no platform package has registered itself, for example on web or
+desktop, the default instance throws on every call. There is no
+method-channel fallback.
+
 ## Models
 
 | Model | Description |
 |---|---|
-| `ChatHeadConfig` | Full overlay configuration (entry point, dimensions, flags, snap, animation, theme, debug) |
+| `ChatHeadConfig` | Full overlay configuration sent to the platform. Apps build it through `FloatyOptions`. |
 | `ChatHeadTheme` | Badge colors, bubble border, shadow, close tint, overlay palette |
-| `ContentSizePreset` | Named size presets: `compact`, `card`, `halfScreen`, `fullScreen` |
-| `AddChatHeadConfig` | ID + icon for adding a bubble to the group |
+| `ChatHeadAssets`, `IconSource` | Bubble and close target images from assets, the network or bytes |
+| `NotificationConfig`, `NotificationVisibility` | Android foreground service notification |
+| `SnapConfig`, `SnapEdge` | Edge snapping and position persistence |
+| `ContentSizePreset` | Named sizes: `compact`, `card`, `halfScreen`, `fullScreen` |
+| `PanelAnchor` | Where the panel opens: `below`, `above`, `auto` |
+| `EntranceAnimation` | `none`, `pop`, `slideFromEdge`, `fade` |
+| `OverlayFlag` | Window behavior: `defaultFlag`, `clickThrough`, `focusPointer` |
+| `AddChatHeadConfig` | ID and icon for adding a bubble to the group |
 | `OverlayPosition` | x/y coordinates of the overlay |
-| `OverlayFlag` | Window behavior flags |
-| `SnapEdge` | Edge snapping mode |
-| `EntranceAnimation` | Entry animation variants |
-| `NotificationVisibility` | Foreground-service notification visibility |
+| `FloatyOverlayNotReadyException` | Thrown when the overlay does not report ready in time |
+
+See the [`floaty_chatheads` README][main_link] for how these are used.
 
 [main_link]: https://pub.dev/packages/floaty_chatheads
 [license_badge]: https://img.shields.io/badge/license-MIT-blue.svg
