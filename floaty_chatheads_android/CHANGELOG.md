@@ -1,5 +1,28 @@
 # Changelog
 
+## 3.2.0
+
+- After a rotation, a foldable or multi-window resize, a collapsed bubble
+  goes back to its edge inside the new screen, and an expanded row and
+  panel are laid out again. A panel larger than the screen is shrunk so
+  it never covers the bubble row.
+- The screen size comes from the current window metrics on API 30 and
+  later, without navigation bars and display cutouts.
+- Back while expanded asks the overlay's navigator to pop a route and
+  collapses the panel when there is nothing to pop. On API 33 and later
+  this uses `OnBackInvokedCallback`, so it works with predictive back.
+- The main app's role goes to an engine attached to an Activity: a
+  headless engine (a push or background isolate) that attaches first no
+  longer keeps it once the UI engine attaches.
+- `resizeContent` supports the half-screen height (-2), as `showChatHead`
+  already did.
+- Replaced the unmaintained Facebook Rebound library with a small built-in
+  spring solver that uses the same Origami tension, friction, bounciness
+  and speed tuning, so drags, flings, snaps, the close target and the
+  panel scale move as before. The `com.facebook.rebound` dependency and
+  its consumer keep rule are gone; springs still advance once per frame
+  from one Choreographer callback that runs only while a spring moves.
+
 ## 3.1.0
 
 - The message relay forwards raw bytes between engines, and native

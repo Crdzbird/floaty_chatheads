@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.2.0
+
+- Documents the -2 (half screen) and 0 or less (full screen) values of
+  `resizeContent`.
+
 ## 3.1.0
 
 - The messenger channel uses `FloatyChannels.codec`, a

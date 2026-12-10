@@ -1,5 +1,25 @@
 # Changelog
 
+## 3.2.0
+
+- The overlay attaches to the scene of the host app's key window,
+  falling back to the active foreground scene, instead of whichever scene
+  was connected first. `UIScreen.main` is no longer used.
+- The bubble and the expanded panel stay inside the scene's safe area.
+  The snap margin still lets the bubble overhang the side edges, and a
+  panel larger than the safe area is shrunk to fit.
+- On iOS 16 and later, rotation and Split View or Stage Manager resizes
+  keep the collapsed bubble on the same edge at the same relative height
+  and lay out the expanded panel again.
+- A position saved with `persistPosition` is checked against the current
+  screen when it is restored, so one saved in another orientation or on
+  another device can no longer place the bubble off screen.
+- When the overlay's scene disconnects, the overlay closes and reports
+  the close to the app.
+- Content sizes of -2 (half screen) and 0 or less (full screen) from
+  `showChatHead` and `resizeContent` are mapped to the safe area instead
+  of being used as negative sizes.
+
 ## 3.1.0
 
 - The message relay forwards raw bytes between engines, and native

@@ -18,6 +18,10 @@ mixin _FloatyChatheadsControls {
 
   /// {@template floaty_chatheads_platform.resize_content}
   /// Resizes the overlay content panel to [width] x [height] logical pixels.
+  ///
+  /// A value of -2 is half of the screen, and any other value of 0 or less
+  /// fills the screen, as in `ContentSizePreset`. The panel is shrunk to
+  /// fit the screen when it is larger.
   /// {@endtemplate}
   Future<void> resizeContent(int width, int height) =>
       FloatyChatheadsPlatform._unimplemented('resizeContent');

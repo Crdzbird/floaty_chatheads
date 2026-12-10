@@ -194,7 +194,7 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
     func resizeContent(width: Int64, height: Int64) throws {
         guard let window = overlayWindow else { return }
         let oldHeight = window.frame.height
-        contentSize = CGSize(width: CGFloat(width), height: CGFloat(height))
+        contentSize = currentBounds.contentSize(width: width, height: height, fallback: contentSize)
         if isExpanded {
             var frame = window.frame
             if effectiveAnchor == .above {
@@ -285,9 +285,11 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
         currentTheme = config.theme
         currentPanelAnchor = config.panelAnchor
 
-        contentSize = CGSize(width: 300, height: 400)
-        if let w = config.contentWidth { contentSize.width = CGFloat(w) }
-        if let h = config.contentHeight { contentSize.height = CGFloat(h) }
+        contentSize = currentBounds.contentSize(
+            width: config.contentWidth,
+            height: config.contentHeight,
+            fallback: CGSize(width: 300, height: 400)
+        )
 
         let flutterVC = FlutterViewController(engine: engine, nibName: nil, bundle: nil)
         flutterVC.view.backgroundColor = .clear

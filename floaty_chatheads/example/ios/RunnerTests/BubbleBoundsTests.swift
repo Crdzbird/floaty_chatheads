@@ -150,4 +150,12 @@ final class PanelGeometryTests: XCTestCase {
         XCTAssertTrue(portrait.fitsBelow(bubble: bubble, height: 368, gap: 8))
         XCTAssertFalse(portrait.fitsBelow(bubble: bubble, height: 369, gap: 8))
     }
+
+    func testContentSizeMapsDartPresets() {
+        let bounds = BubbleBounds(container: CGRect(x: 0, y: 0, width: 400, height: 800), insets: .zero)
+        let fallback = CGSize(width: 300, height: 400)
+        XCTAssertEqual(bounds.contentSize(width: nil, height: nil, fallback: fallback), fallback)
+        XCTAssertEqual(bounds.contentSize(width: -1, height: -2, fallback: fallback), CGSize(width: 400, height: 400))
+        XCTAssertEqual(bounds.contentSize(width: 0, height: 250, fallback: fallback), CGSize(width: 400, height: 250))
+    }
 }
