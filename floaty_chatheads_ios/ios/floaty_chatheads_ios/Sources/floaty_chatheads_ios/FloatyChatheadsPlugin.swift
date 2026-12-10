@@ -141,9 +141,9 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
         close()
     }
 
-    func getOverlayPosition() throws -> [String?: Any?] {
+    func getOverlayPosition() throws -> OverlayPositionMessage {
         let origin = overlay.frame?.origin ?? .zero
-        return ["x": Double(origin.x), "y": Double(origin.y)]
+        return OverlayPositionMessage(x: Double(origin.x), y: Double(origin.y))
     }
 
     func updateBadgeFromOverlay(count: Int64) throws {

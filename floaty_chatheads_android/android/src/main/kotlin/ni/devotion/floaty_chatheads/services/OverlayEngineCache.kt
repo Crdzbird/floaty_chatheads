@@ -9,7 +9,7 @@ import io.flutter.embedding.engine.FlutterEngineCache
 import io.flutter.embedding.engine.FlutterEngineGroup
 import io.flutter.embedding.engine.dart.DartExecutor
 import ni.devotion.floaty_chatheads.FloatyChatheadsPlugin
-import ni.devotion.floaty_chatheads.generated.FloatyOverlayHostApi
+import ni.devotion.floaty_chatheads.generated.overlay.FloatyOverlayHostApi
 import ni.devotion.floaty_chatheads.utils.Constants
 import ni.devotion.floaty_chatheads.utils.FloatyLog
 

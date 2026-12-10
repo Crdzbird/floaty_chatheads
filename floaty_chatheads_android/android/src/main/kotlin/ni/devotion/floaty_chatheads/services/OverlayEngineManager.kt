@@ -5,7 +5,7 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.BasicMessageChannel
 import io.flutter.plugin.common.StandardMessageCodec
 import ni.devotion.floaty_chatheads.FloatyChatheadsPlugin
-import ni.devotion.floaty_chatheads.generated.FloatyOverlayHostApi
+import ni.devotion.floaty_chatheads.generated.overlay.FloatyOverlayHostApi
 import ni.devotion.floaty_chatheads.services.OverlayEngineCache.cachedEngine
 import ni.devotion.floaty_chatheads.services.OverlayEngineCache.isRunning
 import ni.devotion.floaty_chatheads.services.OverlayEngineCache.startEngine

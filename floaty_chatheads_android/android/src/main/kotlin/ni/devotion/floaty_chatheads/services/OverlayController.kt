@@ -9,7 +9,7 @@ import ni.devotion.floaty_chatheads.FloatyChatheadsPlugin
 import ni.devotion.floaty_chatheads.floating_chathead.ChatHeads
 import ni.devotion.floaty_chatheads.floating_chathead.ChatHeadsHost
 import ni.devotion.floaty_chatheads.floating_chathead.WindowManagerHelper
-import ni.devotion.floaty_chatheads.generated.FloatyOverlayHostApi
+import ni.devotion.floaty_chatheads.generated.overlay.FloatyOverlayHostApi
 import ni.devotion.floaty_chatheads.session.OverlayIcons
 import ni.devotion.floaty_chatheads.session.OverlaySession
 import ni.devotion.floaty_chatheads.session.OverlaySettings

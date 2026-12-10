@@ -1,6 +1,7 @@
 package ni.devotion.floaty_chatheads.services
 
-import ni.devotion.floaty_chatheads.generated.FloatyOverlayHostApi
+import ni.devotion.floaty_chatheads.generated.overlay.FloatyOverlayHostApi
+import ni.devotion.floaty_chatheads.generated.overlay.OverlayPositionMessage
 
 /**
  * Overlay host API for an engine that is running but not shown, such as a
@@ -14,7 +15,7 @@ internal object IdleOverlayHostApi : FloatyOverlayHostApi {
 
     override fun closeOverlay() = Unit
 
-    override fun getOverlayPosition(): Map<String?, Any?> = mapOf("x" to 0.0, "y" to 0.0)
+    override fun getOverlayPosition() = OverlayPositionMessage(x = 0.0, y = 0.0)
 
     override fun updateBadgeFromOverlay(count: Long) = Unit
 

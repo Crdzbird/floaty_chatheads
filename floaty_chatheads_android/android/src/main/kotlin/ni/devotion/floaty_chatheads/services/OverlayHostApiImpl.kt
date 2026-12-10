@@ -1,7 +1,8 @@
 package ni.devotion.floaty_chatheads.services
 
 import android.view.View
-import ni.devotion.floaty_chatheads.generated.FloatyOverlayHostApi
+import ni.devotion.floaty_chatheads.generated.overlay.FloatyOverlayHostApi
+import ni.devotion.floaty_chatheads.generated.overlay.OverlayPositionMessage
 import ni.devotion.floaty_chatheads.session.OverlaySession
 
 /** The host API the overlay's Dart side calls while its overlay is shown. */
@@ -18,11 +19,11 @@ internal class OverlayHostApiImpl(private val controller: OverlayController) : F
         OverlaySession.serviceRunning = false
     }
 
-    override fun getOverlayPosition(): Map<String?, Any?> {
+    override fun getOverlayPosition(): OverlayPositionMessage {
         val top = controller.chatHeads?.topChatHead
-        return mapOf(
-            "x" to (top?.springX?.currentValue ?: 0.0),
-            "y" to (top?.springY?.currentValue ?: 0.0),
+        return OverlayPositionMessage(
+            x = top?.springX?.currentValue ?: 0.0,
+            y = top?.springY?.currentValue ?: 0.0,
         )
     }
 

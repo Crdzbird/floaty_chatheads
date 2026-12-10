@@ -1,7 +1,7 @@
 package ni.devotion.floaty_chatheads.services
 
 import io.flutter.plugin.common.BinaryMessenger
-import ni.devotion.floaty_chatheads.generated.FloatyOverlayFlutterApi
+import ni.devotion.floaty_chatheads.generated.overlay.FloatyOverlayFlutterApi
 
 /**
  * Sends chathead events to the overlay's Dart side and records them in

@@ -33,8 +33,8 @@ final class OverlayHostGate: @preconcurrency FloatyOverlayHostApi {
         try activePlugin?.closeOverlay()
     }
 
-    func getOverlayPosition() throws -> [String?: Any?] {
-        return try activePlugin?.getOverlayPosition() ?? ["x": 0.0, "y": 0.0]
+    func getOverlayPosition() throws -> OverlayPositionMessage {
+        return try activePlugin?.getOverlayPosition() ?? OverlayPositionMessage(x: 0, y: 0)
     }
 
     func updateBadgeFromOverlay(count: Int64) throws {
