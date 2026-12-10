@@ -57,9 +57,6 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Install Fluttium
-        run: flutter pub global activate fluttium_cli
-
       - name: AVD Cache
         uses: actions/cache@v5
         id: avd-cache
@@ -83,7 +80,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 29
-          script: fluttium test flows/gallery_smoke.yaml -d android
+          script: flutter test integration_test/app_test.dart -d emulator-5554
           working-directory: floaty_chatheads/example
 
   ios:
@@ -98,14 +95,12 @@ jobs:
 
       - uses: subosito/flutter-action@v2
 
-      - name: Install Fluttium
-        run: flutter pub global activate fluttium_cli
-
       - name: Start Simulator
         run: |
           UDID=$(xcrun xctrace list devices | grep "^iPhone" | awk '{gsub(/[()]/,""); print $NF}' | head -n 1)
           echo $UDID
           xcrun simctl boot "${UDID:?No Simulator with this name found}"
+          echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
 
       - name: E2E Tests
-        run: fluttium test flows/gallery_smoke.yaml -d iPhone
+        run: flutter test integration_test/app_test.dart -d "$SIMULATOR_UDID"
