@@ -93,3 +93,24 @@ iOS draws the bubble with a Flutter widget, so the animated icon sends no
 frames to native. Debug mode makes iOS shows slower than they are in a
 release build, and most of a new-engine show on iOS is the engine start
 itself, which `Floaty.prewarm` and `keepEngineWarm` take off the show.
+
+## 3.2.0 and 3.3.0
+
+These releases change no hot path on purpose: 3.2.0 replaced Rebound
+with the built-in springs and 3.3.0 restructured the native code. The
+3.2.0 springs gave expand 22.4, collapse 45.8, show 30.4 and prewarmed
+show 12.2 on Android, in line with 3.1.0. The 3.3.0 restructure was
+measured against 3.2.0 built from the same tree, run back to back on the
+same machine. Medians in ms:
+
+| Metric | Android 3.2.0 | Android 3.3.0 | iOS 3.2.0 | iOS 3.3.0 |
+|---|---|---|---|---|
+| Show, new engine | 31.4 | 34.3 | 392 | 362 |
+| Show, prewarmed | 13.4 | 15.9 | 19.3 | 19.0 |
+| Expand | 23.7 | 21.8 | 16.8 | 16.4 |
+| Collapse | 43.6 | 45.3 | 12.3 | 14.3 |
+
+The machine was busy during these runs, so absolute numbers sit a little
+above the tables above. Repeated 3.3.0 runs spread over these values in
+both directions (Android show 30.5 to 34.3, prewarmed show 11.5 to
+17.8), so each pair is within run to run noise.

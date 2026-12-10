@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.3.0
+
+- The overlay host and Flutter Pigeon APIs are generated here from one
+  schema for Dart, Kotlin and Swift, and exposed to the federated
+  packages through `overlay_api.dart`. `getOverlayPosition` returns a
+  typed `OverlayPositionMessage`. The channel names are unchanged.
+- Without a registered platform package, the default
+  `FloatyChatheadsPlatform` now throws for every call. The unused
+  `MethodChannelFloatyChatheads` fallback is removed; it was never
+  exported.
+
 ## 3.2.0
 
 - Documents the -2 (half screen) and 0 or less (full screen) values of

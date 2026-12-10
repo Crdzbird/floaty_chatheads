@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.3.0
+
+- The plugin is split into small types: `OverlayEngineHost`,
+  `MessengerBridge`, `OverlayWindowController`, `PanelGeometry` and
+  `PositionStore`. Behaviour is unchanged, and the geometry and saved
+  position code has XCTests.
+- The badge draws as a rounded pill again. Since 3.1.0 its text bitmap
+  covered the rounded background, so it showed as a square.
+- The overlay Pigeon API is generated from the shared schema in
+  `floaty_chatheads_platform_interface`.
+
 ## 3.2.0
 
 - The overlay attaches to the scene of the host app's key window,
