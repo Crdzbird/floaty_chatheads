@@ -86,6 +86,42 @@ class ChatHeadThemeMessage {
   final Map<String?, int?>? overlayPalette;
 }
 
+/// Text that VoiceOver reads for the chathead. A null field keeps the
+/// built-in text.
+class ChatHeadSemanticsMessage {
+  ChatHeadSemanticsMessage({
+    this.label,
+    this.hint,
+    this.badge,
+    this.expandAction,
+    this.collapseAction,
+    this.closeAction,
+    this.closeTarget,
+    this.panel,
+    this.expandedAnnouncement,
+    this.collapsedAnnouncement,
+    this.dragAnnouncement,
+    this.closeTargetAnnouncement,
+    this.panelHiddenAnnouncement,
+  });
+
+  final String? label;
+  final String? hint;
+
+  /// Badge text with `{count}` standing for the badge count.
+  final String? badge;
+  final String? expandAction;
+  final String? collapseAction;
+  final String? closeAction;
+  final String? closeTarget;
+  final String? panel;
+  final String? expandedAnnouncement;
+  final String? collapsedAnnouncement;
+  final String? dragAnnouncement;
+  final String? closeTargetAnnouncement;
+  final String? panelHiddenAnnouncement;
+}
+
 class ChatHeadConfig {
   ChatHeadConfig({
     required this.entryPoint,
@@ -110,6 +146,7 @@ class ChatHeadConfig {
     required this.autoLaunchOnBackground,
     required this.persistOnAppClose,
     this.keepEngineWarmMs,
+    this.semantics,
   });
 
   final String entryPoint;
@@ -160,13 +197,19 @@ class ChatHeadConfig {
   /// chathead closes so the next show of the same entry point is instant.
   /// Null or 0 destroys the engine on close.
   final int? keepEngineWarmMs;
+
+  /// Optional VoiceOver text.
+  final ChatHeadSemanticsMessage? semantics;
 }
 
 class AddChatHeadConfig {
-  AddChatHeadConfig({required this.id, this.iconAsset});
+  AddChatHeadConfig({required this.id, this.iconAsset, this.label});
 
   final String id;
   final String? iconAsset;
+
+  /// Label of this bubble. Unused on iOS, which shows a single bubble.
+  final String? label;
 }
 
 @HostApi()

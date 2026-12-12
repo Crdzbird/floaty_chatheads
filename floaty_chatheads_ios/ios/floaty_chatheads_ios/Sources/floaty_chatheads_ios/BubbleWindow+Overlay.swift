@@ -21,13 +21,37 @@ extension BubbleWindow {
         updateShadowPath()
     }
 
-    /// Exposes the collapsed bubble to assistive technologies as a button.
-    func describeAsBubble() {
+    /// Exposes the collapsed bubble to assistive technologies as a button
+    /// with the label and hint of [semantics].
+    func describeAsBubble(_ semantics: BubbleSemantics) {
         isAccessibilityElement = true
-        accessibilityLabel = NSLocalizedString(
-            "Chat bubble",
-            comment: "Accessibility label of the collapsed chathead bubble",
-        )
+        accessibilityLabel = semantics.label
+        accessibilityHint = semantics.hint
         accessibilityTraits = .button
+    }
+
+    /// Sets the VoiceOver actions of the bubble, named from [semantics]:
+    /// [toggle] expands it, or collapses it when [expanded], and [close]
+    /// closes it.
+    func setBubbleActions(
+        _ semantics: BubbleSemantics,
+        expanded: Bool,
+        toggle: @escaping @MainActor () -> Void,
+        close: @escaping @MainActor () -> Void,
+    ) {
+        accessibilityCustomActions = [
+            Self.action(named: semantics.toggleAction(expanded: expanded), perform: toggle),
+            Self.action(named: semantics.closeAction, perform: close),
+        ]
+    }
+
+    private static func action(
+        named name: String,
+        perform: @escaping @MainActor () -> Void,
+    ) -> UIAccessibilityCustomAction {
+        return UIAccessibilityCustomAction(name: name) { _ in
+            MainActor.assumeIsolated { perform() }
+            return true
+        }
     }
 }
