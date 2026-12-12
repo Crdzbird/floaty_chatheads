@@ -48,7 +48,10 @@ class OverlaySemanticsTest {
         a11y.awaitAnnouncement("Support chat minimized")
         a11y.awaitAnnouncement("Support conversation hidden")
 
-        a11y.waitFor("collapsed bubble") { label(it).startsWith("Support chat,") }.performAction(ACTION_CLICK)
+        val reopen = a11y.waitFor("collapsed bubble") {
+            label(it).startsWith("Support chat,") && a11y.actionLabel(it, ACTION_CLICK) == "Open support chat"
+        }
+        assertTrue(reopen.performAction(ACTION_CLICK))
         a11y.awaitAnnouncement("Support chat opened")
         a11y.waitFor("focused panel") { label(it) == "Support conversation" && it.window?.isFocused == true }
         a11y.automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK)

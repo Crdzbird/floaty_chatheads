@@ -120,11 +120,11 @@ class OverlayAccessibility {
         tap(title)
     }
 
-    /** Waits until [text] was announced. */
+    /** Waits until [text] is announced, and consumes that announcement. */
     fun awaitAnnouncement(text: String) {
         val end = SystemClock.uptimeMillis() + TIMEOUT_MS
         while (SystemClock.uptimeMillis() < end) {
-            if (announcements.contains(text)) return
+            if (announcements.remove(text)) return
             SystemClock.sleep(POLL_MS)
         }
         fail("Not announced: $text. Heard: $announcements")
