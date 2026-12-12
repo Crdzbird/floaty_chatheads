@@ -93,4 +93,62 @@ support; no Dart code is needed.
   accessibility tree, since the bubble views carry the labels.
 - **Reduce Motion (iOS):** entrance animations fade instead of moving.
 
+### Custom spoken text
+
+`FloatyOptions.semantics` takes a `ChatHeadSemantics` to replace or
+translate what TalkBack and VoiceOver read. Every field is optional, and
+a field you leave unset keeps the built-in English text, so a chathead
+without `semantics` sounds exactly as before.
+
+```dart
+const support = FloatyOptions(
+  semantics: ChatHeadSemantics(
+    label: 'Support chat',
+    hint: 'Double tap to open the conversation',
+    badge: '{count} unread messages',
+    expandedAnnouncement: 'Support chat opened',
+    collapsedAnnouncement: 'Support chat minimized',
+  ),
+);
+await Floaty.showWith(support);
+```
+
+In `badge`, the `{count}` placeholder (`ChatHeadSemantics.countPlaceholder`)
+is replaced with the badge number, so `updateBadge(3)` reads "3 unread
+messages".
+
+| Field | Android | iOS | Built-in text |
+|---|---|---|---|
+| `label` | Yes | Yes | "Chat bubble" plus the bubble ID on Android. A set label replaces the whole default. |
+| `hint` | Yes | Yes | None. Read after the label. |
+| `badge` | Yes | Yes | "{count} new messages" (Android), "{count} notifications" (iOS). |
+| `expandAction` | Yes | Yes | "Expand chat". |
+| `collapseAction` | Yes | Yes | "Collapse chat". |
+| `closeAction` | Yes | Yes | "Close chat bubble". |
+| `closeTarget` | Yes | No | "Close target. Drop here to dismiss." |
+| `panel` | Yes | Best effort | "Chat content panel". |
+| `expandedAnnouncement` | Yes | Yes | "Chat expanded". |
+| `collapsedAnnouncement` | Yes | Yes | "Chat collapsed". |
+| `dragAnnouncement` | Yes | No | "Dragging chat bubble". |
+| `closeTargetAnnouncement` | Yes | No | "Close target visible". |
+| `panelHiddenAnnouncement` | Yes | No | "Content panel hidden". |
+
+`closeTarget`, `dragAnnouncement`, `closeTargetAnnouncement` and
+`panelHiddenAnnouncement` are Android only, since iOS has no close
+target. On iOS, `panel` labels the expanded panel container where the
+platform exposes one, and the expanded and collapsed announcements are
+spoken only when you set them.
+
+### Labels of extra bubbles
+
+Bubbles added with `Floaty.addChatHead` can carry their own label, so
+TalkBack tells them apart:
+
+```dart
+await Floaty.addChatHead(id: 'ana', label: 'Chat with Ana');
+```
+
+A bubble without `label` uses `ChatHeadSemantics.label`, then the
+built-in text. This is Android only, since iOS shows a single bubble.
+
 Inside the overlay, use Flutter's `Semantics` widget as in any app.

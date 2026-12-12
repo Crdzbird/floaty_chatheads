@@ -15,6 +15,7 @@ abstract base class _FloatyOptionsFields {
     this.flag = OverlayFlag.defaultFlag,
     this.enableDrag = true,
     this.theme,
+    this.semantics,
     this.snap,
     this.assets,
     this.notification,
@@ -58,6 +59,10 @@ abstract base class _FloatyOptionsFields {
 
   /// Colors of the bubble, badge and overlay palette.
   final ChatHeadTheme? theme;
+
+  /// TalkBack and VoiceOver text of the chathead; `null` keeps the
+  /// built-in English text.
+  final ChatHeadSemantics? semantics;
 
   /// Snap-to-edge behavior.
   final SnapConfig? snap;

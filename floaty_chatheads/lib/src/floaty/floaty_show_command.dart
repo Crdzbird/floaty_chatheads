@@ -51,6 +51,7 @@ abstract final class FloatyShowCommand {
       entranceAnimation: options.entranceAnimation,
       panelAnchor: options.panelAnchor,
       theme: options.theme,
+      semantics: options.semantics,
       debugMode: options.debugMode,
       autoLaunchOnBackground: options.autoLaunchOnBackground,
       persistOnAppClose: options.persistOnAppClose,

@@ -55,6 +55,7 @@ Future<void> showChatWithInspector() async {
 | `flag` | `OverlayFlag` | `defaultFlag` | Both | Window behavior, for example click-through. |
 | `enableDrag` | `bool` | `true` | Both | Whether the user can drag the bubble. |
 | `theme` | `ChatHeadTheme?` | `null` | Both | Bubble, badge and close target colors plus the overlay palette. See [theming](theming.md). |
+| `semantics` | `ChatHeadSemantics?` | `null` | Both | TalkBack and VoiceOver text of the chathead; unset fields keep the built-in English text. See [accessibility](theming.md#accessibility). |
 | `snap` | `SnapConfig?` | `null` | Both | Snap edge, margin and position persistence. |
 | `assets` | `ChatHeadAssets?` | `null` | Android | Image icons for the bubble and the close target, used when `icon` sets no widget. |
 | `notification` | `NotificationConfig?` | `null` | Android | Foreground service notification. |
@@ -305,6 +306,7 @@ Future<void> addContact() async {
   await Floaty.addChatHead(
     id: 'alice',
     iconWidget: const CircleAvatar(child: Text('A')),
+    label: 'Chat with Alice',
   );
 }
 
@@ -314,7 +316,9 @@ Future<void> removeContact() async {
 ```
 
 `addChatHead` also takes `iconSource`, `iconSize` (default 80) and
-`iconPixelRatio` (default 3). The overlay learns which bubble was tapped
+`iconPixelRatio` (default 3). `label` is what TalkBack reads for that
+bubble; without it the bubble uses `ChatHeadSemantics.label`, then the
+built-in text. The overlay learns which bubble was tapped
 from the ID on `FloatyOverlay.onTapped`. iOS shows a single bubble, and
 both calls do nothing there.
 
