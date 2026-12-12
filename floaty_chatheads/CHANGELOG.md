@@ -1,5 +1,39 @@
 # Changelog
 
+## 4.1.0
+
+Apps can now set the text TalkBack and VoiceOver read for the chathead,
+for example to translate it. Nothing changes for apps that do not use it.
+
+### Added
+
+- `FloatyOptions.semantics` takes a `ChatHeadSemantics` with 13 optional
+  strings: the bubble label, hint and badge text, the expand, collapse and
+  close action names, the close target and panel labels, and five
+  announcements. A field left `null` keeps the built-in English text.
+- In `badge`, `{count}` is replaced with the badge number, for example
+  `'{count} unread'`.
+- `Floaty.addChatHead(id, label: ...)` gives an added bubble its own
+  label, so TalkBack tells the bubbles apart (Android).
+- iOS: the bubble now offers expand (or collapse) and close as VoiceOver
+  actions.
+- The Accessibility example uses custom text, and the multi-chathead
+  example labels each bubble. See doc/theming.md, "Custom spoken text".
+
+### Platform notes
+
+- `closeTarget`, `panel`, `dragAnnouncement`, `closeTargetAnnouncement`
+  and `panelHiddenAnnouncement` are Android only. On iOS, VoiceOver reads
+  the panel's own Flutter content.
+- The custom text is saved with the rest of the configuration, so
+  auto-launch and restore after the app is closed keep it (Android).
+- A show without `semantics` goes back to the built-in text.
+
+### Tests
+
+- Tests no longer leak channel handlers or ready announcements into the
+  next test when CI runs them all in one isolate.
+
 ## 4.0.0
 
 Breaking release: every API deprecated in 3.3.0 is removed, leaving a

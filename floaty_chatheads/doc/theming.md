@@ -126,7 +126,7 @@ messages".
 | `collapseAction` | Yes | Yes | "Collapse chat". |
 | `closeAction` | Yes | Yes | "Close chat bubble". |
 | `closeTarget` | Yes | No | "Close target. Drop here to dismiss." |
-| `panel` | Yes | Best effort | "Chat content panel". |
+| `panel` | Yes | No | "Chat content panel". |
 | `expandedAnnouncement` | Yes | Yes | "Chat expanded". |
 | `collapsedAnnouncement` | Yes | Yes | "Chat collapsed". |
 | `dragAnnouncement` | Yes | No | "Dragging chat bubble". |
@@ -135,9 +135,10 @@ messages".
 
 `closeTarget`, `dragAnnouncement`, `closeTargetAnnouncement` and
 `panelHiddenAnnouncement` are Android only, since iOS has no close
-target. On iOS, `panel` labels the expanded panel container where the
-platform exposes one, and the expanded and collapsed announcements are
-spoken only when you set them.
+target. `panel` is Android only too: on iOS, VoiceOver reads the panel's
+own Flutter content, so label it with `Semantics` inside the overlay.
+On iOS the expanded and collapsed announcements are spoken only when you
+set them.
 
 ### Labels of extra bubbles
 

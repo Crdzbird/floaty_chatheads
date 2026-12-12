@@ -44,7 +44,7 @@ overlay. Dragging the bubble onto the close target (Android) or calling
 
 ```yaml
 dependencies:
-  floaty_chatheads: ^4.0.0
+  floaty_chatheads: ^4.1.0
   material_ui: ^1.13.0
 ```
 

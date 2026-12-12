@@ -1,5 +1,18 @@
 # Changelog
 
+## 4.1.0
+
+- Uses `ChatHeadConfig.semantics` for the bubble label, hint, badge
+  text, action names, close target and panel labels, and the five
+  announcements. Unset fields keep the built-in English text.
+- Uses `AddChatHeadConfig.label` as the label of an added bubble,
+  falling back to the configured label and then "Chat bubble" plus its
+  ID.
+- Saves the text with the configuration, so auto-launch and restore keep
+  it. Configurations saved by earlier versions load with the built-in
+  text.
+- Depends on `floaty_chatheads_platform_interface` ^4.1.0.
+
 ## 4.0.0
 
 - Version aligned with `floaty_chatheads` 4.0.0 and depends on

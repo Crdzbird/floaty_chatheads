@@ -17,7 +17,8 @@ abstract class _ChatHeadSemanticsSpoken {
   /// `Close target. Drop here to dismiss.`
   final String? closeTarget;
 
-  /// Label of the expanded content panel. Defaults to `Chat content panel`.
+  /// Label of the expanded content panel (Android). Defaults to
+  /// `Chat content panel`.
   final String? panel;
 
   /// Announced when the panel expands. Defaults to `Chat expanded`.

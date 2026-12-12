@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.1.0
+
+- Adds `ChatHeadSemantics`, the TalkBack and VoiceOver text of the
+  chathead, and `ChatHeadConfig.semantics`.
+- Adds `AddChatHeadConfig.label`, the label of an added bubble.
+
 ## 4.0.0
 
 - Version aligned with `floaty_chatheads` 4.0.0. No API or behavior
