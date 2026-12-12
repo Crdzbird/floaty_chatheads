@@ -10,6 +10,8 @@ void main() {
   group('FloatyOverlay', () {
     setUp(FloatyOverlay.dispose);
 
+    tearDown(FloatyOverlay.dispose);
+
     test('setUp registers handler and can be called multiple times', () {
       FloatyOverlay.setUp();
       FloatyOverlay.setUp();

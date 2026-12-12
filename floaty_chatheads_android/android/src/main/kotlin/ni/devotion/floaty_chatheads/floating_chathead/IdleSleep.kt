@@ -2,7 +2,6 @@ package ni.devotion.floaty_chatheads.floating_chathead
 
 import android.os.Handler
 import android.view.View
-import android.view.accessibility.AccessibilityManager
 
 /**
  * Sets the [ChatHeads] root to GONE while the overlay is collapsed and
@@ -47,8 +46,6 @@ internal class IdleSleep(private val root: ChatHeads, private val handler: Handl
         if (state.expanded || state.moving || state.captured) return false
         if (root.content.visibility != View.GONE || !root.closeTarget.isSettledHidden) return false
         if (!top.springX.isAtRest || !top.springY.isAtRest) return false
-        if (root.host.settings.debugMode) return false
-        val accessibility = root.context.getSystemService(AccessibilityManager::class.java)
-        return accessibility?.isTouchExplorationEnabled != true
+        return !root.host.settings.debugMode
     }
 }

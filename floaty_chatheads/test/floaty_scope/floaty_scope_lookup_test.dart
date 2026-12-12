@@ -12,6 +12,8 @@ void main() {
     FloatyConnectionState.setUp();
   });
 
+  tearDown(FloatyOverlay.dispose);
+
   group('FloatyScope', () {
     testWidgets('provides data to descendants', (tester) async {
       FloatyScopeData? data;

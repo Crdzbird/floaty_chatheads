@@ -6,12 +6,14 @@ import 'package:flutter/widgets.dart';
 abstract final class FloatyAddChatHead {
   /// Adds bubble [id] with [iconSource], or with [iconWidget] rendered at
   /// [iconSize] when no source is given and the platform draws icons.
+  /// [label] is the TalkBack label of the bubble (Android).
   static Future<void> add({
     required String id,
     IconSource? iconSource,
     Widget? iconWidget,
     double iconSize = 80,
     double iconPixelRatio = 3.0,
+    String? label,
   }) async {
     final platform = FloatyChatheadsPlatform.instance;
     final render = iconSource == null && platform.supportsNativeIcons;
@@ -23,6 +25,8 @@ abstract final class FloatyAddChatHead {
             size: iconSize,
             pixelRatio: iconPixelRatio,
           );
-    await platform.addChatHead(AddChatHeadConfig(id: id, iconSource: source));
+    await platform.addChatHead(
+      AddChatHeadConfig(id: id, iconSource: source, label: label),
+    );
   }
 }

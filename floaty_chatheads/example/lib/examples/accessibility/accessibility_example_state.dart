@@ -29,6 +29,7 @@ final class _AccessibilityExampleState extends State<AccessibilityExample> {
         notification: const NotificationConfig(title: 'Accessibility Test'),
         contentWidth: 200,
         contentHeight: 240,
+        semantics: accessibilitySemantics,
       ),
     );
     await Future<void>.delayed(const Duration(milliseconds: 500));

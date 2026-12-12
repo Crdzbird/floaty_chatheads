@@ -1,5 +1,7 @@
 # floaty_chatheads_ios
 
+<p align="center"><img src="https://raw.githubusercontent.com/Crdzbird/floaty_chatheads/main/media/banner.png" alt="Floaty Chatheads: floating bubble overlays for Flutter on Android and iOS" /></p>
+
 [![style: very good analysis][very_good_analysis_badge]][very_good_analysis_link]
 [![License: MIT][license_badge]][license_link]
 
@@ -26,8 +28,13 @@ edits are needed.
 - Rotation and Split View or Stage Manager resizes on iOS 16 and later
 - Badge counter, theming, entrance animations, programmatic expand and
   collapse, content resize, overlay flags and position queries
-- VoiceOver labels for the bubble, the badge and the panel contents
+- VoiceOver: labels for the bubble, the badge and the panel contents,
+  expand (or collapse) and close as VoiceOver actions, and the escape
+  gesture collapses the open panel; the text can be replaced with your
+  own (`FloatyOptions.semantics`, new in 4.1.0)
 - iOS 15.0 or later; Swift Package Manager and CocoaPods
+
+<img src="https://raw.githubusercontent.com/Crdzbird/floaty_chatheads/main/media/demo_ios.gif" width="220" alt="On iOS the bubble snaps to the edge, opens a panel and exchanges messages with the app" />
 
 ## Documentation
 

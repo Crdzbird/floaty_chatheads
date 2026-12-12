@@ -24,6 +24,15 @@ void main() {
         (fake.lastAddConfig?.iconSource as AssetIconSource?)?.path,
         equals('assets/alice.png'),
       );
+      expect(fake.lastAddConfig?.label, isNull);
+    });
+
+    test('addChatHead passes the label to the platform', () async {
+      await Floaty.addChatHead(id: 'ana', label: 'Chat with Ana');
+      expect(
+        fake.lastAddConfig,
+        equals(const AddChatHeadConfig(id: 'ana', label: 'Chat with Ana')),
+      );
     });
 
     test('removeChatHead delegates to the platform', () async {

@@ -28,6 +28,11 @@ void main() {
           ),
         ),
       );
+      expect(
+        base,
+        isNot(equals(create(id: 'a', iconAsset: 'a.png', label: 'Ana'))),
+      );
+      expect(create(id: 'a', label: 'Ana').label, 'Ana');
       expect(base, isNot(equals(Object())));
     });
   });

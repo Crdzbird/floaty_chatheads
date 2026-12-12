@@ -1,3 +1,4 @@
+import 'package:floaty_chatheads_platform_interface/src/models/chat_head_semantics.dart';
 import 'package:floaty_chatheads_platform_interface/src/models/icon_source.dart';
 import 'package:flutter/foundation.dart' show immutable;
 
@@ -11,12 +12,14 @@ final class AddChatHeadConfig {
     required String id,
     String? iconAsset,
     IconSource? iconSource,
+    String? label,
   }) = AddChatHeadConfig._;
 
   const AddChatHeadConfig._({
     required this.id,
     this.iconAsset,
     this.iconSource,
+    this.label,
   });
 
   /// {@template add_chat_head_config.id}
@@ -38,14 +41,23 @@ final class AddChatHeadConfig {
   /// {@endtemplate}
   final IconSource? iconSource;
 
+  /// {@template add_chat_head_config.label}
+  /// TalkBack label of this bubble, for example `Chat with Ana`.
+  ///
+  /// Falls back to [ChatHeadSemantics.label]. Android only, since iOS
+  /// shows a single bubble.
+  /// {@endtemplate}
+  final String? label;
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is AddChatHeadConfig &&
           other.id == id &&
           other.iconAsset == iconAsset &&
-          other.iconSource == iconSource;
+          other.iconSource == iconSource &&
+          other.label == label;
 
   @override
-  int get hashCode => Object.hash(id, iconAsset, iconSource);
+  int get hashCode => Object.hash(id, iconAsset, iconSource, label);
 }

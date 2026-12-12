@@ -5,8 +5,9 @@ import ni.devotion.floaty_chatheads.session.OverlayTheme
 
 /**
  * Pure conversion of a [SavedOverlay] to and from a map of JSON values.
- * The keep-warm time is not saved, and a missing palette keeps the
- * current one, like the 3.2.0 format.
+ * The keep-warm time is not saved, a missing palette keeps the current
+ * one, like the 3.2.0 format, and missing semantics read as the built-in
+ * text.
  */
 internal object SettingsCodec {
     fun encode(saved: SavedOverlay): Map<String, Any?> {
@@ -28,6 +29,7 @@ internal object SettingsCodec {
             "debugMode" to settings.debugMode,
             "autoLaunchOnBackground" to settings.autoLaunchOnBackground,
             "persistOnAppClose" to settings.persistOnAppClose,
+            "stayReadyInForeground" to settings.stayReadyInForeground,
             "badgeColor" to theme.badgeColor,
             "badgeTextColor" to theme.badgeTextColor,
             "bubbleBorderColor" to theme.bubbleBorderColor,
@@ -35,6 +37,7 @@ internal object SettingsCodec {
             "bubbleShadowColor" to theme.bubbleShadowColor,
             "closeTintColor" to theme.closeTintColor,
             "overlayPalette" to theme.overlayPalette,
+            "semantics" to SemanticsCodec.encode(settings.semantics),
         )
     }
 
@@ -66,7 +69,9 @@ internal object SettingsCodec {
             debugMode = map["debugMode"] == true,
             autoLaunchOnBackground = map["autoLaunchOnBackground"] == true,
             persistOnAppClose = map["persistOnAppClose"] == true,
+            stayReadyInForeground = map["stayReadyInForeground"] == true,
             theme = theme,
+            semantics = SemanticsCodec.decode(map["semantics"]),
         )
         return SavedOverlay(entryPoint, settings)
     }

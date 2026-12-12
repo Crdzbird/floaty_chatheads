@@ -42,6 +42,10 @@ void main() {
       expect(base, isNot(equals(const FloatyOptions(contentWidth: 1))));
       expect(
         base,
+        isNot(equals(const FloatyOptions(stayReadyInForeground: true))),
+      );
+      expect(
+        base,
         isNot(
           equals(const FloatyOptions(keepEngineWarm: Duration(seconds: 1))),
         ),
@@ -58,7 +62,9 @@ void main() {
         size: ContentSizePreset.halfScreen,
         panelAnchor: PanelAnchor.auto,
         icon: const FloatyIconOptions(size: 64),
+        stayReadyInForeground: true,
       );
+      expect(copy.stayReadyInForeground, isTrue);
       expect(copy.title, equals('Chat'));
       expect(copy.debugMode, isTrue);
       expect(copy.size, equals(ContentSizePreset.halfScreen));

@@ -1,5 +1,7 @@
 # Floaty Chatheads
 
+<p align="center"><img src="https://raw.githubusercontent.com/Crdzbird/floaty_chatheads/main/media/banner.png" alt="Floaty Chatheads: floating bubble overlays for Flutter on Android and iOS" /></p>
+
 [![style: very good analysis][very_good_analysis_badge]][very_good_analysis_link]
 [![License: MIT][license_badge]][license_link]
 
@@ -13,22 +15,20 @@ a dashboard or a map. One Dart API drives both Android and iOS.
 
 <table>
   <tr>
-    <th>Android</th>
-    <th>Android</th>
+    <th>Show, drag, open, close</th>
+    <th>Several bubbles</th>
+    <th>Two-way state</th>
     <th>iOS</th>
   </tr>
   <tr>
-    <td>
-      <img src="https://raw.githubusercontent.com/Crdzbird/floaty_chatheads/main/media/feat1_demo.gif" width="300" alt="Android demo 1" />
-    </td>
-    <td>
-      <img src="https://raw.githubusercontent.com/Crdzbird/floaty_chatheads/main/media/feat2_demo.gif" width="300" alt="Android demo 2" />
-    </td>
-    <td>
-      <img src="https://raw.githubusercontent.com/Crdzbird/floaty_chatheads/main/media/ios_demo.gif" width="300" alt="iOS demo" />
-    </td>
+    <td><img src="https://raw.githubusercontent.com/Crdzbird/floaty_chatheads/main/media/demo_basics.gif" width="200" alt="A bubble is shown, dragged to the edge, opened into a panel and dragged onto the close target" /></td>
+    <td><img src="https://raw.githubusercontent.com/Crdzbird/floaty_chatheads/main/media/demo_multi.gif" width="200" alt="Three bubbles expand in a row and each opens its own panel" /></td>
+    <td><img src="https://raw.githubusercontent.com/Crdzbird/floaty_chatheads/main/media/demo_player.gif" width="200" alt="A mini player panel and the app stay in sync while tracks change" /></td>
+    <td><img src="https://raw.githubusercontent.com/Crdzbird/floaty_chatheads/main/media/demo_ios.gif" width="200" alt="On iOS the bubble snaps to the edge, opens a panel and exchanges messages with the app" /></td>
   </tr>
 </table>
+
+Every demo above is a page of the [example app](example/).
 
 ## How it works
 
@@ -40,11 +40,31 @@ app, `FloatyOverlay.shareData` and `FloatyOverlay.onData` in the
 overlay. Dragging the bubble onto the close target (Android) or calling
 `Floaty.close` dismisses it.
 
+## Getting started, step by step
+
+1. **Add the package.** Put `floaty_chatheads` in your `pubspec.yaml`
+   (see [Install](#install)). There is no native setup to do.
+2. **Write the overlay.** Add a top-level function marked
+   `@pragma('vm:entry-point')` that calls `FloatyOverlayApp.run` with the
+   widget to show in the panel. This is the bubble's own `main()`.
+3. **Show the bubble.** Call `Floaty.showWith(const FloatyOptions(...))`
+   from a button or any other event. On Android it asks for the overlay
+   permission the first time and returns `false` if the user says no.
+4. **Talk to it.** Send with `Floaty.send` and listen on `Floaty.onData`
+   in the app. In the overlay, use `FloatyOverlay.shareData` and
+   `FloatyOverlay.onData`. See [Sending data](#sending-data).
+5. **Close it.** The user drags the bubble onto the close target
+   (Android), or you call `Floaty.close()`. Listen on `Floaty.onClosed`
+   to know when it is gone.
+
+[Hello world](#hello-world) puts steps 1 to 3 in one file, and the
+[Recipes](#recipes) build on it.
+
 ## Install
 
 ```yaml
 dependencies:
-  floaty_chatheads: ^4.0.0
+  floaty_chatheads: ^4.1.0
   material_ui: ^1.13.0
 ```
 
@@ -104,7 +124,7 @@ Future<void> showChathead() async {
 }
 
 class Home extends StatelessWidget {
-  const Home({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) => const Scaffold(
@@ -175,6 +195,180 @@ maps and `Uint8List` arrive as sent. For typed actions, shared state and
 request/response calls, use the Kits described in
 [doc/messaging.md](doc/messaging.md).
 
+## Recipes
+
+Each recipe is a complete snippet against the current API. The
+[example app](example/) has a runnable demo for each.
+
+### A branded chathead with a badge
+
+An avatar as the bubble, your colors, a pop-in entrance, a bubble that
+snaps to the right edge and remembers where it was left, and an unread
+count:
+
+```dart
+final support = FloatyOptions(
+  entryPoint: 'supportOverlay',
+  title: 'Support',
+  size: ContentSizePreset.halfScreen,
+  entranceAnimation: EntranceAnimation.pop,
+  snap: const SnapConfig(edge: SnapEdge.right, margin: 8, persistPosition: true),
+  icon: const FloatyIconOptions(widget: CircleAvatar(child: Text('S'))),
+  theme: ChatHeadTheme(
+    badgeColor: Colors.teal.toARGB32(),
+    bubbleBorderColor: Colors.white.toARGB32(),
+    bubbleBorderWidth: 2,
+  ),
+);
+
+Future<void> openSupport(int unread) async {
+  if (!await Floaty.showWith(support)) return;
+  await Floaty.updateBadge(unread);
+  Floaty.onClosed.listen((id) => debugPrint('Closed $id'));
+}
+```
+
+`Floaty.expand()` and `Floaty.collapse()` open and close the panel
+from code, for example when a new message arrives.
+
+### The overlay panel
+
+The entry point named in `entryPoint`, with a panel that talks back to
+the app and closes itself:
+
+```dart
+@pragma('vm:entry-point')
+void supportOverlay() => FloatyOverlayApp.run(
+  const SupportPanel(),
+  bubble: const FloatyBubble(label: 'Support', color: Colors.teal),
+);
+
+class SupportPanel extends StatelessWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) => FloatySimplePanel(
+    title: 'Support',
+    child: Column(
+      children: [
+        const Text('How can we help?'),
+        TextButton(
+          onPressed: () => FloatyOverlay.shareData({'action': 'call_me'}),
+          child: const Text('Call me back'),
+        ),
+        TextButton(
+          onPressed: FloatyOverlay.closeOverlay,
+          child: const Text('Close'),
+        ),
+      ],
+    ),
+  );
+}
+```
+
+### TalkBack and VoiceOver in your language
+
+Every word a screen reader says about the chathead can be replaced.
+Fields you leave out keep the built-in English text, and `{count}` is
+replaced with the badge number:
+
+```dart
+const spanish = FloatyOptions(
+  semantics: ChatHeadSemantics(
+    label: 'Chat de soporte',
+    hint: 'Toca dos veces para abrir la conversacion',
+    badge: '{count} mensajes sin leer',
+    expandAction: 'Abrir chat',
+    collapseAction: 'Minimizar chat',
+    closeAction: 'Cerrar chat',
+    expandedAnnouncement: 'Chat abierto',
+    collapsedAnnouncement: 'Chat minimizado',
+  ),
+);
+```
+
+All 13 fields and what each platform reads are in
+[doc/theming.md](doc/theming.md#custom-spoken-text).
+
+### Several bubbles (Android)
+
+Extra bubbles stack behind the first and open as a Messenger-style row.
+Give each one a label so TalkBack can tell them apart:
+
+```dart
+Future<void> showContacts() async {
+  await Floaty.showWith(const FloatyOptions(title: 'Messages'));
+  await Floaty.addChatHead(
+    id: 'ana',
+    iconWidget: const CircleAvatar(child: Text('A')),
+    label: 'Chat with Ana',
+  );
+  await Floaty.addChatHead(
+    id: 'ben',
+    iconWidget: const CircleAvatar(child: Text('B')),
+    label: 'Chat with Ben',
+  );
+}
+```
+
+### A chathead when the user leaves (Android)
+
+The chathead shows when the app goes to the background, hides when it
+comes back, and stays after the app is killed. With
+`stayReadyInForeground` it also shows when the app is swiped away from
+Recents, at the cost of a notification while the app is open:
+
+```dart
+Future<void> showWhenLeaving() async {
+  await Floaty.showWith(
+    const FloatyOptions(
+      autoLaunchOnBackground: true,
+      persistOnAppClose: true,
+      stayReadyInForeground: true,
+    ),
+  );
+}
+```
+
+### Tie the chathead to a screen
+
+`FloatyController` tracks whether the chathead is showing, closes it
+when the screen goes away and rebuilds a `ListenableBuilder` on change:
+
+```dart
+class ChatButton extends StatefulWidget {
+  const new({super.key});
+
+  @override
+  State<ChatButton> createState() => _ChatButtonState();
+}
+
+class _ChatButtonState extends State<ChatButton> {
+  late final controller = FloatyController(
+    options: const FloatyOptions(title: 'Chat'),
+    onData: (data) => debugPrint('Overlay said: $data'),
+  );
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: controller,
+    builder: (context, _) => FilledButton(
+      onPressed: controller.toggle,
+      child: Text(controller.isActive ? 'Close chat' : 'Open chat'),
+    ),
+  );
+}
+```
+
+For typed actions, shared state and calls between the two engines, see
+the Kits in [doc/messaging.md](doc/messaging.md#the-kits).
+
 ## Which API do I need?
 
 | I want to | Use | Guide |
@@ -192,6 +386,7 @@ request/response calls, use the Kits described in
 | Show several bubbles (Android) | `Floaty.addChatHead`, `Floaty.removeChatHead` | [Options](doc/options.md#several-bubbles) |
 | Colors of the bubble and the overlay | `ChatHeadTheme`, `FloatyOverlay.palette` | [Theming](doc/theming.md) |
 | Keep the overlay after the app is killed (Android) | `persistOnAppClose` | [Android](doc/android.md#overlay-survival) |
+| Show the chathead when the app is swiped away from the foreground (Android) | `stayReadyInForeground` | [Android](doc/android.md#stay-ready-in-the-foreground) |
 | A ready-made mini player or notification card | `FloatyMiniPlayer`, `FloatyNotificationCard` | [floaty_chatheads_widgets](https://pub.dev/packages/floaty_chatheads_widgets) |
 | Unit test code that uses the plugin | `package:floaty_chatheads/testing.dart` | [Testing](doc/testing.md) |
 
@@ -226,7 +421,7 @@ differ because of what each OS allows.
 | **Several bubbles** | Messenger-style row | One bubble; `addChatHead` and `removeChatHead` do nothing |
 | **Messaging, Kits, proxy streams** | Yes | Yes |
 | **Debug inspector** | FPS, spring HUD, bounds, message log | `getDebugInfo()` and console logs |
-| **Accessibility** | TalkBack labels, actions and announcements | VoiceOver bubble label, badge value and panel contents |
+| **Accessibility** | TalkBack labels, actions and announcements, all configurable with `FloatyOptions.semantics` | VoiceOver bubble label, hint, badge value, actions and panel contents, configurable with `FloatyOptions.semantics` |
 | **Minimum version** | Android 7.0 (API 24) | iOS 15.0 |
 
 ## Examples
@@ -253,9 +448,11 @@ flutter run
   `FloatyBubble`, `FloatyScope` and the `FloatyOverlay` API.
 - [Messaging](doc/messaging.md): `send` and `onData`, the Kits, actions,
   state, RPC, proxy streams and connection tracking.
-- [Theming and accessibility](doc/theming.md).
+- [Theming and accessibility](doc/theming.md): `ChatHeadTheme` colors
+  and custom TalkBack and VoiceOver text with `ChatHeadSemantics`.
 - [Android](doc/android.md): permissions, foreground service, survival,
-  auto launch, Back, rotation and the debug inspector.
+  auto launch and staying ready in the foreground, Back, rotation and the
+  debug inspector.
 - [iOS](doc/ios.md): window and scene behavior, the collapsed bubble and
   the limits of an in-app overlay.
 - [Testing](doc/testing.md): fakes for unit tests and the plugin's own

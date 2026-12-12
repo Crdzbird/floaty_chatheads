@@ -65,13 +65,17 @@ void main() {
       ]);
     });
 
-    test('addChatHead sends only the id and icon asset', () async {
+    test('addChatHead sends the id, icon asset and label', () async {
       await platform.addChatHead(
-        const AddChatHeadConfig(id: 'a', iconAsset: 'assets/a.png'),
+        const AddChatHeadConfig(id: 'a', iconAsset: 'assets/a.png', label: 'A'),
       );
       expect(
         host.calls.single.value.single,
-        pigeon.AddChatHeadConfig(id: 'a', iconAsset: 'assets/a.png'),
+        pigeon.AddChatHeadConfig(
+          id: 'a',
+          iconAsset: 'assets/a.png',
+          label: 'A',
+        ),
       );
     });
 

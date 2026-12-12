@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Blue card with step by step instructions for testing with TalkBack.
+/// Blue card with step by step instructions for testing with TalkBack and VoiceOver.
 final class AccessibilityGuideCard extends StatelessWidget {
   /// Creates the guide card.
   const factory({Key? key}) = AccessibilityGuideCard._;
@@ -17,24 +17,25 @@ final class AccessibilityGuideCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'TalkBack Testing Guide',
+              'TalkBack and VoiceOver Testing Guide',
               style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
             SizedBox(height: 8),
             Text(
-              '1. Enable TalkBack in Settings > Accessibility\n'
+              '1. Enable TalkBack or VoiceOver in Settings > Accessibility\n'
               '2. Tap "Launch" to show the chathead\n'
               '3. Swipe to focus the chat bubble\n'
-              '   - Should announce: "Chat bubble default, 2 new messages"\n'
+              '   - Should announce: "Support chat, 2 unread messages"\n'
+              '   - Then the hint: "Double tap to open the conversation"\n'
               '4. Double-tap to expand\n'
-              '   - Should announce: "Chat expanded"\n'
+              '   - Should announce: "Support chat opened"\n'
               '   - Focus moves to content panel\n'
               '5. Double-tap "Tap Me" button\n'
               '   - Counter updates as live region\n'
-              '6. Drag bubble to close target\n'
-              '   - Should announce: "Close target visible"\n'
+              '6. Drag bubble to close target (Android)\n'
+              '   - Should announce: "Dismiss area visible"\n'
               '7. Double-tap "Close" to dismiss\n'
-              '   - Should announce: "Content panel hidden"',
+              '   - Should announce: "Support conversation hidden"',
               style: TextStyle(fontSize: 13, height: 1.5),
             ),
           ],

@@ -42,7 +42,7 @@ internal class ChatHeads(context: Context, val host: ChatHeadsHost) : FrameLayou
     private val backHandler = OverlayBackHandler(this) { if (state.expanded) collapse() }
     private val bubbleWindow = BubbleWindow(this)
     private val router = WindowRouter(this, bubbleWindow, host)
-    val content = FlutterContentPanel(context, springSystem)
+    val content = FlutterContentPanel(context, { host.settings.semantics }, springSystem)
     val closeTarget = CloseTarget(this)
     val closeCapture = CloseCapture(this, closeTarget, uiHandler)
     private val throwSettler = ThrowSettler(this)
@@ -184,11 +184,11 @@ internal class ChatHeads(context: Context, val host: ChatHeadsHost) : FrameLayou
         onHeadAtRest(top)
     }
 
-    fun add(id: String = "default", icon: Bitmap? = null): ChatHead {
+    fun add(id: String = "default", icon: Bitmap? = null, label: String? = null): ChatHead {
         FloatyLog.d { "add() id=$id, entranceAnim=${host.settings.entranceAnimation}, childCount=$childCount" }
         idle.wake()
         heads.forEach { it.visibility = View.VISIBLE }
-        val chatHead = ChatHead(this, id = id, iconBitmap = icon)
+        val chatHead = ChatHead(this, id = id, iconBitmap = icon, label = label)
         val previousTop = topChatHead
         stack.heads.add(chatHead)
         val saved = positionStore.load()
@@ -227,7 +227,7 @@ internal class ChatHeads(context: Context, val host: ChatHeadsHost) : FrameLayou
         backHandler.unregister()
         router.route(expanded = false)
         redrawBubbles()
-        announceForAccessibility("Chat collapsed")
+        announceForAccessibility(host.settings.semantics.collapsedAnnouncement)
         topChatHead?.requestFocus()
         host.onChatHeadCollapsed(activeId)
     }
@@ -346,7 +346,7 @@ internal class ChatHeads(context: Context, val host: ChatHeadsHost) : FrameLayou
         FloatyLog.d { "EXPAND: anchor=${state.anchor}, rowY=$rowY, showing content" }
         content.showContent()
         positionPanel(top)
-        announceForAccessibility("Chat expanded")
+        announceForAccessibility(host.settings.semantics.expandedAnnouncement)
         host.onChatHeadExpanded(top.id)
     }
 

@@ -17,6 +17,9 @@ final class BadgeView {
     var backgroundColor: UIColor = .red
     var textColor: UIColor = .white
 
+    /// VoiceOver text of the badge. Re-applied on each [setCount].
+    private(set) var semantics = BubbleSemantics()
+
     /// Current count. `0` hides the badge. Kept across [install] and
     /// [remove] so a count set before the window exists is not lost.
     private(set) var count: Int = 0
@@ -26,6 +29,12 @@ final class BadgeView {
     func applyTheme(_ theme: ChatHeadThemeMessage?) {
         backgroundColor = theme?.badgeColor.map { UIColor(argb: $0) } ?? .red
         textColor = theme?.badgeTextColor.map { UIColor(argb: $0) } ?? .white
+    }
+
+    /// Takes the badge text of [semantics]. Applied on the next
+    /// [install] or [setCount].
+    func applySemantics(_ semantics: BubbleSemantics) {
+        self.semantics = semantics
     }
 
     /// Creates and installs the label on [window] and re-applies the
@@ -87,14 +96,7 @@ final class BadgeView {
             )
         }
 
-        let format = NSLocalizedString(
-            "%d notifications",
-            comment: "Accessibility value of the chathead badge",
-        )
-        hostWindow?.accessibilityValue = String.localizedStringWithFormat(
-            format,
-            Int32(clamping: value),
-        )
+        hostWindow?.accessibilityValue = semantics.badge(count: value)
     }
 
     /// Removes the label from its host window. The count is kept.

@@ -7,6 +7,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('OverlayColorPalette', () {
+    tearDown(FloatyOverlay.dispose);
+
     test('exposes all standard color keys', FloatyOverlay.setUp);
 
     test('palette getters return correct colors from setUp', () async {

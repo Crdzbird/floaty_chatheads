@@ -63,7 +63,8 @@ abstract final class Floaty {
   static Future<void> updateBadge(int count) => _platform.updateBadge(count);
 
   /// {@macro floaty_chatheads_platform.add_chat_head} Takes `iconSource`
-  /// or `iconWidget`, rendered at `iconSize`.
+  /// or `iconWidget`, rendered at `iconSize`, and an optional TalkBack
+  /// `label` that falls back to `ChatHeadSemantics.label`.
   static const AddChatHeadFunction addChatHead = FloatyAddChatHead.add;
 
   /// {@macro floaty_chatheads_platform.remove_chat_head}
