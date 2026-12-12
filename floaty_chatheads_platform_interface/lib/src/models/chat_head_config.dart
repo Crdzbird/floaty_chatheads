@@ -5,9 +5,7 @@ part 'chat_head_config_groups.dart';
 part 'chat_head_config_props.dart';
 
 /// {@template chat_head_config}
-/// Configuration for showing a floating chathead.
-///
-/// Holds every option needed by `FloatyChatheadsPlatform.showChatHead`.
+/// Every option `FloatyChatheadsPlatform.showChatHead` takes.
 /// {@endtemplate}
 @immutable
 final class ChatHeadConfig extends _ChatHeadConfigGroups {
@@ -32,6 +30,7 @@ final class ChatHeadConfig extends _ChatHeadConfigGroups {
     Duration readyTimeout,
     Duration? keepEngineWarm,
     ChatHeadSemantics? semantics,
+    bool stayReadyInForeground,
   }) = ChatHeadConfig._;
 
   const ChatHeadConfig._({
@@ -54,6 +53,7 @@ final class ChatHeadConfig extends _ChatHeadConfigGroups {
     super.readyTimeout,
     super.keepEngineWarm,
     super.semantics,
+    super.stayReadyInForeground,
   });
 
   /// Name of the `vm:entry-point` function run in the overlay isolate.

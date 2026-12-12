@@ -130,6 +130,32 @@ const background = FloatyOptions(
 );
 ```
 
+### Stay ready in the foreground
+
+By default the service stops while the app is in the foreground, so an
+app closed straight from the foreground, for example swiped away from
+Recents, is ended before its chathead can show. With
+`stayReadyInForeground: true` the service keeps running without a window
+while the app is in the foreground:
+
+- `Floaty.showWith` called while the app is in the foreground starts the
+  service and shows nothing; the chathead shows when the app leaves.
+- When the app returns, only the window closes. The service, its
+  notification and the overlay engine stay.
+- Swiping the app away from Recents leaves the process to the service,
+  and the chathead shows.
+
+The cost is the ongoing notification while the app is open. The option
+needs `autoLaunchOnBackground` and does nothing on iOS.
+
+```dart
+const ready = FloatyOptions(
+  autoLaunchOnBackground: true,
+  persistOnAppClose: true,
+  stayReadyInForeground: true,
+);
+```
+
 ## Back while expanded
 
 When the panel is expanded, Back pops the overlay's own navigator routes

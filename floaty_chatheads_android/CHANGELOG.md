@@ -2,6 +2,14 @@
 
 ## 4.1.0
 
+- `ChatHeadConfig.stayReadyInForeground`: with auto-launch, the service
+  keeps running without a window while the app is in the foreground, so
+  swiping the app away from Recents no longer ends the process before
+  the chathead shows. A show made in the foreground waits for the
+  background.
+- Auto-launch counts an activity that was already started when the show
+  was made, so the chathead does not appear while another activity of
+  the app is still on screen.
 - Uses `ChatHeadConfig.semantics` for the bubble label, hint, badge
   text, action names, close target and panel labels, and the five
   announcements. Unset fields keep the built-in English text.

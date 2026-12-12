@@ -21,5 +21,6 @@ extension _ChatHeadConfigProps on ChatHeadConfig {
     readyTimeout,
     keepEngineWarm,
     semantics,
+    stayReadyInForeground,
   ];
 }

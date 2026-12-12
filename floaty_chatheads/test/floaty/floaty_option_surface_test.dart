@@ -22,6 +22,7 @@ void main() {
           panelAnchor: PanelAnchor.auto,
           autoLaunchOnBackground: true,
           persistOnAppClose: true,
+          stayReadyInForeground: true,
           debugMode: true,
           enableDrag: false,
           flag: OverlayFlag.clickThrough,
@@ -33,6 +34,7 @@ void main() {
       expect(config.panelAnchor, equals(PanelAnchor.auto));
       expect(config.autoLaunchOnBackground, isTrue);
       expect(config.persistOnAppClose, isTrue);
+      expect(config.stayReadyInForeground, isTrue);
       expect(config.debugMode, isTrue);
       expect(config.enableDrag, isFalse);
       expect(config.flag, equals(OverlayFlag.clickThrough));

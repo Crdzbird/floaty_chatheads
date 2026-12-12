@@ -21,6 +21,7 @@ base mixin _FloatyOptionsValue on _FloatyOptionsFields {
     icon,
     autoLaunchOnBackground,
     persistOnAppClose,
+    stayReadyInForeground,
     debugMode,
     readyTimeout,
     keepEngineWarm,

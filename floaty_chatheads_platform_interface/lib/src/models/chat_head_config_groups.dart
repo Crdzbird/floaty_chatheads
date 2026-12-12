@@ -12,6 +12,7 @@ abstract class _ChatHeadConfigGroups {
     this.keepEngineWarm,
     this.semantics,
     this.readyTimeout = const Duration(seconds: 10),
+    this.stayReadyInForeground = false,
   });
 
   /// Optional badge, border, shadow, close tint and overlay palette colors.
@@ -39,4 +40,12 @@ abstract class _ChatHeadConfigGroups {
 
   /// How long `showChatHead` waits for the overlay; zero skips the check.
   final Duration readyTimeout;
+
+  /// With `autoLaunchOnBackground`, whether the overlay service keeps running
+  /// while the app is in the foreground, without a window, so the chathead
+  /// also shows when the app is closed straight from the foreground, such as
+  /// swiped away from Recents. A `showChatHead` call made while the app is in
+  /// the foreground then starts the service and waits for the background to
+  /// show the window. Android only; iOS ignores it.
+  final bool stayReadyInForeground;
 }

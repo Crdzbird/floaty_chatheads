@@ -22,6 +22,7 @@ abstract base class _FloatyOptionsFields {
     this.icon = const FloatyIconOptions(),
     this.autoLaunchOnBackground = false,
     this.persistOnAppClose = false,
+    this.stayReadyInForeground = false,
     this.debugMode = false,
     this.readyTimeout = const Duration(seconds: 10),
     this.keepEngineWarm,
@@ -81,6 +82,11 @@ abstract base class _FloatyOptionsFields {
 
   /// Whether the chathead stays after the app is closed.
   final bool persistOnAppClose;
+
+  /// With [autoLaunchOnBackground], whether the service keeps running while
+  /// the app is in the foreground, so the chathead also shows when the app
+  /// is closed from the foreground (Android).
+  final bool stayReadyInForeground;
 
   /// Whether the native debug inspector is enabled (Android).
   final bool debugMode;

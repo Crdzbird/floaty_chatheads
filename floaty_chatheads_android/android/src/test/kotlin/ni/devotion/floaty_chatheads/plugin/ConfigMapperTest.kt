@@ -38,6 +38,7 @@ class ConfigMapperTest {
         autoLaunchOnBackground = true,
         persistOnAppClose = true,
         keepEngineWarmMs = 3000,
+        stayReadyInForeground = true,
     )
 
     @Test
@@ -54,6 +55,7 @@ class ConfigMapperTest {
             panelAnchor = PanelAnchor.AUTO,
             autoLaunchOnBackground = true,
             persistOnAppClose = true,
+            stayReadyInForeground = true,
             debugMode = true,
             keepEngineWarmMs = 3000,
         )

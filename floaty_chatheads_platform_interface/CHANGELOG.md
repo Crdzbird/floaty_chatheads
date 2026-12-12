@@ -5,6 +5,7 @@
 - Adds `ChatHeadSemantics`, the TalkBack and VoiceOver text of the
   chathead, and `ChatHeadConfig.semantics`.
 - Adds `AddChatHeadConfig.label`, the label of an added bubble.
+- Adds `ChatHeadConfig.stayReadyInForeground` (Android).
 
 ## 4.0.0
 
