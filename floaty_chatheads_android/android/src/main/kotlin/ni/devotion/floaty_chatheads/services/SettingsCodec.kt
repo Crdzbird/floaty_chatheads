@@ -29,6 +29,7 @@ internal object SettingsCodec {
             "debugMode" to settings.debugMode,
             "autoLaunchOnBackground" to settings.autoLaunchOnBackground,
             "persistOnAppClose" to settings.persistOnAppClose,
+            "stayReadyInForeground" to settings.stayReadyInForeground,
             "badgeColor" to theme.badgeColor,
             "badgeTextColor" to theme.badgeTextColor,
             "bubbleBorderColor" to theme.bubbleBorderColor,
@@ -68,6 +69,7 @@ internal object SettingsCodec {
             debugMode = map["debugMode"] == true,
             autoLaunchOnBackground = map["autoLaunchOnBackground"] == true,
             persistOnAppClose = map["persistOnAppClose"] == true,
+            stayReadyInForeground = map["stayReadyInForeground"] == true,
             theme = theme,
             semantics = SemanticsCodec.decode(map["semantics"]),
         )

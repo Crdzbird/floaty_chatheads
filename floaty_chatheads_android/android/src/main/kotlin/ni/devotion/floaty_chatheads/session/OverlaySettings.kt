@@ -27,6 +27,7 @@ internal data class OverlaySettings(
     val semantics: OverlaySemantics = OverlaySemantics(),
     val autoLaunchOnBackground: Boolean = false,
     val persistOnAppClose: Boolean = false,
+    val stayReadyInForeground: Boolean = false,
     val debugMode: Boolean = false,
     val keepEngineWarmMs: Long = 0L,
 ) {

@@ -62,6 +62,7 @@ Future<void> showChatWithInspector() async {
 | `icon` | `FloatyIconOptions` | no widget icon | Android | Widget and animated icons for the bubble and the close target. |
 | `autoLaunchOnBackground` | `bool` | `false` | Android | Show the chathead when the app goes to the background and hide it when the app returns. |
 | `persistOnAppClose` | `bool` | `false` | Android | Keep the overlay alive after the app process is killed. |
+| `stayReadyInForeground` | `bool` | `false` | Android | With `autoLaunchOnBackground`, keep the service running without a window while the app is in the foreground, so the chathead also shows when the app is swiped away from Recents. |
 | `debugMode` | `bool` | `false` | Both | Android: native debug inspector and verbose logs. iOS: console logs. |
 | `readyTimeout` | `Duration` | 10 seconds | Both | How long to wait for the overlay to report ready. `Duration.zero` disables the check. |
 | `keepEngineWarm` | `Duration?` | `null` | Both | How long the overlay engine stays alive after close, so the next show is instant. `null` disposes it at once. |

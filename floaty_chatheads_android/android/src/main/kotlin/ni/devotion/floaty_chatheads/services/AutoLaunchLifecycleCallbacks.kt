@@ -8,16 +8,16 @@ import ni.devotion.floaty_chatheads.plugin.AutoLaunchController
 /**
  * Tracks how many activities are in the started state. When the count drops
  * to zero the app is considered backgrounded; when it rises from zero the
- * app is foregrounded.
+ * app is foregrounded. [startedCount] starts at 1 when the callbacks are
+ * registered while an activity is already in the foreground.
  *
  * Mirrors the approach used by `ProcessLifecycleOwner` but avoids pulling
  * in the `lifecycle-process` dependency.
  */
 internal class AutoLaunchLifecycleCallbacks(
     private val plugin: AutoLaunchController,
+    private var startedCount: Int = 0,
 ) : Application.ActivityLifecycleCallbacks {
-
-    private var startedCount = 0
 
     override fun onActivityStarted(activity: Activity) {
         val wasBackground = startedCount == 0

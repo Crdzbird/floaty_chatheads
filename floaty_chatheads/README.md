@@ -192,6 +192,7 @@ request/response calls, use the Kits described in
 | Show several bubbles (Android) | `Floaty.addChatHead`, `Floaty.removeChatHead` | [Options](doc/options.md#several-bubbles) |
 | Colors of the bubble and the overlay | `ChatHeadTheme`, `FloatyOverlay.palette` | [Theming](doc/theming.md) |
 | Keep the overlay after the app is killed (Android) | `persistOnAppClose` | [Android](doc/android.md#overlay-survival) |
+| Show the chathead when the app is swiped away from the foreground (Android) | `stayReadyInForeground` | [Android](doc/android.md#stay-ready-in-the-foreground) |
 | A ready-made mini player or notification card | `FloatyMiniPlayer`, `FloatyNotificationCard` | [floaty_chatheads_widgets](https://pub.dev/packages/floaty_chatheads_widgets) |
 | Unit test code that uses the plugin | `package:floaty_chatheads/testing.dart` | [Testing](doc/testing.md) |
 

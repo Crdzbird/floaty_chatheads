@@ -448,6 +448,7 @@ class ChatHeadConfig {
     required this.debugMode,
     required this.autoLaunchOnBackground,
     required this.persistOnAppClose,
+    required this.stayReadyInForeground,
     this.chatheadIconSource,
     this.closeIconSource,
     this.closeBackgroundSource,
@@ -510,6 +511,10 @@ class ChatHeadConfig {
   /// Whether the chathead overlay survives after the main app is killed.
   bool persistOnAppClose;
 
+  /// With [autoLaunchOnBackground], whether the overlay service keeps running
+  /// while the app is in the foreground, without a window.
+  bool stayReadyInForeground;
+
   /// Multi-source chathead icon (takes precedence over [chatheadIconAsset]).
   IconSourceMessage? chatheadIconSource;
 
@@ -553,6 +558,7 @@ class ChatHeadConfig {
       debugMode,
       autoLaunchOnBackground,
       persistOnAppClose,
+      stayReadyInForeground,
       chatheadIconSource,
       closeIconSource,
       closeBackgroundSource,
@@ -590,12 +596,13 @@ class ChatHeadConfig {
       debugMode: result[18]! as bool,
       autoLaunchOnBackground: result[19]! as bool,
       persistOnAppClose: result[20]! as bool,
-      chatheadIconSource: result[21] as IconSourceMessage?,
-      closeIconSource: result[22] as IconSourceMessage?,
-      closeBackgroundSource: result[23] as IconSourceMessage?,
-      notificationDescription: result[24] as String?,
-      keepEngineWarmMs: result[25] as int?,
-      semantics: result[26] as ChatHeadSemanticsMessage?,
+      stayReadyInForeground: result[21]! as bool,
+      chatheadIconSource: result[22] as IconSourceMessage?,
+      closeIconSource: result[23] as IconSourceMessage?,
+      closeBackgroundSource: result[24] as IconSourceMessage?,
+      notificationDescription: result[25] as String?,
+      keepEngineWarmMs: result[26] as int?,
+      semantics: result[27] as ChatHeadSemanticsMessage?,
     );
   }
 
@@ -629,6 +636,7 @@ class ChatHeadConfig {
         _deepEquals(debugMode, other.debugMode) &&
         _deepEquals(autoLaunchOnBackground, other.autoLaunchOnBackground) &&
         _deepEquals(persistOnAppClose, other.persistOnAppClose) &&
+        _deepEquals(stayReadyInForeground, other.stayReadyInForeground) &&
         _deepEquals(chatheadIconSource, other.chatheadIconSource) &&
         _deepEquals(closeIconSource, other.closeIconSource) &&
         _deepEquals(closeBackgroundSource, other.closeBackgroundSource) &&
@@ -643,7 +651,7 @@ class ChatHeadConfig {
 
   @override
   String toString() {
-    return 'ChatHeadConfig(entryPoint: $entryPoint, entryPointLibrary: $entryPointLibrary, contentWidth: $contentWidth, contentHeight: $contentHeight, chatheadIconAsset: $chatheadIconAsset, closeIconAsset: $closeIconAsset, closeBackgroundAsset: $closeBackgroundAsset, notificationTitle: $notificationTitle, notificationIconAsset: $notificationIconAsset, flag: $flag, enableDrag: $enableDrag, notificationVisibility: $notificationVisibility, snapEdge: $snapEdge, snapMargin: $snapMargin, persistPosition: $persistPosition, entranceAnimation: $entranceAnimation, panelAnchor: $panelAnchor, theme: $theme, debugMode: $debugMode, autoLaunchOnBackground: $autoLaunchOnBackground, persistOnAppClose: $persistOnAppClose, chatheadIconSource: $chatheadIconSource, closeIconSource: $closeIconSource, closeBackgroundSource: $closeBackgroundSource, notificationDescription: $notificationDescription, keepEngineWarmMs: $keepEngineWarmMs, semantics: $semantics)';
+    return 'ChatHeadConfig(entryPoint: $entryPoint, entryPointLibrary: $entryPointLibrary, contentWidth: $contentWidth, contentHeight: $contentHeight, chatheadIconAsset: $chatheadIconAsset, closeIconAsset: $closeIconAsset, closeBackgroundAsset: $closeBackgroundAsset, notificationTitle: $notificationTitle, notificationIconAsset: $notificationIconAsset, flag: $flag, enableDrag: $enableDrag, notificationVisibility: $notificationVisibility, snapEdge: $snapEdge, snapMargin: $snapMargin, persistPosition: $persistPosition, entranceAnimation: $entranceAnimation, panelAnchor: $panelAnchor, theme: $theme, debugMode: $debugMode, autoLaunchOnBackground: $autoLaunchOnBackground, persistOnAppClose: $persistOnAppClose, stayReadyInForeground: $stayReadyInForeground, chatheadIconSource: $chatheadIconSource, closeIconSource: $closeIconSource, closeBackgroundSource: $closeBackgroundSource, notificationDescription: $notificationDescription, keepEngineWarmMs: $keepEngineWarmMs, semantics: $semantics)';
   }
 }
 

@@ -27,6 +27,7 @@ class SettingsCodecTest {
         theme = OverlayTheme(1, 2, 3, 1.5f, 4, 5, mapOf("primary" to -16776961)),
         autoLaunchOnBackground = true,
         persistOnAppClose = true,
+        stayReadyInForeground = true,
         debugMode = true,
         semantics = OverlaySemantics(label = "Support chat", badge = "{count} unread"),
     )

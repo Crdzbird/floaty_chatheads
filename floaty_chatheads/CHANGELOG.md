@@ -20,6 +20,12 @@ for example to translate it. Nothing changes for apps that do not use it.
   the overlay has no route left to pop, like Back on Android.
 - The Accessibility example uses custom text, and the multi-chathead
   example labels each bubble. See doc/theming.md, "Custom spoken text".
+- `FloatyOptions.stayReadyInForeground` (Android): with
+  `autoLaunchOnBackground`, the service keeps running without a window
+  while the app is in the foreground. The chathead then also shows when
+  the app is swiped away from Recents, and a `showWith` made while the
+  app is in the foreground waits for the background. See doc/android.md,
+  "Stay ready in the foreground".
 
 ### Platform notes
 

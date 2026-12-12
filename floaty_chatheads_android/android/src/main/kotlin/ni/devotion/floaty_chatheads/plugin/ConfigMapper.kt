@@ -38,6 +38,7 @@ internal object ConfigMapper {
         keepEngineWarmMs = config.keepEngineWarmMs ?: 0L,
         autoLaunchOnBackground = config.autoLaunchOnBackground,
         persistOnAppClose = config.persistOnAppClose,
+        stayReadyInForeground = config.stayReadyInForeground,
         theme = theme(config.theme, previous.theme),
         semantics = semantics(config.semantics),
     )

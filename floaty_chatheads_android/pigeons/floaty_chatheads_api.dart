@@ -179,6 +179,7 @@ class ChatHeadConfig {
     this.closeBackgroundSource,
     this.keepEngineWarmMs,
     this.semantics,
+    required this.stayReadyInForeground,
   });
 
   final String entryPoint;
@@ -224,6 +225,10 @@ class ChatHeadConfig {
 
   /// Whether the chathead overlay survives after the main app is killed.
   final bool persistOnAppClose;
+
+  /// With [autoLaunchOnBackground], whether the overlay service keeps running
+  /// while the app is in the foreground, without a window.
+  final bool stayReadyInForeground;
 
   /// Multi-source chathead icon (takes precedence over [chatheadIconAsset]).
   final IconSourceMessage? chatheadIconSource;

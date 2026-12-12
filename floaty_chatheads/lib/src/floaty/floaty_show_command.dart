@@ -55,6 +55,7 @@ abstract final class FloatyShowCommand {
       debugMode: options.debugMode,
       autoLaunchOnBackground: options.autoLaunchOnBackground,
       persistOnAppClose: options.persistOnAppClose,
+      stayReadyInForeground: options.stayReadyInForeground,
       assets: assets,
       notification:
           options.notification ??

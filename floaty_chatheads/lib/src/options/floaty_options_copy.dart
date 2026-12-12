@@ -22,6 +22,7 @@ base mixin _FloatyOptionsCopy on _FloatyOptionsFields {
     FloatyIconOptions? icon,
     bool? autoLaunchOnBackground,
     bool? persistOnAppClose,
+    bool? stayReadyInForeground,
     bool? debugMode,
     Duration? readyTimeout,
     Duration? keepEngineWarm,
@@ -45,6 +46,7 @@ base mixin _FloatyOptionsCopy on _FloatyOptionsFields {
     autoLaunchOnBackground:
         autoLaunchOnBackground ?? this.autoLaunchOnBackground,
     persistOnAppClose: persistOnAppClose ?? this.persistOnAppClose,
+    stayReadyInForeground: stayReadyInForeground ?? this.stayReadyInForeground,
     debugMode: debugMode ?? this.debugMode,
     readyTimeout: readyTimeout ?? this.readyTimeout,
     keepEngineWarm: keepEngineWarm ?? this.keepEngineWarm,

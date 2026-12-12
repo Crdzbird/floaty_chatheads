@@ -74,7 +74,7 @@ internal class ShowChatHeadUseCase(
                 controller.persistConfig(config.entryPoint)
                 plugin.pendingConnectionSignal = false
                 controller.onMainAppConnected()
-                controller.createWindow()
+                if (!StayReady.holdsNow(OverlaySession.settings)) controller.createWindow()
             } else {
                 ConfigPersistence(appContext).persist(config.entryPoint, OverlaySession.settings)
             }
