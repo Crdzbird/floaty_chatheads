@@ -13,6 +13,8 @@ void main() {
     FloatyConnectionState.setUp();
   });
 
+  tearDown(FloatyOverlay.dispose);
+
   group('FloatyScope', () {
     testWidgets('updates lastExpandedId when expanded', (tester) async {
       FloatyScopeData? data;

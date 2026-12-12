@@ -8,4 +8,5 @@ typedef AddChatHeadFunction = Future<void> Function({
   Widget? iconWidget,
   double iconSize,
   double iconPixelRatio,
+  String? label,
 });

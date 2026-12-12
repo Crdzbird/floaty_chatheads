@@ -10,6 +10,8 @@ void main() {
 
   setUp(resetOverlayScope);
 
+  tearDown(FloatyOverlay.dispose);
+
   group('FloatyOverlayScope', () {
     testWidgets('maybeOf() returns null when no ancestor', (tester) async {
       FloatyOverlayKit<ScopeTestState>? result;

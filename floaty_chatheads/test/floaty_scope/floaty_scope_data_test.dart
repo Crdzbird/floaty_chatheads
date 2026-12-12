@@ -11,6 +11,8 @@ void main() {
     FloatyConnectionState.setUp();
   });
 
+  tearDown(FloatyOverlay.dispose);
+
   group('FloatyScopeData', () {
     test('default constructor provides empty state', () {
       const data = FloatyScopeData();

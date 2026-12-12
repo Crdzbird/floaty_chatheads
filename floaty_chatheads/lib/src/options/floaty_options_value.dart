@@ -14,6 +14,7 @@ base mixin _FloatyOptionsValue on _FloatyOptionsFields {
     flag,
     enableDrag,
     theme,
+    semantics,
     snap,
     assets,
     notification,

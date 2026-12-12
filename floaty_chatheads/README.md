@@ -226,7 +226,7 @@ differ because of what each OS allows.
 | **Several bubbles** | Messenger-style row | One bubble; `addChatHead` and `removeChatHead` do nothing |
 | **Messaging, Kits, proxy streams** | Yes | Yes |
 | **Debug inspector** | FPS, spring HUD, bounds, message log | `getDebugInfo()` and console logs |
-| **Accessibility** | TalkBack labels, actions and announcements | VoiceOver bubble label, badge value and panel contents |
+| **Accessibility** | TalkBack labels, actions and announcements, all configurable with `FloatyOptions.semantics` | VoiceOver bubble label, hint, badge value, actions and panel contents, configurable with `FloatyOptions.semantics` |
 | **Minimum version** | Android 7.0 (API 24) | iOS 15.0 |
 
 ## Examples
@@ -253,7 +253,8 @@ flutter run
   `FloatyBubble`, `FloatyScope` and the `FloatyOverlay` API.
 - [Messaging](doc/messaging.md): `send` and `onData`, the Kits, actions,
   state, RPC, proxy streams and connection tracking.
-- [Theming and accessibility](doc/theming.md).
+- [Theming and accessibility](doc/theming.md): `ChatHeadTheme` colors
+  and custom TalkBack and VoiceOver text with `ChatHeadSemantics`.
 - [Android](doc/android.md): permissions, foreground service, survival,
   auto launch, Back, rotation and the debug inspector.
 - [iOS](doc/ios.md): window and scene behavior, the collapsed bubble and

@@ -10,6 +10,8 @@ void main() {
 
   setUp(resetOverlayScope);
 
+  tearDown(FloatyOverlay.dispose);
+
   group('FloatyOverlayScope', () {
     testWidgets('provides kit, state, and connected to builder', (
       tester,
