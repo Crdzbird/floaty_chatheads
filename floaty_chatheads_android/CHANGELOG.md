@@ -11,9 +11,16 @@
 - Saves the text with the configuration, so auto-launch and restore keep
   it. Configurations saved by earlier versions load with the built-in
   text.
-- Turning TalkBack on while the collapsed bubble is idle now shows the
-  labeled bubble at once. Before, TalkBack found an unlabeled view until
-  the bubble was touched or changed.
+- TalkBack now finds the collapsed bubble. The labeled bubble views sit
+  in the full-screen overlay window, which Android hides from
+  accessibility services while it ignores touches, so TalkBack found
+  nothing while collapsed. The small bubble window now carries the top
+  bubble's label, hint and actions; in the open row each bubble is read
+  with its own label.
+- The bubble's expand, collapse and close actions now work from
+  TalkBack's actions menu. Before, they were listed but did nothing.
+- TalkBack speaks the close target's label when a dragged bubble snaps
+  onto it. The target itself can't take TalkBack focus during a drag.
 - Depends on `floaty_chatheads_platform_interface` ^4.1.0.
 
 ## 4.0.0

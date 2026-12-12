@@ -135,7 +135,8 @@ messages".
 
 `closeTarget`, `dragAnnouncement`, `closeTargetAnnouncement` and
 `panelHiddenAnnouncement` are Android only, since iOS has no close
-target. `panel` is Android only too: on iOS, VoiceOver reads the panel's
+target. TalkBack speaks `closeTarget` when a dragged bubble snaps onto
+the close target, so phrase it as what happens on release. `panel` is Android only too: on iOS, VoiceOver reads the panel's
 own Flutter content, so label it with `Semantics` inside the overlay.
 On iOS the expanded and collapsed announcements are spoken only when you
 set them.
