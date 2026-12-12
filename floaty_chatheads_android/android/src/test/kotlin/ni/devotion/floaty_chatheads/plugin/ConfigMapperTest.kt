@@ -1,12 +1,14 @@
 package ni.devotion.floaty_chatheads.plugin
 
 import ni.devotion.floaty_chatheads.generated.ChatHeadConfig
+import ni.devotion.floaty_chatheads.generated.ChatHeadSemanticsMessage
 import ni.devotion.floaty_chatheads.generated.ChatHeadThemeMessage
 import ni.devotion.floaty_chatheads.generated.EntranceAnimationMessage
 import ni.devotion.floaty_chatheads.generated.NotificationVisibilityMessage
 import ni.devotion.floaty_chatheads.generated.OverlayFlagMessage
 import ni.devotion.floaty_chatheads.generated.PanelAnchorMessage
 import ni.devotion.floaty_chatheads.generated.SnapEdgeMessage
+import ni.devotion.floaty_chatheads.session.OverlaySemantics
 import ni.devotion.floaty_chatheads.session.OverlaySettings
 import ni.devotion.floaty_chatheads.session.OverlayTheme
 import ni.devotion.floaty_chatheads.utils.EntranceAnimation
@@ -65,6 +67,29 @@ class ConfigMapperTest {
         val mapped = ConfigMapper.toSettings(config(theme), previous)
         assertEquals("Old", mapped.notificationTitle)
         assertEquals(OverlayTheme(badgeColor = 9, badgeTextColor = 0xFF00FF00.toInt(), closeTintColor = 8, overlayPalette = mapOf("p" to 5)), mapped.theme)
+    }
+
+    @Test
+    fun semanticsAreMappedAndMissingTextIsBuiltIn() {
+        val message = ChatHeadSemanticsMessage(label = "Support chat", hint = "Opens", badge = "{count} unread", panelHiddenAnnouncement = "Gone")
+        val mapped = ConfigMapper.toSettings(config().copy(semantics = message), OverlaySettings())
+        val expected = OverlaySemantics(label = "Support chat", hint = "Opens", badge = "{count} unread", panelHiddenAnnouncement = "Gone")
+        assertEquals(expected, mapped.semantics)
+    }
+
+    @Test
+    fun everySemanticsFieldIsMapped() {
+        val message = ChatHeadSemanticsMessage(
+            "l", "h", "b", "ea", "ca", "cl", "ct", "p", "xa", "ka", "da", "ta", "ph",
+        )
+        val expected = OverlaySemantics("l", "h", "b", "ea", "ca", "cl", "ct", "p", "xa", "ka", "da", "ta", "ph")
+        assertEquals(expected, ConfigMapper.toSettings(config().copy(semantics = message), OverlaySettings()).semantics)
+    }
+
+    @Test
+    fun aShowWithoutSemanticsUsesTheBuiltInText() {
+        val previous = OverlaySettings(semantics = OverlaySemantics(label = "Old"))
+        assertEquals(OverlaySemantics(), ConfigMapper.toSettings(config(), previous).semantics)
     }
 
     @Test

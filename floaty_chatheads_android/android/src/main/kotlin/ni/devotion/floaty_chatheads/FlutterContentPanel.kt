@@ -15,6 +15,7 @@ import ni.devotion.floaty_chatheads.floating_chathead.SpringConfigs
 import ni.devotion.floaty_chatheads.floating_chathead.spring.SimpleSpringListener
 import ni.devotion.floaty_chatheads.floating_chathead.spring.Spring
 import ni.devotion.floaty_chatheads.floating_chathead.spring.SpringSystem
+import ni.devotion.floaty_chatheads.session.OverlaySemantics
 import ni.devotion.floaty_chatheads.utils.FloatyLog
 
 /**
@@ -30,6 +31,7 @@ import ni.devotion.floaty_chatheads.utils.FloatyLog
  */
 internal class FlutterContentPanel(
     context: Context,
+    private val semantics: () -> OverlaySemantics,
     springSystem: SpringSystem = SpringSystem.create(),
 ) : FrameLayout(context) {
     companion object {
@@ -68,7 +70,7 @@ internal class FlutterContentPanel(
             }
         })
 
-        contentDescription = "Chat content panel"
+        contentDescription = semantics().panel
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
     }
 
@@ -213,7 +215,7 @@ internal class FlutterContentPanel(
         showing = false
         cancelFirstFrameWait()
         scaleSpring.endValue = 0.0
-        announceForAccessibility("Content panel hidden")
+        announceForAccessibility(semantics().panelHiddenAnnouncement)
         if (scaleSpring.isAtRest && scaleSpring.currentValue < HIDDEN_SCALE) finishHide()
     }
 

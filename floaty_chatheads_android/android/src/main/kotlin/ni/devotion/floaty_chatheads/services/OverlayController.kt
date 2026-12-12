@@ -150,8 +150,8 @@ internal class OverlayController(
         FloatyLog.d { "createWindow() done. size=${width}x$height, engine=$cached" }
     }
 
-    fun addChatHead(id: String, icon: Bitmap?) {
-        chatHeads?.add(id = id, icon = icon)
+    fun addChatHead(id: String, icon: Bitmap?, label: String? = null) {
+        chatHeads?.add(id = id, icon = icon, label = label)
     }
 
     fun removeChatHead(id: String) {

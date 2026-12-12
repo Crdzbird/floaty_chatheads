@@ -1,5 +1,6 @@
 package ni.devotion.floaty_chatheads.services
 
+import ni.devotion.floaty_chatheads.session.OverlaySemantics
 import ni.devotion.floaty_chatheads.session.OverlaySettings
 import ni.devotion.floaty_chatheads.session.OverlayTheme
 import ni.devotion.floaty_chatheads.utils.EntranceAnimation
@@ -27,6 +28,7 @@ class SettingsCodecTest {
         autoLaunchOnBackground = true,
         persistOnAppClose = true,
         debugMode = true,
+        semantics = OverlaySemantics(label = "Support chat", badge = "{count} unread"),
     )
 
     @Test
@@ -57,6 +59,13 @@ class SettingsCodecTest {
     fun unknownValuesFallBackToDefaults() {
         val decoded = SettingsCodec.decode(mapOf("entryPoint" to "main", "snapEdge" to "TOP"), OverlaySettings())
         assertEquals(SavedOverlay("main", OverlaySettings()), decoded)
+    }
+
+    @Test
+    fun dataSavedWithoutSemanticsLoadsTheBuiltInText() {
+        val old = SettingsCodec.encode(SavedOverlay("overlayMain", custom)) - "semantics"
+        val decoded = SettingsCodec.decode(old, OverlaySettings(semantics = OverlaySemantics(panel = "Live")))
+        assertEquals(custom.copy(semantics = OverlaySemantics()), decoded?.settings)
     }
 
     @Test

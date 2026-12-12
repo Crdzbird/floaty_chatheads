@@ -53,6 +53,7 @@ internal class ChatHead(
     private val chatHeads: ChatHeads,
     val id: String = "default",
     private var iconBitmap: Bitmap? = null,
+    private val label: String? = null,
 ) : View(chatHeads.context), View.OnTouchListener, SpringListener {
     companion object {
         /** Width of a bubble view in px, including its shadow. */
@@ -156,16 +157,18 @@ internal class ChatHead(
         ViewCompat.setAccessibilityDelegate(this, object : androidx.core.view.AccessibilityDelegateCompat() {
             override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
                 super.onInitializeAccessibilityNodeInfo(host, info)
+                val semantics = chatHeads.host.settings.semantics
+                semantics.hint?.let { info.hintText = it }
                 info.addAction(
                     AccessibilityNodeInfoCompat.AccessibilityActionCompat(
                         AccessibilityNodeInfoCompat.ACTION_CLICK,
-                        if (chatHeads.expanded) "Collapse chat" else "Expand chat"
+                        if (chatHeads.expanded) semantics.collapseAction else semantics.expandAction
                     )
                 )
                 info.addAction(
                     AccessibilityNodeInfoCompat.AccessibilityActionCompat(
                         AccessibilityNodeInfoCompat.ACTION_DISMISS,
-                        "Close chat bubble"
+                        semantics.closeAction
                     )
                 )
             }
@@ -218,11 +221,7 @@ internal class ChatHead(
     }
 
     private fun updateAccessibilityDescription() {
-        contentDescription = if (badgeCount > 0) {
-            "Chat bubble $id, $badgeCount new messages"
-        } else {
-            "Chat bubble $id"
-        }
+        contentDescription = chatHeads.host.settings.semantics.bubbleDescription(id, label, badgeCount)
     }
 
     override fun onSpringUpdate(spring: Spring) {

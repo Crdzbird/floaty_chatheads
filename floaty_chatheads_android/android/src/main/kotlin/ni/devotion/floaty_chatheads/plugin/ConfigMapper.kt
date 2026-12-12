@@ -1,11 +1,13 @@
 package ni.devotion.floaty_chatheads.plugin
 
 import ni.devotion.floaty_chatheads.generated.ChatHeadConfig
+import ni.devotion.floaty_chatheads.generated.ChatHeadSemanticsMessage
 import ni.devotion.floaty_chatheads.generated.ChatHeadThemeMessage
 import ni.devotion.floaty_chatheads.generated.EntranceAnimationMessage
 import ni.devotion.floaty_chatheads.generated.NotificationVisibilityMessage
 import ni.devotion.floaty_chatheads.generated.PanelAnchorMessage
 import ni.devotion.floaty_chatheads.generated.SnapEdgeMessage
+import ni.devotion.floaty_chatheads.session.OverlaySemantics
 import ni.devotion.floaty_chatheads.session.OverlaySettings
 import ni.devotion.floaty_chatheads.session.OverlayTheme
 import ni.devotion.floaty_chatheads.utils.EntranceAnimation
@@ -16,7 +18,8 @@ import ni.devotion.floaty_chatheads.utils.SnapEdge
 /**
  * Pure mapping of the Pigeon [ChatHeadConfig] of a show to the
  * [OverlaySettings] it shows with. A missing notification title and
- * missing theme values keep the previous ones.
+ * missing theme values keep the previous ones; missing semantics fall
+ * back to the built-in text.
  */
 internal object ConfigMapper {
     fun toSettings(config: ChatHeadConfig, previous: OverlaySettings): OverlaySettings = previous.copy(
@@ -36,7 +39,28 @@ internal object ConfigMapper {
         autoLaunchOnBackground = config.autoLaunchOnBackground,
         persistOnAppClose = config.persistOnAppClose,
         theme = theme(config.theme, previous.theme),
+        semantics = semantics(config.semantics),
     )
+
+    private fun semantics(message: ChatHeadSemanticsMessage?): OverlaySemantics {
+        val defaults = OverlaySemantics()
+        if (message == null) return defaults
+        return OverlaySemantics(
+            label = message.label,
+            hint = message.hint,
+            badge = message.badge ?: defaults.badge,
+            expandAction = message.expandAction ?: defaults.expandAction,
+            collapseAction = message.collapseAction ?: defaults.collapseAction,
+            closeAction = message.closeAction ?: defaults.closeAction,
+            closeTarget = message.closeTarget ?: defaults.closeTarget,
+            panel = message.panel ?: defaults.panel,
+            expandedAnnouncement = message.expandedAnnouncement ?: defaults.expandedAnnouncement,
+            collapsedAnnouncement = message.collapsedAnnouncement ?: defaults.collapsedAnnouncement,
+            dragAnnouncement = message.dragAnnouncement ?: defaults.dragAnnouncement,
+            closeTargetAnnouncement = message.closeTargetAnnouncement ?: defaults.closeTargetAnnouncement,
+            panelHiddenAnnouncement = message.panelHiddenAnnouncement ?: defaults.panelHiddenAnnouncement,
+        )
+    }
 
     private fun theme(message: ChatHeadThemeMessage?, previous: OverlayTheme): OverlayTheme {
         if (message == null) return previous
