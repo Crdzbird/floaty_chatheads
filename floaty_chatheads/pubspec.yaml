@@ -14,6 +14,14 @@ topics:
   - widget
   - pip
 
+screenshots:
+  - description: Floaty Chatheads, floating bubble overlays for Flutter.
+    path: screenshots/banner.webp
+  - description: A mini player overlay on Android that stays in sync with the app.
+    path: screenshots/demo_android.gif
+  - description: A chathead on iOS that opens a panel and exchanges messages.
+    path: screenshots/demo_ios.gif
+
 environment:
   sdk: ^3.13.0
   flutter: ">=3.47.0"

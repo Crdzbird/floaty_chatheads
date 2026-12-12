@@ -27,6 +27,24 @@ for example to translate it. Nothing changes for apps that do not use it.
   app is in the foreground waits for the background. See doc/android.md,
   "Stay ready in the foreground".
 
+### Fixed
+
+- Android: TalkBack can now find the collapsed bubble. Before, the
+  labeled bubble sat in a window Android hides from screen readers while
+  collapsed, so TalkBack users could not reach the chathead at all.
+- Android: the expand, collapse and close actions in TalkBack's actions
+  menu now work. Before, they were listed but did nothing.
+- Android: TalkBack speaks the close target's label when a dragged
+  bubble snaps onto it.
+- Example: tapping the mini player's bubble no longer toggles playback.
+
+### Documentation
+
+- The README has a banner, new demo recordings for Android and iOS, a
+  five-step getting started guide and a Recipes section with complete
+  snippets for common setups. The package page on pub.dev shows
+  screenshots.
+
 ### Platform notes
 
 - `closeTarget`, `panel`, `dragAnnouncement`, `closeTargetAnnouncement`

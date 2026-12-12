@@ -1,5 +1,7 @@
 # floaty_chatheads_platform_interface
 
+<p align="center"><img src="https://raw.githubusercontent.com/Crdzbird/floaty_chatheads/main/media/banner.png" alt="Floaty Chatheads: floating bubble overlays for Flutter on Android and iOS" /></p>
+
 [![style: very good analysis][very_good_analysis_badge]][very_good_analysis_link]
 [![License: MIT][license_badge]][license_link]
 
@@ -29,6 +31,7 @@ method-channel fallback.
 |---|---|
 | `ChatHeadConfig` | Full overlay configuration sent to the platform. Apps build it through `FloatyOptions`. |
 | `ChatHeadTheme` | Badge colors, bubble border, shadow, close tint, overlay palette |
+| `ChatHeadSemantics` | The text TalkBack and VoiceOver read: labels, hints, action names and announcements (new in 4.1.0) |
 | `ChatHeadAssets`, `IconSource` | Bubble and close target images from assets, the network or bytes |
 | `NotificationConfig`, `NotificationVisibility` | Android foreground service notification |
 | `SnapConfig`, `SnapEdge` | Edge snapping and position persistence |
@@ -36,7 +39,7 @@ method-channel fallback.
 | `PanelAnchor` | Where the panel opens: `below`, `above`, `auto` |
 | `EntranceAnimation` | `none`, `pop`, `slideFromEdge`, `fade` |
 | `OverlayFlag` | Window behavior: `defaultFlag`, `clickThrough`, `focusPointer` |
-| `AddChatHeadConfig` | ID and icon for adding a bubble to the group |
+| `AddChatHeadConfig` | ID, icon and spoken label for adding a bubble to the group |
 | `OverlayPosition` | x/y coordinates of the overlay |
 | `FloatyOverlayNotReadyException` | Thrown when the overlay does not report ready in time |
 
