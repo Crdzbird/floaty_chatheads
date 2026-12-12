@@ -109,13 +109,18 @@ class OverlayAccessibility {
         node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
     }
 
-    /** Scrolls the gallery until [title] shows, then opens it. */
+    /** Scrolls the gallery down, then back up, until [title] shows, then opens it. */
     fun openExample(title: String) {
-        repeat(MAX_SCROLLS) {
-            if (nodes().any { label(it).startsWith(title) }) return tap(title)
-            nodes().firstOrNull { it.isScrollable }
-                ?.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)
-            SystemClock.sleep(SCROLL_SETTLE_MS)
+        val directions = listOf(
+            AccessibilityNodeInfo.ACTION_SCROLL_FORWARD,
+            AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD,
+        )
+        for (direction in directions) {
+            repeat(MAX_SCROLLS) {
+                if (nodes().any { label(it).startsWith(title) }) return tap(title)
+                nodes().firstOrNull { it.isScrollable }?.performAction(direction)
+                SystemClock.sleep(SCROLL_SETTLE_MS)
+            }
         }
         tap(title)
     }
