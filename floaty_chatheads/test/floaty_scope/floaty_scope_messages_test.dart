@@ -14,6 +14,8 @@ void main() {
     FloatyConnectionState.setUp();
   });
 
+  tearDown(FloatyOverlay.dispose);
+
   group('FloatyScope', () {
     testWidgets('updates lastMessage when data arrives', (tester) async {
       FloatyScopeData? data;

@@ -3,7 +3,7 @@ description: >
   Floating chathead plugin for Android & iOS with draggable bubbles, expandable
   content panels, theming, snap-to-edge physics, and bidirectional app-overlay
   messaging.
-version: 4.0.0
+version: 4.1.0
 homepage: https://github.com/crdzbird/floaty_chatheads
 repository: https://github.com/crdzbird/floaty_chatheads
 issue_tracker: https://github.com/crdzbird/floaty_chatheads/issues
@@ -13,6 +13,14 @@ topics:
   - floating-window
   - widget
   - pip
+
+screenshots:
+  - description: Floaty Chatheads, floating bubble overlays for Flutter.
+    path: screenshots/banner.webp
+  - description: A mini player overlay on Android that stays in sync with the app.
+    path: screenshots/demo_android.gif
+  - description: A chathead on iOS that opens a panel and exchanges messages.
+    path: screenshots/demo_ios.gif
 
 environment:
   sdk: ^3.13.0
@@ -27,9 +35,9 @@ flutter:
         default_package: floaty_chatheads_ios
 
 dependencies:
-  floaty_chatheads_android: ^4.0.0
-  floaty_chatheads_ios: ^4.0.0
-  floaty_chatheads_platform_interface: ^4.0.0
+  floaty_chatheads_android: ^4.1.0
+  floaty_chatheads_ios: ^4.1.0
+  floaty_chatheads_platform_interface: ^4.1.0
   flutter:
     sdk: flutter
   material_ui: ^1.13.0

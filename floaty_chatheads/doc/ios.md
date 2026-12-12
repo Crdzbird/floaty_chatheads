@@ -93,6 +93,7 @@ needed. A position saved with `persistPosition` is stored in
 | Overlay above other apps | Not possible; the overlay is part of your app. |
 | `persistOnAppClose`, overlay survival | Not applicable; the overlay ends with your app. |
 | `autoLaunchOnBackground` | Not applicable; the overlay is hidden with your app. |
+| `stayReadyInForeground` | Not applicable; iOS gives apps no way to draw over other apps, so there is nothing to keep ready. |
 | `notification` and `title` | Not used; there is no foreground service. |
 | Several bubbles | One bubble. `Floaty.addChatHead` and `Floaty.removeChatHead` do nothing. |
 | Close target | None. Close with `Floaty.close` or `FloatyOverlay.closeOverlay`, for example from a close button in the panel. |

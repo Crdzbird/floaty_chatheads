@@ -10,6 +10,7 @@ import ni.devotion.floaty_chatheads.floating_chathead.ChatHeads
 import ni.devotion.floaty_chatheads.floating_chathead.ChatHeadsHost
 import ni.devotion.floaty_chatheads.floating_chathead.WindowManagerHelper
 import ni.devotion.floaty_chatheads.generated.overlay.FloatyOverlayHostApi
+import ni.devotion.floaty_chatheads.plugin.StayReady
 import ni.devotion.floaty_chatheads.session.OverlayIcons
 import ni.devotion.floaty_chatheads.session.OverlaySession
 import ni.devotion.floaty_chatheads.session.OverlaySettings
@@ -105,6 +106,7 @@ internal class OverlayController(
             FloatyLog.w { "onStartCommand() no saved config or entry point, stopping" }
             return false
         }
+        if (StayReady.holdsNow(settings)) return true
         try {
             createWindow()
         } catch (e: Exception) {
@@ -150,8 +152,8 @@ internal class OverlayController(
         FloatyLog.d { "createWindow() done. size=${width}x$height, engine=$cached" }
     }
 
-    fun addChatHead(id: String, icon: Bitmap?) {
-        chatHeads?.add(id = id, icon = icon)
+    fun addChatHead(id: String, icon: Bitmap?, label: String? = null) {
+        chatHeads?.add(id = id, icon = icon, label = label)
     }
 
     fun removeChatHead(id: String) {

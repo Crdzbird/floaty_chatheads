@@ -14,6 +14,8 @@ void main() {
     FloatyConnectionState.setUp();
   });
 
+  tearDown(FloatyOverlay.dispose);
+
   testWidgets('FloatyScope keeps only the last 200 messages', (tester) async {
     FloatyScopeData? data;
     await tester.pumpWidget(

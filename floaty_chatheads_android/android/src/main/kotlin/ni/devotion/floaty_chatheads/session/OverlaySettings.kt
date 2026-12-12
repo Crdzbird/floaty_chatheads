@@ -24,8 +24,10 @@ internal data class OverlaySettings(
     val entranceAnimation: EntranceAnimation = EntranceAnimation.NONE,
     val panelAnchor: PanelAnchor = PanelAnchor.BELOW,
     val theme: OverlayTheme = OverlayTheme(),
+    val semantics: OverlaySemantics = OverlaySemantics(),
     val autoLaunchOnBackground: Boolean = false,
     val persistOnAppClose: Boolean = false,
+    val stayReadyInForeground: Boolean = false,
     val debugMode: Boolean = false,
     val keepEngineWarmMs: Long = 0L,
 ) {

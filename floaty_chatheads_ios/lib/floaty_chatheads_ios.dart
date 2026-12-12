@@ -51,7 +51,11 @@ final class FloatyChatheadsIOS extends FloatyChatheadsPlatform {
 
   @override
   Future<void> addChatHead(AddChatHeadConfig config) => _hostApi.addChatHead(
-    pigeon.AddChatHeadConfig(id: config.id, iconAsset: config.iconAsset),
+    pigeon.AddChatHeadConfig(
+      id: config.id,
+      iconAsset: config.iconAsset,
+      label: config.label,
+    ),
   );
 
   @override

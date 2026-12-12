@@ -29,12 +29,22 @@ void main() {
       expect(message.iconSource?.path, 'assets/b.png');
     });
 
+    test('copies the label', () {
+      final message = const AddChatHeadConfig(
+        id: 'd',
+        label: 'Chat with Ana',
+      ).toPigeonAddConfig();
+
+      expect(message.label, 'Chat with Ana');
+    });
+
     test('sends no icon when neither iconSource nor iconAsset is set', () {
       final message = const AddChatHeadConfig(id: 'c').toPigeonAddConfig();
 
       expect(message.id, 'c');
       expect(message.iconAsset, isNull);
       expect(message.iconSource, isNull);
+      expect(message.label, isNull);
     });
   });
 }

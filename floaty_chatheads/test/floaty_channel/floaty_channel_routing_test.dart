@@ -16,6 +16,8 @@ void main() {
     ProxyRequestIds.reset();
   });
 
+  tearDown(FloatyChannel.reset);
+
   group('FloatyChannel', () {
     test(
       'messages with _floaty_state prefix are routed to registered handler',

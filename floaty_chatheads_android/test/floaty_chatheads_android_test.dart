@@ -59,6 +59,12 @@ void main() {
         const ChatHeadConfig(entryPointLibrary: 'package:app/overlay.dart'),
       );
       expect(received?.entryPointLibrary, 'package:app/overlay.dart');
+      expect(received?.stayReadyInForeground, isFalse);
+
+      await FloatyChatheadsAndroid().showChatHead(
+        const ChatHeadConfig(stayReadyInForeground: true),
+      );
+      expect(received?.stayReadyInForeground, isTrue);
     });
   });
 }

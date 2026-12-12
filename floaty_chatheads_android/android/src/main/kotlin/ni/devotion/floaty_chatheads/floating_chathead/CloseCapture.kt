@@ -48,6 +48,7 @@ internal class CloseCapture(
             top.springX.springConfig = SpringConfigs.CAPTURING
             top.springY.springConfig = SpringConfigs.CAPTURING
             close.springScale.endValue = CLOSE_ADDITIONAL_SIZE.toDouble()
+            if (!state.captured) close.announceForAccessibility(close.contentDescription)
             state.captured = true
             return
         }

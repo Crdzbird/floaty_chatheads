@@ -15,12 +15,14 @@ abstract base class _FloatyOptionsFields {
     this.flag = OverlayFlag.defaultFlag,
     this.enableDrag = true,
     this.theme,
+    this.semantics,
     this.snap,
     this.assets,
     this.notification,
     this.icon = const FloatyIconOptions(),
     this.autoLaunchOnBackground = false,
     this.persistOnAppClose = false,
+    this.stayReadyInForeground = false,
     this.debugMode = false,
     this.readyTimeout = const Duration(seconds: 10),
     this.keepEngineWarm,
@@ -59,6 +61,10 @@ abstract base class _FloatyOptionsFields {
   /// Colors of the bubble, badge and overlay palette.
   final ChatHeadTheme? theme;
 
+  /// TalkBack and VoiceOver text of the chathead; `null` keeps the
+  /// built-in English text.
+  final ChatHeadSemantics? semantics;
+
   /// Snap-to-edge behavior.
   final SnapConfig? snap;
 
@@ -76,6 +82,11 @@ abstract base class _FloatyOptionsFields {
 
   /// Whether the chathead stays after the app is closed.
   final bool persistOnAppClose;
+
+  /// With [autoLaunchOnBackground], whether the service keeps running while
+  /// the app is in the foreground, so the chathead also shows when the app
+  /// is closed from the foreground (Android).
+  final bool stayReadyInForeground;
 
   /// Whether the native debug inspector is enabled (Android).
   final bool debugMode;

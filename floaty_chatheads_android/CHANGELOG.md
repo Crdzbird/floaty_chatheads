@@ -1,5 +1,36 @@
 # Changelog
 
+## 4.1.0
+
+- `ChatHeadConfig.stayReadyInForeground`: with auto-launch, the service
+  keeps running without a window while the app is in the foreground, so
+  swiping the app away from Recents no longer ends the process before
+  the chathead shows. A show made in the foreground waits for the
+  background.
+- Auto-launch counts an activity that was already started when the show
+  was made, so the chathead does not appear while another activity of
+  the app is still on screen.
+- Uses `ChatHeadConfig.semantics` for the bubble label, hint, badge
+  text, action names, close target and panel labels, and the five
+  announcements. Unset fields keep the built-in English text.
+- Uses `AddChatHeadConfig.label` as the label of an added bubble,
+  falling back to the configured label and then "Chat bubble" plus its
+  ID.
+- Saves the text with the configuration, so auto-launch and restore keep
+  it. Configurations saved by earlier versions load with the built-in
+  text.
+- TalkBack now finds the collapsed bubble. The labeled bubble views sit
+  in the full-screen overlay window, which Android hides from
+  accessibility services while it ignores touches, so TalkBack found
+  nothing while collapsed. The small bubble window now carries the top
+  bubble's label, hint and actions; in the open row each bubble is read
+  with its own label.
+- The bubble's expand, collapse and close actions now work from
+  TalkBack's actions menu. Before, they were listed but did nothing.
+- TalkBack speaks the close target's label when a dragged bubble snaps
+  onto it. The target itself can't take TalkBack focus during a drag.
+- Depends on `floaty_chatheads_platform_interface` ^4.1.0.
+
 ## 4.0.0
 
 - Version aligned with `floaty_chatheads` 4.0.0 and depends on

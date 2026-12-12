@@ -428,6 +428,96 @@ data class ChatHeadThemeMessage (
   }
 }
 
+/**
+ * TalkBack text for the chathead. A null field keeps the built-in text.
+ *
+ * Generated class from Pigeon that represents data sent in messages.
+ */
+data class ChatHeadSemanticsMessage (
+  val label: String? = null,
+  val hint: String? = null,
+  /** Badge text where `{count}` stands for the badge count. */
+  val badge: String? = null,
+  val expandAction: String? = null,
+  val collapseAction: String? = null,
+  val closeAction: String? = null,
+  val closeTarget: String? = null,
+  val panel: String? = null,
+  val expandedAnnouncement: String? = null,
+  val collapsedAnnouncement: String? = null,
+  val dragAnnouncement: String? = null,
+  val closeTargetAnnouncement: String? = null,
+  val panelHiddenAnnouncement: String? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): ChatHeadSemanticsMessage {
+      val label = pigeonVar_list[0] as String?
+      val hint = pigeonVar_list[1] as String?
+      val badge = pigeonVar_list[2] as String?
+      val expandAction = pigeonVar_list[3] as String?
+      val collapseAction = pigeonVar_list[4] as String?
+      val closeAction = pigeonVar_list[5] as String?
+      val closeTarget = pigeonVar_list[6] as String?
+      val panel = pigeonVar_list[7] as String?
+      val expandedAnnouncement = pigeonVar_list[8] as String?
+      val collapsedAnnouncement = pigeonVar_list[9] as String?
+      val dragAnnouncement = pigeonVar_list[10] as String?
+      val closeTargetAnnouncement = pigeonVar_list[11] as String?
+      val panelHiddenAnnouncement = pigeonVar_list[12] as String?
+      return ChatHeadSemanticsMessage(label, hint, badge, expandAction, collapseAction, closeAction, closeTarget, panel, expandedAnnouncement, collapsedAnnouncement, dragAnnouncement, closeTargetAnnouncement, panelHiddenAnnouncement)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      label,
+      hint,
+      badge,
+      expandAction,
+      collapseAction,
+      closeAction,
+      closeTarget,
+      panel,
+      expandedAnnouncement,
+      collapsedAnnouncement,
+      dragAnnouncement,
+      closeTargetAnnouncement,
+      panelHiddenAnnouncement,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as ChatHeadSemanticsMessage
+    return FloatyChatheadsApiPigeonUtils.deepEquals(this.label, other.label) && FloatyChatheadsApiPigeonUtils.deepEquals(this.hint, other.hint) && FloatyChatheadsApiPigeonUtils.deepEquals(this.badge, other.badge) && FloatyChatheadsApiPigeonUtils.deepEquals(this.expandAction, other.expandAction) && FloatyChatheadsApiPigeonUtils.deepEquals(this.collapseAction, other.collapseAction) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeAction, other.closeAction) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeTarget, other.closeTarget) && FloatyChatheadsApiPigeonUtils.deepEquals(this.panel, other.panel) && FloatyChatheadsApiPigeonUtils.deepEquals(this.expandedAnnouncement, other.expandedAnnouncement) && FloatyChatheadsApiPigeonUtils.deepEquals(this.collapsedAnnouncement, other.collapsedAnnouncement) && FloatyChatheadsApiPigeonUtils.deepEquals(this.dragAnnouncement, other.dragAnnouncement) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeTargetAnnouncement, other.closeTargetAnnouncement) && FloatyChatheadsApiPigeonUtils.deepEquals(this.panelHiddenAnnouncement, other.panelHiddenAnnouncement)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.label)
+    result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.hint)
+    result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.badge)
+    result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.expandAction)
+    result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.collapseAction)
+    result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.closeAction)
+    result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.closeTarget)
+    result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.panel)
+    result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.expandedAnnouncement)
+    result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.collapsedAnnouncement)
+    result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.dragAnnouncement)
+    result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.closeTargetAnnouncement)
+    result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.panelHiddenAnnouncement)
+    return result
+  }
+  override fun toString(): String {
+    return "ChatHeadSemanticsMessage(label=$label, hint=$hint, badge=$badge, expandAction=$expandAction, collapseAction=$collapseAction, closeAction=$closeAction, closeTarget=$closeTarget, panel=$panel, expandedAnnouncement=$expandedAnnouncement, collapsedAnnouncement=$collapsedAnnouncement, dragAnnouncement=$dragAnnouncement, closeTargetAnnouncement=$closeTargetAnnouncement, panelHiddenAnnouncement=$panelHiddenAnnouncement)"
+  }
+}
+
 /** Generated class from Pigeon that represents data sent in messages. */
 data class ChatHeadConfig (
   val entryPoint: String,
@@ -467,6 +557,11 @@ data class ChatHeadConfig (
   val autoLaunchOnBackground: Boolean,
   /** Whether the chathead overlay survives after the main app is killed. */
   val persistOnAppClose: Boolean,
+  /**
+   * With [autoLaunchOnBackground], whether the overlay service keeps running
+   * while the app is in the foreground, without a window.
+   */
+  val stayReadyInForeground: Boolean,
   /** Multi-source chathead icon (takes precedence over [chatheadIconAsset]). */
   val chatheadIconSource: IconSourceMessage? = null,
   /** Multi-source close icon (takes precedence over [closeIconAsset]). */
@@ -480,7 +575,9 @@ data class ChatHeadConfig (
    * chathead closes so the next show of the same entry point is instant.
    * Null or 0 destroys the engine on close.
    */
-  val keepEngineWarmMs: Long? = null
+  val keepEngineWarmMs: Long? = null,
+  /** TalkBack text overrides. Null keeps every built-in text. */
+  val semantics: ChatHeadSemanticsMessage? = null
 )
  {
   companion object {
@@ -506,12 +603,14 @@ data class ChatHeadConfig (
       val debugMode = pigeonVar_list[18] as Boolean
       val autoLaunchOnBackground = pigeonVar_list[19] as Boolean
       val persistOnAppClose = pigeonVar_list[20] as Boolean
-      val chatheadIconSource = pigeonVar_list[21] as IconSourceMessage?
-      val closeIconSource = pigeonVar_list[22] as IconSourceMessage?
-      val closeBackgroundSource = pigeonVar_list[23] as IconSourceMessage?
-      val notificationDescription = pigeonVar_list[24] as String?
-      val keepEngineWarmMs = pigeonVar_list[25] as Long?
-      return ChatHeadConfig(entryPoint, entryPointLibrary, contentWidth, contentHeight, chatheadIconAsset, closeIconAsset, closeBackgroundAsset, notificationTitle, notificationIconAsset, flag, enableDrag, notificationVisibility, snapEdge, snapMargin, persistPosition, entranceAnimation, panelAnchor, theme, debugMode, autoLaunchOnBackground, persistOnAppClose, chatheadIconSource, closeIconSource, closeBackgroundSource, notificationDescription, keepEngineWarmMs)
+      val stayReadyInForeground = pigeonVar_list[21] as Boolean
+      val chatheadIconSource = pigeonVar_list[22] as IconSourceMessage?
+      val closeIconSource = pigeonVar_list[23] as IconSourceMessage?
+      val closeBackgroundSource = pigeonVar_list[24] as IconSourceMessage?
+      val notificationDescription = pigeonVar_list[25] as String?
+      val keepEngineWarmMs = pigeonVar_list[26] as Long?
+      val semantics = pigeonVar_list[27] as ChatHeadSemanticsMessage?
+      return ChatHeadConfig(entryPoint, entryPointLibrary, contentWidth, contentHeight, chatheadIconAsset, closeIconAsset, closeBackgroundAsset, notificationTitle, notificationIconAsset, flag, enableDrag, notificationVisibility, snapEdge, snapMargin, persistPosition, entranceAnimation, panelAnchor, theme, debugMode, autoLaunchOnBackground, persistOnAppClose, stayReadyInForeground, chatheadIconSource, closeIconSource, closeBackgroundSource, notificationDescription, keepEngineWarmMs, semantics)
     }
   }
   fun toList(): List<Any?> {
@@ -537,11 +636,13 @@ data class ChatHeadConfig (
       debugMode,
       autoLaunchOnBackground,
       persistOnAppClose,
+      stayReadyInForeground,
       chatheadIconSource,
       closeIconSource,
       closeBackgroundSource,
       notificationDescription,
       keepEngineWarmMs,
+      semantics,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -552,7 +653,7 @@ data class ChatHeadConfig (
       return true
     }
     val other = other as ChatHeadConfig
-    return FloatyChatheadsApiPigeonUtils.deepEquals(this.entryPoint, other.entryPoint) && FloatyChatheadsApiPigeonUtils.deepEquals(this.entryPointLibrary, other.entryPointLibrary) && FloatyChatheadsApiPigeonUtils.deepEquals(this.contentWidth, other.contentWidth) && FloatyChatheadsApiPigeonUtils.deepEquals(this.contentHeight, other.contentHeight) && FloatyChatheadsApiPigeonUtils.deepEquals(this.chatheadIconAsset, other.chatheadIconAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeIconAsset, other.closeIconAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeBackgroundAsset, other.closeBackgroundAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.notificationTitle, other.notificationTitle) && FloatyChatheadsApiPigeonUtils.deepEquals(this.notificationIconAsset, other.notificationIconAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.flag, other.flag) && FloatyChatheadsApiPigeonUtils.deepEquals(this.enableDrag, other.enableDrag) && FloatyChatheadsApiPigeonUtils.deepEquals(this.notificationVisibility, other.notificationVisibility) && FloatyChatheadsApiPigeonUtils.deepEquals(this.snapEdge, other.snapEdge) && FloatyChatheadsApiPigeonUtils.deepEquals(this.snapMargin, other.snapMargin) && FloatyChatheadsApiPigeonUtils.deepEquals(this.persistPosition, other.persistPosition) && FloatyChatheadsApiPigeonUtils.deepEquals(this.entranceAnimation, other.entranceAnimation) && FloatyChatheadsApiPigeonUtils.deepEquals(this.panelAnchor, other.panelAnchor) && FloatyChatheadsApiPigeonUtils.deepEquals(this.theme, other.theme) && FloatyChatheadsApiPigeonUtils.deepEquals(this.debugMode, other.debugMode) && FloatyChatheadsApiPigeonUtils.deepEquals(this.autoLaunchOnBackground, other.autoLaunchOnBackground) && FloatyChatheadsApiPigeonUtils.deepEquals(this.persistOnAppClose, other.persistOnAppClose) && FloatyChatheadsApiPigeonUtils.deepEquals(this.chatheadIconSource, other.chatheadIconSource) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeIconSource, other.closeIconSource) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeBackgroundSource, other.closeBackgroundSource) && FloatyChatheadsApiPigeonUtils.deepEquals(this.notificationDescription, other.notificationDescription) && FloatyChatheadsApiPigeonUtils.deepEquals(this.keepEngineWarmMs, other.keepEngineWarmMs)
+    return FloatyChatheadsApiPigeonUtils.deepEquals(this.entryPoint, other.entryPoint) && FloatyChatheadsApiPigeonUtils.deepEquals(this.entryPointLibrary, other.entryPointLibrary) && FloatyChatheadsApiPigeonUtils.deepEquals(this.contentWidth, other.contentWidth) && FloatyChatheadsApiPigeonUtils.deepEquals(this.contentHeight, other.contentHeight) && FloatyChatheadsApiPigeonUtils.deepEquals(this.chatheadIconAsset, other.chatheadIconAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeIconAsset, other.closeIconAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeBackgroundAsset, other.closeBackgroundAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.notificationTitle, other.notificationTitle) && FloatyChatheadsApiPigeonUtils.deepEquals(this.notificationIconAsset, other.notificationIconAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.flag, other.flag) && FloatyChatheadsApiPigeonUtils.deepEquals(this.enableDrag, other.enableDrag) && FloatyChatheadsApiPigeonUtils.deepEquals(this.notificationVisibility, other.notificationVisibility) && FloatyChatheadsApiPigeonUtils.deepEquals(this.snapEdge, other.snapEdge) && FloatyChatheadsApiPigeonUtils.deepEquals(this.snapMargin, other.snapMargin) && FloatyChatheadsApiPigeonUtils.deepEquals(this.persistPosition, other.persistPosition) && FloatyChatheadsApiPigeonUtils.deepEquals(this.entranceAnimation, other.entranceAnimation) && FloatyChatheadsApiPigeonUtils.deepEquals(this.panelAnchor, other.panelAnchor) && FloatyChatheadsApiPigeonUtils.deepEquals(this.theme, other.theme) && FloatyChatheadsApiPigeonUtils.deepEquals(this.debugMode, other.debugMode) && FloatyChatheadsApiPigeonUtils.deepEquals(this.autoLaunchOnBackground, other.autoLaunchOnBackground) && FloatyChatheadsApiPigeonUtils.deepEquals(this.persistOnAppClose, other.persistOnAppClose) && FloatyChatheadsApiPigeonUtils.deepEquals(this.stayReadyInForeground, other.stayReadyInForeground) && FloatyChatheadsApiPigeonUtils.deepEquals(this.chatheadIconSource, other.chatheadIconSource) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeIconSource, other.closeIconSource) && FloatyChatheadsApiPigeonUtils.deepEquals(this.closeBackgroundSource, other.closeBackgroundSource) && FloatyChatheadsApiPigeonUtils.deepEquals(this.notificationDescription, other.notificationDescription) && FloatyChatheadsApiPigeonUtils.deepEquals(this.keepEngineWarmMs, other.keepEngineWarmMs) && FloatyChatheadsApiPigeonUtils.deepEquals(this.semantics, other.semantics)
   }
 
   override fun hashCode(): Int {
@@ -578,15 +679,17 @@ data class ChatHeadConfig (
     result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.debugMode)
     result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.autoLaunchOnBackground)
     result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.persistOnAppClose)
+    result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.stayReadyInForeground)
     result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.chatheadIconSource)
     result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.closeIconSource)
     result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.closeBackgroundSource)
     result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.notificationDescription)
     result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.keepEngineWarmMs)
+    result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.semantics)
     return result
   }
   override fun toString(): String {
-    return "ChatHeadConfig(entryPoint=$entryPoint, entryPointLibrary=$entryPointLibrary, contentWidth=$contentWidth, contentHeight=$contentHeight, chatheadIconAsset=$chatheadIconAsset, closeIconAsset=$closeIconAsset, closeBackgroundAsset=$closeBackgroundAsset, notificationTitle=$notificationTitle, notificationIconAsset=$notificationIconAsset, flag=$flag, enableDrag=$enableDrag, notificationVisibility=$notificationVisibility, snapEdge=$snapEdge, snapMargin=$snapMargin, persistPosition=$persistPosition, entranceAnimation=$entranceAnimation, panelAnchor=$panelAnchor, theme=$theme, debugMode=$debugMode, autoLaunchOnBackground=$autoLaunchOnBackground, persistOnAppClose=$persistOnAppClose, chatheadIconSource=$chatheadIconSource, closeIconSource=$closeIconSource, closeBackgroundSource=$closeBackgroundSource, notificationDescription=$notificationDescription, keepEngineWarmMs=$keepEngineWarmMs)"
+    return "ChatHeadConfig(entryPoint=$entryPoint, entryPointLibrary=$entryPointLibrary, contentWidth=$contentWidth, contentHeight=$contentHeight, chatheadIconAsset=$chatheadIconAsset, closeIconAsset=$closeIconAsset, closeBackgroundAsset=$closeBackgroundAsset, notificationTitle=$notificationTitle, notificationIconAsset=$notificationIconAsset, flag=$flag, enableDrag=$enableDrag, notificationVisibility=$notificationVisibility, snapEdge=$snapEdge, snapMargin=$snapMargin, persistPosition=$persistPosition, entranceAnimation=$entranceAnimation, panelAnchor=$panelAnchor, theme=$theme, debugMode=$debugMode, autoLaunchOnBackground=$autoLaunchOnBackground, persistOnAppClose=$persistOnAppClose, stayReadyInForeground=$stayReadyInForeground, chatheadIconSource=$chatheadIconSource, closeIconSource=$closeIconSource, closeBackgroundSource=$closeBackgroundSource, notificationDescription=$notificationDescription, keepEngineWarmMs=$keepEngineWarmMs, semantics=$semantics)"
   }
 }
 
@@ -595,7 +698,9 @@ data class AddChatHeadConfig (
   val id: String,
   val iconAsset: String? = null,
   /** Multi-source icon (takes precedence over [iconAsset]). */
-  val iconSource: IconSourceMessage? = null
+  val iconSource: IconSourceMessage? = null,
+  /** TalkBack label of this bubble. Null falls back to the config label. */
+  val label: String? = null
 )
  {
   companion object {
@@ -603,7 +708,8 @@ data class AddChatHeadConfig (
       val id = pigeonVar_list[0] as String
       val iconAsset = pigeonVar_list[1] as String?
       val iconSource = pigeonVar_list[2] as IconSourceMessage?
-      return AddChatHeadConfig(id, iconAsset, iconSource)
+      val label = pigeonVar_list[3] as String?
+      return AddChatHeadConfig(id, iconAsset, iconSource, label)
     }
   }
   fun toList(): List<Any?> {
@@ -611,6 +717,7 @@ data class AddChatHeadConfig (
       id,
       iconAsset,
       iconSource,
+      label,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -621,7 +728,7 @@ data class AddChatHeadConfig (
       return true
     }
     val other = other as AddChatHeadConfig
-    return FloatyChatheadsApiPigeonUtils.deepEquals(this.id, other.id) && FloatyChatheadsApiPigeonUtils.deepEquals(this.iconAsset, other.iconAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.iconSource, other.iconSource)
+    return FloatyChatheadsApiPigeonUtils.deepEquals(this.id, other.id) && FloatyChatheadsApiPigeonUtils.deepEquals(this.iconAsset, other.iconAsset) && FloatyChatheadsApiPigeonUtils.deepEquals(this.iconSource, other.iconSource) && FloatyChatheadsApiPigeonUtils.deepEquals(this.label, other.label)
   }
 
   override fun hashCode(): Int {
@@ -629,10 +736,11 @@ data class AddChatHeadConfig (
     result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.id)
     result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.iconAsset)
     result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.iconSource)
+    result = 31 * result + FloatyChatheadsApiPigeonUtils.deepHash(this.label)
     return result
   }
   override fun toString(): String {
-    return "AddChatHeadConfig(id=$id, iconAsset=$iconAsset, iconSource=$iconSource)"
+    return "AddChatHeadConfig(id=$id, iconAsset=$iconAsset, iconSource=$iconSource, label=$label)"
   }
 }
 private open class FloatyChatheadsApiPigeonCodec : StandardMessageCodec() {
@@ -680,10 +788,15 @@ private open class FloatyChatheadsApiPigeonCodec : StandardMessageCodec() {
       }
       137.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ChatHeadConfig.fromList(it)
+          ChatHeadSemanticsMessage.fromList(it)
         }
       }
       138.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          ChatHeadConfig.fromList(it)
+        }
+      }
+      139.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           AddChatHeadConfig.fromList(it)
         }
@@ -725,12 +838,16 @@ private open class FloatyChatheadsApiPigeonCodec : StandardMessageCodec() {
         stream.write(136)
         writeValue(stream, value.toList())
       }
-      is ChatHeadConfig -> {
+      is ChatHeadSemanticsMessage -> {
         stream.write(137)
         writeValue(stream, value.toList())
       }
-      is AddChatHeadConfig -> {
+      is ChatHeadConfig -> {
         stream.write(138)
+        writeValue(stream, value.toList())
+      }
+      is AddChatHeadConfig -> {
+        stream.write(139)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)

@@ -10,6 +10,8 @@ void main() {
 
   setUp(resetOverlayScope);
 
+  tearDown(FloatyOverlay.dispose);
+
   group('FloatyOverlayScope', () {
     testWidgets('of() returns the kit from nearest ancestor', (tester) async {
       FloatyOverlayKit<ScopeTestState>? foundKit;
