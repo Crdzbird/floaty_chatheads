@@ -304,6 +304,127 @@ class ChatHeadThemeMessage {
   }
 }
 
+/// TalkBack text for the chathead. A null field keeps the built-in text.
+class ChatHeadSemanticsMessage {
+  ChatHeadSemanticsMessage({
+    this.label,
+    this.hint,
+    this.badge,
+    this.expandAction,
+    this.collapseAction,
+    this.closeAction,
+    this.closeTarget,
+    this.panel,
+    this.expandedAnnouncement,
+    this.collapsedAnnouncement,
+    this.dragAnnouncement,
+    this.closeTargetAnnouncement,
+    this.panelHiddenAnnouncement,
+  });
+
+  String? label;
+
+  String? hint;
+
+  /// Badge text where `{count}` stands for the badge count.
+  String? badge;
+
+  String? expandAction;
+
+  String? collapseAction;
+
+  String? closeAction;
+
+  String? closeTarget;
+
+  String? panel;
+
+  String? expandedAnnouncement;
+
+  String? collapsedAnnouncement;
+
+  String? dragAnnouncement;
+
+  String? closeTargetAnnouncement;
+
+  String? panelHiddenAnnouncement;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      label,
+      hint,
+      badge,
+      expandAction,
+      collapseAction,
+      closeAction,
+      closeTarget,
+      panel,
+      expandedAnnouncement,
+      collapsedAnnouncement,
+      dragAnnouncement,
+      closeTargetAnnouncement,
+      panelHiddenAnnouncement,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static ChatHeadSemanticsMessage decode(Object result) {
+    result as List<Object?>;
+    return ChatHeadSemanticsMessage(
+      label: result[0] as String?,
+      hint: result[1] as String?,
+      badge: result[2] as String?,
+      expandAction: result[3] as String?,
+      collapseAction: result[4] as String?,
+      closeAction: result[5] as String?,
+      closeTarget: result[6] as String?,
+      panel: result[7] as String?,
+      expandedAnnouncement: result[8] as String?,
+      collapsedAnnouncement: result[9] as String?,
+      dragAnnouncement: result[10] as String?,
+      closeTargetAnnouncement: result[11] as String?,
+      panelHiddenAnnouncement: result[12] as String?,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! ChatHeadSemanticsMessage ||
+        other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(label, other.label) &&
+        _deepEquals(hint, other.hint) &&
+        _deepEquals(badge, other.badge) &&
+        _deepEquals(expandAction, other.expandAction) &&
+        _deepEquals(collapseAction, other.collapseAction) &&
+        _deepEquals(closeAction, other.closeAction) &&
+        _deepEquals(closeTarget, other.closeTarget) &&
+        _deepEquals(panel, other.panel) &&
+        _deepEquals(expandedAnnouncement, other.expandedAnnouncement) &&
+        _deepEquals(collapsedAnnouncement, other.collapsedAnnouncement) &&
+        _deepEquals(dragAnnouncement, other.dragAnnouncement) &&
+        _deepEquals(closeTargetAnnouncement, other.closeTargetAnnouncement) &&
+        _deepEquals(panelHiddenAnnouncement, other.panelHiddenAnnouncement);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'ChatHeadSemanticsMessage(label: $label, hint: $hint, badge: $badge, expandAction: $expandAction, collapseAction: $collapseAction, closeAction: $closeAction, closeTarget: $closeTarget, panel: $panel, expandedAnnouncement: $expandedAnnouncement, collapsedAnnouncement: $collapsedAnnouncement, dragAnnouncement: $dragAnnouncement, closeTargetAnnouncement: $closeTargetAnnouncement, panelHiddenAnnouncement: $panelHiddenAnnouncement)';
+  }
+}
+
 class ChatHeadConfig {
   ChatHeadConfig({
     required this.entryPoint,
@@ -332,6 +453,7 @@ class ChatHeadConfig {
     this.closeBackgroundSource,
     this.notificationDescription,
     this.keepEngineWarmMs,
+    this.semantics,
   });
 
   String entryPoint;
@@ -405,6 +527,9 @@ class ChatHeadConfig {
   /// Null or 0 destroys the engine on close.
   int? keepEngineWarmMs;
 
+  /// TalkBack text overrides. Null keeps every built-in text.
+  ChatHeadSemanticsMessage? semantics;
+
   List<Object?> _toList() {
     return <Object?>[
       entryPoint,
@@ -433,6 +558,7 @@ class ChatHeadConfig {
       closeBackgroundSource,
       notificationDescription,
       keepEngineWarmMs,
+      semantics,
     ];
   }
 
@@ -469,6 +595,7 @@ class ChatHeadConfig {
       closeBackgroundSource: result[23] as IconSourceMessage?,
       notificationDescription: result[24] as String?,
       keepEngineWarmMs: result[25] as int?,
+      semantics: result[26] as ChatHeadSemanticsMessage?,
     );
   }
 
@@ -506,7 +633,8 @@ class ChatHeadConfig {
         _deepEquals(closeIconSource, other.closeIconSource) &&
         _deepEquals(closeBackgroundSource, other.closeBackgroundSource) &&
         _deepEquals(notificationDescription, other.notificationDescription) &&
-        _deepEquals(keepEngineWarmMs, other.keepEngineWarmMs);
+        _deepEquals(keepEngineWarmMs, other.keepEngineWarmMs) &&
+        _deepEquals(semantics, other.semantics);
   }
 
   @override
@@ -515,12 +643,17 @@ class ChatHeadConfig {
 
   @override
   String toString() {
-    return 'ChatHeadConfig(entryPoint: $entryPoint, entryPointLibrary: $entryPointLibrary, contentWidth: $contentWidth, contentHeight: $contentHeight, chatheadIconAsset: $chatheadIconAsset, closeIconAsset: $closeIconAsset, closeBackgroundAsset: $closeBackgroundAsset, notificationTitle: $notificationTitle, notificationIconAsset: $notificationIconAsset, flag: $flag, enableDrag: $enableDrag, notificationVisibility: $notificationVisibility, snapEdge: $snapEdge, snapMargin: $snapMargin, persistPosition: $persistPosition, entranceAnimation: $entranceAnimation, panelAnchor: $panelAnchor, theme: $theme, debugMode: $debugMode, autoLaunchOnBackground: $autoLaunchOnBackground, persistOnAppClose: $persistOnAppClose, chatheadIconSource: $chatheadIconSource, closeIconSource: $closeIconSource, closeBackgroundSource: $closeBackgroundSource, notificationDescription: $notificationDescription, keepEngineWarmMs: $keepEngineWarmMs)';
+    return 'ChatHeadConfig(entryPoint: $entryPoint, entryPointLibrary: $entryPointLibrary, contentWidth: $contentWidth, contentHeight: $contentHeight, chatheadIconAsset: $chatheadIconAsset, closeIconAsset: $closeIconAsset, closeBackgroundAsset: $closeBackgroundAsset, notificationTitle: $notificationTitle, notificationIconAsset: $notificationIconAsset, flag: $flag, enableDrag: $enableDrag, notificationVisibility: $notificationVisibility, snapEdge: $snapEdge, snapMargin: $snapMargin, persistPosition: $persistPosition, entranceAnimation: $entranceAnimation, panelAnchor: $panelAnchor, theme: $theme, debugMode: $debugMode, autoLaunchOnBackground: $autoLaunchOnBackground, persistOnAppClose: $persistOnAppClose, chatheadIconSource: $chatheadIconSource, closeIconSource: $closeIconSource, closeBackgroundSource: $closeBackgroundSource, notificationDescription: $notificationDescription, keepEngineWarmMs: $keepEngineWarmMs, semantics: $semantics)';
   }
 }
 
 class AddChatHeadConfig {
-  AddChatHeadConfig({required this.id, this.iconAsset, this.iconSource});
+  AddChatHeadConfig({
+    required this.id,
+    this.iconAsset,
+    this.iconSource,
+    this.label,
+  });
 
   String id;
 
@@ -529,8 +662,11 @@ class AddChatHeadConfig {
   /// Multi-source icon (takes precedence over [iconAsset]).
   IconSourceMessage? iconSource;
 
+  /// TalkBack label of this bubble. Null falls back to the config label.
+  String? label;
+
   List<Object?> _toList() {
-    return <Object?>[id, iconAsset, iconSource];
+    return <Object?>[id, iconAsset, iconSource, label];
   }
 
   Object encode() {
@@ -543,6 +679,7 @@ class AddChatHeadConfig {
       id: result[0]! as String,
       iconAsset: result[1] as String?,
       iconSource: result[2] as IconSourceMessage?,
+      label: result[3] as String?,
     );
   }
 
@@ -557,7 +694,8 @@ class AddChatHeadConfig {
     }
     return _deepEquals(id, other.id) &&
         _deepEquals(iconAsset, other.iconAsset) &&
-        _deepEquals(iconSource, other.iconSource);
+        _deepEquals(iconSource, other.iconSource) &&
+        _deepEquals(label, other.label);
   }
 
   @override
@@ -566,7 +704,7 @@ class AddChatHeadConfig {
 
   @override
   String toString() {
-    return 'AddChatHeadConfig(id: $id, iconAsset: $iconAsset, iconSource: $iconSource)';
+    return 'AddChatHeadConfig(id: $id, iconAsset: $iconAsset, iconSource: $iconSource, label: $label)';
   }
 }
 
@@ -601,11 +739,14 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is ChatHeadThemeMessage) {
       buffer.putUint8(136);
       writeValue(buffer, value.encode());
-    } else if (value is ChatHeadConfig) {
+    } else if (value is ChatHeadSemanticsMessage) {
       buffer.putUint8(137);
       writeValue(buffer, value.encode());
-    } else if (value is AddChatHeadConfig) {
+    } else if (value is ChatHeadConfig) {
       buffer.putUint8(138);
+      writeValue(buffer, value.encode());
+    } else if (value is AddChatHeadConfig) {
+      buffer.putUint8(139);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -640,8 +781,10 @@ class _PigeonCodec extends StandardMessageCodec {
       case 136:
         return ChatHeadThemeMessage.decode(readValue(buffer)!);
       case 137:
-        return ChatHeadConfig.decode(readValue(buffer)!);
+        return ChatHeadSemanticsMessage.decode(readValue(buffer)!);
       case 138:
+        return ChatHeadConfig.decode(readValue(buffer)!);
+      case 139:
         return AddChatHeadConfig.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
