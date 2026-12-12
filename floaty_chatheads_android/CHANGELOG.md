@@ -11,6 +11,9 @@
 - Saves the text with the configuration, so auto-launch and restore keep
   it. Configurations saved by earlier versions load with the built-in
   text.
+- Turning TalkBack on while the collapsed bubble is idle now shows the
+  labeled bubble at once. Before, TalkBack found an unlabeled view until
+  the bubble was touched or changed.
 - Depends on `floaty_chatheads_platform_interface` ^4.1.0.
 
 ## 4.0.0
