@@ -145,8 +145,11 @@ while the app is in the foreground:
 - Swiping the app away from Recents leaves the process to the service,
   and the chathead shows.
 
-The cost is the ongoing notification while the app is open. The option
-needs `autoLaunchOnBackground` and does nothing on iOS.
+The cost is the ongoing notification while the app is open, so the
+option is off by default. Turn it on or off per `Floaty.showWith` call;
+the value is saved with the configuration, so auto-launch and restore
+keep it. It needs `autoLaunchOnBackground` and does nothing on iOS. The
+example app's Auto-Launch page has a switch for it.
 
 ```dart
 const ready = FloatyOptions(
