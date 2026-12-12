@@ -82,7 +82,10 @@ jobs:
         with:
           api-level: 29
           arch: x86_64
-          script: flutter test integration_test/app_test.dart -d emulator-5554
+          script: |
+            flutter test integration_test/app_test.dart -d emulator-5554
+            flutter build apk --debug
+            cd android && ./gradlew :app:connectedDebugAndroidTest
           working-directory: floaty_chatheads/example
 
   ios:
