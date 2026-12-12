@@ -272,6 +272,8 @@ Every word a screen reader says about the chathead can be replaced.
 Fields you leave out keep the built-in English text, and `{count}` is
 replaced with the badge number:
 
+<!-- cspell:disable -->
+
 ```dart
 const spanish = FloatyOptions(
   semantics: ChatHeadSemantics(
@@ -286,6 +288,8 @@ const spanish = FloatyOptions(
   ),
 );
 ```
+
+<!-- cspell:enable -->
 
 All 13 fields and what each platform reads are in
 [doc/theming.md](doc/theming.md#custom-spoken-text).
