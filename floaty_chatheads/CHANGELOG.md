@@ -1,5 +1,64 @@
 # Changelog
 
+## 4.1.0
+
+Apps can now set the text TalkBack and VoiceOver read for the chathead,
+for example to translate it. Nothing changes for apps that do not use it.
+
+### Added
+
+- `FloatyOptions.semantics` takes a `ChatHeadSemantics` with 13 optional
+  strings: the bubble label, hint and badge text, the expand, collapse and
+  close action names, the close target and panel labels, and five
+  announcements. A field left `null` keeps the built-in English text.
+- In `badge`, `{count}` is replaced with the badge number, for example
+  `'{count} unread'`.
+- `Floaty.addChatHead(id, label: ...)` gives an added bubble its own
+  label, so TalkBack tells the bubbles apart (Android).
+- iOS: the bubble now offers expand (or collapse) and close as VoiceOver
+  actions, and VoiceOver's escape gesture collapses the open panel after
+  the overlay has no route left to pop, like Back on Android.
+- The Accessibility example uses custom text, and the multi-chathead
+  example labels each bubble. See doc/theming.md, "Custom spoken text".
+- `FloatyOptions.stayReadyInForeground` (Android): with
+  `autoLaunchOnBackground`, the service keeps running without a window
+  while the app is in the foreground. The chathead then also shows when
+  the app is swiped away from Recents, and a `showWith` made while the
+  app is in the foreground waits for the background. See doc/android.md,
+  "Stay ready in the foreground".
+
+### Fixed
+
+- Android: TalkBack can now find the collapsed bubble. Before, the
+  labeled bubble sat in a window Android hides from screen readers while
+  collapsed, so TalkBack users could not reach the chathead at all.
+- Android: the expand, collapse and close actions in TalkBack's actions
+  menu now work. Before, they were listed but did nothing.
+- Android: TalkBack speaks the close target's label when a dragged
+  bubble snaps onto it.
+- Example: tapping the mini player's bubble no longer toggles playback.
+
+### Documentation
+
+- The README has a banner, new demo recordings for Android and iOS, a
+  five-step getting started guide and a Recipes section with complete
+  snippets for common setups. The package page on pub.dev shows
+  screenshots.
+
+### Platform notes
+
+- `closeTarget`, `panel`, `dragAnnouncement`, `closeTargetAnnouncement`
+  and `panelHiddenAnnouncement` are Android only. On iOS, VoiceOver reads
+  the panel's own Flutter content.
+- The custom text is saved with the rest of the configuration, so
+  auto-launch and restore after the app is closed keep it (Android).
+- A show without `semantics` goes back to the built-in text.
+
+### Tests
+
+- Tests no longer leak channel handlers or ready announcements into the
+  next test when CI runs them all in one isolate.
+
 ## 4.0.0
 
 Breaking release: every API deprecated in 3.3.0 is removed, leaving a

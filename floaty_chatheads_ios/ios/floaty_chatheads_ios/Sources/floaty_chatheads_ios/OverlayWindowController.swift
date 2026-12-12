@@ -33,12 +33,18 @@ final class OverlayWindowController {
     /// Called when the overlay's scene goes away with its windows.
     var onSceneDisconnect: () -> Void = {}
 
-    private var window: UIWindow?
+    /// Called when VoiceOver's close action is performed on the bubble.
+    var onClose: () -> Void = {}
+
+    private var window: BubbleWindow?
     private(set) var isExpanded = false
     private(set) var geometry = PanelGeometry()
     private(set) var persistPosition = false
     private var contentSize = OverlayWindowController.defaultContent
     private var panOrigin: CGPoint = .zero
+
+    /// VoiceOver text of the last show, kept until the next show.
+    private(set) var semantics = BubbleSemantics()
 
     /// Anchor resolved once per expand; AUTO never flip-flops mid-animation.
     private var anchor: PanelAnchorMessage = .below
@@ -83,26 +89,31 @@ final class OverlayWindowController {
             preferredAnchor: config.panelAnchor
         )
         persistPosition = config.persistPosition
+        semantics = BubbleSemantics(config.semantics)
         contentSize = currentBounds.contentSize(
             width: config.contentWidth,
             height: config.contentHeight,
             fallback: Self.defaultContent
         )
 
-        let flutterVC = FlutterViewController(engine: engine, nibName: nil, bundle: nil)
+        let flutterVC = OverlayViewController(engine: engine, nibName: nil, bundle: nil)
         flutterVC.view.backgroundColor = .clear
+        flutterVC.isExpanded = { [weak self] in self?.isExpanded == true }
+        flutterVC.collapse = { [weak self] in self?.collapse() }
         let window = BubbleWindow.inHostScene()
         let bounds = HostScene.bounds(for: window)
         let origin = geometry.startOrigin(saved: persistPosition ? store.load() : nil, in: bounds)
         window.frame = geometry.bubbleFrame(at: origin)
         window.present(flutterVC, theme: config.theme)
         gestures.install(on: window, drag: config.enableDrag)
-        window.describeAsBubble()
+        window.describeAsBubble(semantics)
         Self.apply(config.flag, to: window)
         self.window = window
+        describeActions()
         layout.start(window, laidOutIn: bounds)
 
         badge.applyTheme(config.theme)
+        badge.applySemantics(semantics)
         badge.install(on: window)
 
         EntranceAnimator.apply(
@@ -150,6 +161,7 @@ final class OverlayWindowController {
         isExpanded = true
         log("expand")
         window.isAccessibilityElement = false
+        describeActions()
         keyFocus.take(window)
 
         let bounds = currentBounds
@@ -160,8 +172,10 @@ final class OverlayWindowController {
 
         events?.overlayExpanded()
         scrim.show(below: window) { [weak self] in self?.collapse() }
+        let announcement = semantics.announcement(expanded: true)
         motion.animate(window, to: target, duration: Self.panelDuration, dampingRatio: Self.panelDamping) {
             UIAccessibility.post(notification: .screenChanged, argument: window)
+            Self.announce(announcement)
         }
     }
 
@@ -172,15 +186,45 @@ final class OverlayWindowController {
         keyFocus.giveBack(from: window)
         scrim.hide()
         window.isAccessibilityElement = true
+        describeActions()
 
         let origin = collapsedOrigin ?? window.frame.origin
         collapsedOrigin = nil
 
         events?.overlayCollapsed()
         let target = geometry.bubbleFrame(at: origin)
+        let announcement = semantics.announcement(expanded: false)
         motion.animate(window, to: target, duration: Self.panelDuration, dampingRatio: Self.panelDamping) {
             UIAccessibility.post(notification: .screenChanged, argument: nil)
+            Self.announce(announcement)
         }
+    }
+
+    /// Names the bubble's VoiceOver actions for the current state.
+    private func describeActions() {
+        guard let window else { return }
+        window.setBubbleActions(
+            semantics,
+            expanded: isExpanded,
+            toggle: { [weak self] in self?.toggleFromAccessibility() },
+            close: { [weak self] in self?.onClose() },
+        )
+    }
+
+    private func toggleFromAccessibility() {
+        guard isExpanded else {
+            expand()
+            return
+        }
+        collapse()
+    }
+
+    /// Queues [text] behind the screen change VoiceOver was just told
+    /// about. Does nothing for `nil`, the default.
+    private static func announce(_ text: String?) {
+        guard let text else { return }
+        let queued = NSAttributedString(string: text, attributes: [.accessibilitySpeechQueueAnnouncement: true])
+        UIAccessibility.post(notification: .announcement, argument: queued)
     }
 
     private func handleTap() {

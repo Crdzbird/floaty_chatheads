@@ -1,5 +1,21 @@
 # Changelog
 
+## 4.1.0
+
+- Uses `ChatHeadConfig.semantics` for the bubble label, hint and badge
+  text, and posts the expanded and collapsed announcements when they are
+  set.
+- The bubble offers expand (or collapse) and close as VoiceOver actions,
+  named by the semantics or "Expand chat", "Collapse chat" and "Close
+  chat bubble".
+- VoiceOver's escape gesture (two-finger scrub) on the open panel pops
+  the overlay's route or, when there is none, collapses the panel, the
+  same as Back on Android. Before, a VoiceOver user could not collapse
+  the panel without a button in the overlay.
+- `panel` and the close target fields are not used, since iOS has no
+  close target and VoiceOver reads the panel's Flutter content.
+- Depends on `floaty_chatheads_platform_interface` ^4.1.0.
+
 ## 4.0.0
 
 - Version aligned with `floaty_chatheads` 4.0.0: the podspec version is

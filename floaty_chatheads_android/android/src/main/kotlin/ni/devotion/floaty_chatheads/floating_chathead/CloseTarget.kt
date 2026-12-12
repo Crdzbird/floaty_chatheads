@@ -112,7 +112,7 @@ internal class CloseTarget(private val chatHeads: ChatHeads) : View(chatHeads.co
     fun show() {
         visibility = View.VISIBLE
         springAlpha.endValue = 1.0
-        announceForAccessibility("Close target visible")
+        announceForAccessibility(chatHeads.host.settings.semantics.closeTargetAnnouncement)
     }
 
     private fun onPositionUpdate() {
@@ -184,7 +184,7 @@ internal class CloseTarget(private val chatHeads: ChatHeads) : View(chatHeads.co
         springAlpha.currentValue = 0.0
         z = 100f
 
-        contentDescription = "Close target. Drop here to dismiss."
+        contentDescription = chatHeads.host.settings.semantics.closeTarget
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
         accessibilityLiveRegion = ACCESSIBILITY_LIVE_REGION_POLITE
 

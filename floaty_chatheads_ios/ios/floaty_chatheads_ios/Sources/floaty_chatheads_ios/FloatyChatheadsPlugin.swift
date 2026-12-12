@@ -25,6 +25,7 @@ public final class FloatyChatheadsPlugin: NSObject, FlutterPlugin, @preconcurren
         let controller = OverlayWindowController(store: UserDefaultsPositionStore(defaults: .standard), log: log)
         controller.events = self
         controller.onSceneDisconnect = { [weak self] in self?.close() }
+        controller.onClose = { [weak self] in self?.close() }
         return controller
     }()
 

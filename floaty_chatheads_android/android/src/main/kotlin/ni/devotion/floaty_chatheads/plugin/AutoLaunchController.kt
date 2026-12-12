@@ -28,7 +28,7 @@ internal class AutoLaunchController(
         val app = appContext as? Application ?: return
         remove()
         if (!OverlaySession.settings.autoLaunchOnBackground) return
-        val created = AutoLaunchLifecycleCallbacks(this)
+        val created = AutoLaunchLifecycleCallbacks(this, if (StayReady.appInForeground()) 1 else 0)
         app.registerActivityLifecycleCallbacks(created)
         callbacks = created
     }
@@ -42,7 +42,7 @@ internal class AutoLaunchController(
     /** Shows the chathead when every activity went to the background. */
     fun onAppBackgrounded() {
         if (!OverlaySession.settings.autoLaunchOnBackground) return
-        if (OverlaySession.serviceRunning) return
+        if (OverlaySession.serviceRunning) return reveal()
         val appContext = context() ?: return
         if (!permissions.check(appContext)) return
         val entryPoint = lastEntryPoint ?: ConfigPersistence(appContext).readEntryPoint() ?: return
@@ -72,10 +72,31 @@ internal class AutoLaunchController(
         OverlaySession.serviceRunning = true
     }
 
-    /** Closes the auto-launched chathead when the app returns to the foreground. */
+    /** Creates the window of a service that stayed ready while the app was in the foreground. */
+    private fun reveal() {
+        val controller = OverlaySession.controller ?: return
+        if (controller.chatHeads != null) return
+        try {
+            controller.createWindow()
+        } catch (e: Exception) {
+            FloatyLog.e { "reveal() failed: $e" }
+            controller.abortShow()
+            OverlaySession.serviceRunning = false
+        }
+    }
+
+    /**
+     * Closes the auto-launched chathead when the app returns to the foreground. With
+     * [ni.devotion.floaty_chatheads.session.OverlaySettings.stayReadyInForeground] only the window
+     * closes and the service keeps running.
+     */
     fun onAppForegrounded() {
         if (!OverlaySession.settings.autoLaunchOnBackground) return
         if (!OverlaySession.serviceRunning) return
+        if (OverlaySession.settings.stayReadyInForeground) {
+            OverlaySession.controller?.closeWindow(false)
+            return
+        }
         OverlaySession.controller?.closeWindow(true, keepConfig = true)
         OverlaySession.serviceRunning = false
     }

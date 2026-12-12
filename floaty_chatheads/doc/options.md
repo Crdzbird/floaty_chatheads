@@ -55,12 +55,14 @@ Future<void> showChatWithInspector() async {
 | `flag` | `OverlayFlag` | `defaultFlag` | Both | Window behavior, for example click-through. |
 | `enableDrag` | `bool` | `true` | Both | Whether the user can drag the bubble. |
 | `theme` | `ChatHeadTheme?` | `null` | Both | Bubble, badge and close target colors plus the overlay palette. See [theming](theming.md). |
+| `semantics` | `ChatHeadSemantics?` | `null` | Both | TalkBack and VoiceOver text of the chathead; unset fields keep the built-in English text. See [accessibility](theming.md#accessibility). |
 | `snap` | `SnapConfig?` | `null` | Both | Snap edge, margin and position persistence. |
 | `assets` | `ChatHeadAssets?` | `null` | Android | Image icons for the bubble and the close target, used when `icon` sets no widget. |
 | `notification` | `NotificationConfig?` | `null` | Android | Foreground service notification. |
 | `icon` | `FloatyIconOptions` | no widget icon | Android | Widget and animated icons for the bubble and the close target. |
 | `autoLaunchOnBackground` | `bool` | `false` | Android | Show the chathead when the app goes to the background and hide it when the app returns. |
 | `persistOnAppClose` | `bool` | `false` | Android | Keep the overlay alive after the app process is killed. |
+| `stayReadyInForeground` | `bool` | `false` | Android | With `autoLaunchOnBackground`, keep the service running without a window while the app is in the foreground, so the chathead also shows when the app is swiped away from Recents. |
 | `debugMode` | `bool` | `false` | Both | Android: native debug inspector and verbose logs. iOS: console logs. |
 | `readyTimeout` | `Duration` | 10 seconds | Both | How long to wait for the overlay to report ready. `Duration.zero` disables the check. |
 | `keepEngineWarm` | `Duration?` | `null` | Both | How long the overlay engine stays alive after close, so the next show is instant. `null` disposes it at once. |
@@ -305,6 +307,7 @@ Future<void> addContact() async {
   await Floaty.addChatHead(
     id: 'alice',
     iconWidget: const CircleAvatar(child: Text('A')),
+    label: 'Chat with Alice',
   );
 }
 
@@ -314,7 +317,9 @@ Future<void> removeContact() async {
 ```
 
 `addChatHead` also takes `iconSource`, `iconSize` (default 80) and
-`iconPixelRatio` (default 3). The overlay learns which bubble was tapped
+`iconPixelRatio` (default 3). `label` is what TalkBack reads for that
+bubble; without it the bubble uses `ChatHeadSemantics.label`, then the
+built-in text. The overlay learns which bubble was tapped
 from the ID on `FloatyOverlay.onTapped`. iOS shows a single bubble, and
 both calls do nothing there.
 

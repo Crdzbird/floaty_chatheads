@@ -10,6 +10,8 @@ void main() {
 
   setUp(resetOverlayScope);
 
+  tearDown(FloatyOverlay.dispose);
+
   group('FloatyOverlayScope', () {
     testWidgets('rebuilds on state changes', (tester) async {
       ScopeTestState? state;

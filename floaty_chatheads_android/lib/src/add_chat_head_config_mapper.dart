@@ -14,6 +14,7 @@ extension AddChatHeadConfigMapper on AddChatHeadConfig {
       id: id,
       iconAsset: iconAsset,
       iconSource: _iconMessage(),
+      label: label,
     );
   }
 

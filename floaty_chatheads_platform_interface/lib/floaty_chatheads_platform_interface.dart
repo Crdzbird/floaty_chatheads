@@ -4,6 +4,7 @@ export 'src/floaty_chatheads_platform.dart';
 export 'src/models/add_chat_head_config.dart';
 export 'src/models/chat_head_assets.dart';
 export 'src/models/chat_head_config.dart';
+export 'src/models/chat_head_semantics.dart';
 export 'src/models/chat_head_theme.dart';
 export 'src/models/content_size_preset.dart';
 export 'src/models/entrance_animation.dart';

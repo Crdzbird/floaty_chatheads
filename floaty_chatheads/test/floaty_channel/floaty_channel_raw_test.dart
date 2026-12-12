@@ -14,6 +14,8 @@ void main() {
     FloatyChannel.reset();
   });
 
+  tearDown(FloatyChannel.reset);
+
   group('FloatyChannel', () {
     test(
       'raw messages without a prefix are forwarded to rawMessages stream',

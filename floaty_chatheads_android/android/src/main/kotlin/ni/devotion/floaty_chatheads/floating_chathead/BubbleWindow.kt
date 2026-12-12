@@ -5,10 +5,14 @@ import android.graphics.Canvas
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.os.Build
+import android.os.Bundle
 import android.view.Choreographer
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 
 /**
  * Small touchable window that draws the collapsed bubble stack and
@@ -25,6 +29,10 @@ import android.view.WindowManager
  * Window moves are coalesced to at most one window manager update per
  * frame: [follow] only records the target, and the update is pushed by
  * [flush] after the springs advanced, or by a frame callback otherwise.
+ *
+ * Android leaves untouchable windows out of what TalkBack can reach, so
+ * while collapsed this window is the bubble TalkBack reads: it carries the
+ * top bubble's label, hint and actions.
  */
 @SuppressLint("ViewConstructor")
 internal class BubbleWindow(private val chatHeads: ChatHeads) : View(chatHeads.context) {
@@ -48,7 +56,17 @@ internal class BubbleWindow(private val chatHeads: ChatHeads) : View(chatHeads.c
     }
 
     init {
-        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
+        ViewCompat.setAccessibilityDelegate(this, object : AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                chatHeads.topChatHead?.describeActions(info)
+            }
+
+            override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean =
+                chatHeads.topChatHead?.performBubbleAction(action) == true ||
+                    super.performAccessibilityAction(host, action, args)
+        })
     }
 
     /**
@@ -72,6 +90,7 @@ internal class BubbleWindow(private val chatHeads: ChatHeads) : View(chatHeads.c
             drawnOnRight = onRight
             invalidate()
         }
+        if (contentDescription != top.contentDescription) contentDescription = top.contentDescription
     }
 
     /** Pushes a pending move now. Called once per frame after the springs advanced. */

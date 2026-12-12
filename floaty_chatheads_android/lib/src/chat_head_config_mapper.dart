@@ -1,3 +1,4 @@
+import 'package:floaty_chatheads_android/src/chat_head_semantics_mapper.dart';
 import 'package:floaty_chatheads_android/src/chat_head_theme_mapper.dart';
 import 'package:floaty_chatheads_android/src/generated/floaty_chatheads_api.g.dart'
     as pigeon;
@@ -40,6 +41,8 @@ extension ChatHeadConfigMapper on ChatHeadConfig {
       closeIconSource: assets?.closeIcon.toPigeonIconSource(),
       closeBackgroundSource: assets?.closeBackground.toPigeonIconSource(),
       keepEngineWarmMs: keepEngineWarm?.inMilliseconds,
+      semantics: semantics?.toPigeonSemantics(),
+      stayReadyInForeground: stayReadyInForeground,
     );
   }
 }

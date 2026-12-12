@@ -52,6 +52,7 @@ export 'package:floaty_chatheads_platform_interface/floaty_chatheads_platform_in
         BytesIconSource,
         ChatHeadAssets,
         ChatHeadConfig,
+        ChatHeadSemantics,
         ChatHeadTheme,
         ContentSizePreset,
         EntranceAnimation,

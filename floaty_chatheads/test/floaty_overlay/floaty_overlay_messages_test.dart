@@ -10,6 +10,8 @@ void main() {
   group('FloatyOverlay', () {
     setUp(FloatyOverlay.dispose);
 
+    tearDown(FloatyOverlay.dispose);
+
     test('setUp processes data messages via BasicMessageChannel', () async {
       FloatyOverlay.setUp();
 
