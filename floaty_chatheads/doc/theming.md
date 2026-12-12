@@ -140,6 +140,13 @@ own Flutter content, so label it with `Semantics` inside the overlay.
 On iOS the expanded and collapsed announcements are spoken only when you
 set them.
 
+### Closing the panel with a screen reader
+
+While the panel is open, TalkBack's Back gesture and VoiceOver's escape
+gesture (a two-finger scrub) first pop the overlay's own route, as Back
+does in an app. When the overlay has no route left to pop, they collapse
+the panel.
+
 ### Labels of extra bubbles
 
 Bubbles added with `Floaty.addChatHead` can carry their own label, so

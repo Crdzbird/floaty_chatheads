@@ -1,3 +1,4 @@
+import Flutter
 import UIKit
 import XCTest
 
@@ -280,5 +281,64 @@ final class BubbleAccessibilityTests: XCTestCase {
         XCTAssertEqual(performed, ["toggle", "close"])
         window.setBubbleActions(BubbleSemantics(), expanded: true, toggle: {}, close: {})
         XCTAssertEqual(window.accessibilityCustomActions?.map(\.name), ["Collapse chat", "Close chat bubble"])
+    }
+}
+
+@MainActor
+final class OverlayEscapeTests: XCTestCase {
+    private func collapses(after reply: Any?) -> Bool {
+        var collapsed = false
+        OverlayEscape.handle(popRoute: { done in done(reply) }, collapse: { collapsed = true })
+        return collapsed
+    }
+
+    func testAPoppedRouteKeepsThePanelOpen() {
+        XCTAssertFalse(collapses(after: true))
+    }
+
+    func testNothingToPopCollapses() {
+        XCTAssertTrue(collapses(after: false))
+        XCTAssertTrue(collapses(after: nil))
+    }
+
+    func testAMissingHandlerOrAnErrorCollapses() {
+        XCTAssertTrue(collapses(after: FlutterMethodNotImplemented))
+        XCTAssertTrue(collapses(after: FlutterError(code: "x", message: nil, details: nil)))
+    }
+}
+
+@MainActor
+final class OverlayViewControllerTests: XCTestCase {
+    private var engine: FlutterEngine?
+
+    override func tearDown() {
+        engine?.destroyContext()
+        engine = nil
+        super.tearDown()
+    }
+
+    private func controller() -> OverlayViewController {
+        let engine = FlutterEngine(name: "escape-test", project: nil)
+        XCTAssertTrue(engine.run())
+        self.engine = engine
+        return OverlayViewController(engine: engine, nibName: nil, bundle: nil)
+    }
+
+    func testEscapeOnTheExpandedPanelWithNoRouteToPopCollapses() {
+        let controller = controller()
+        let collapsed = expectation(description: "collapsed")
+        controller.isExpanded = { true }
+        controller.collapse = { collapsed.fulfill() }
+        XCTAssertTrue(controller.accessibilityPerformEscape())
+        wait(for: [collapsed], timeout: 15)
+    }
+
+    func testEscapeOnTheCollapsedBubbleIsLeftToFlutter() {
+        let controller = controller()
+        let collapsed = expectation(description: "collapsed")
+        collapsed.isInverted = true
+        controller.collapse = { collapsed.fulfill() }
+        _ = controller.accessibilityPerformEscape()
+        wait(for: [collapsed], timeout: 2)
     }
 }

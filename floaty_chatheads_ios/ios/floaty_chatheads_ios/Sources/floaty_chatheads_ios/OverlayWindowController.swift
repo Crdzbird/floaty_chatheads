@@ -96,8 +96,10 @@ final class OverlayWindowController {
             fallback: Self.defaultContent
         )
 
-        let flutterVC = FlutterViewController(engine: engine, nibName: nil, bundle: nil)
+        let flutterVC = OverlayViewController(engine: engine, nibName: nil, bundle: nil)
         flutterVC.view.backgroundColor = .clear
+        flutterVC.isExpanded = { [weak self] in self?.isExpanded == true }
+        flutterVC.collapse = { [weak self] in self?.collapse() }
         let window = BubbleWindow.inHostScene()
         let bounds = HostScene.bounds(for: window)
         let origin = geometry.startOrigin(saved: persistPosition ? store.load() : nil, in: bounds)

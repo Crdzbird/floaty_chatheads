@@ -16,7 +16,8 @@ for example to translate it. Nothing changes for apps that do not use it.
 - `Floaty.addChatHead(id, label: ...)` gives an added bubble its own
   label, so TalkBack tells the bubbles apart (Android).
 - iOS: the bubble now offers expand (or collapse) and close as VoiceOver
-  actions.
+  actions, and VoiceOver's escape gesture collapses the open panel after
+  the overlay has no route left to pop, like Back on Android.
 - The Accessibility example uses custom text, and the multi-chathead
   example labels each bubble. See doc/theming.md, "Custom spoken text".
 
