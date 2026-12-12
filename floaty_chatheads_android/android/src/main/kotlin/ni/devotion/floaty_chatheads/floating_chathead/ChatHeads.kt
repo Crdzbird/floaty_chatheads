@@ -74,7 +74,6 @@ internal class ChatHeads(context: Context, val host: ChatHeadsHost) : FrameLayou
         router.attach()
         addView(content)
         content.onHidden = { idle.sleepIfIdle() }
-        idle.start()
         springSystem.addListener(frameListener)
         if (host.settings.debugMode) debugOverlayView = DebugOverlayView(this)
         bubbleWindow.setOnTouchListener(CollapsedDragController(this))
@@ -302,7 +301,6 @@ internal class ChatHeads(context: Context, val host: ChatHeadsHost) : FrameLayou
      * bubble window that lives outside this view.
      */
     fun cleanup() {
-        idle.stop()
         uiHandler.removeCallbacksAndMessages(null)
         backHandler.unregister()
         debugOverlayView?.stop()

@@ -8,6 +8,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Typeface
+import android.os.Bundle
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -157,21 +158,11 @@ internal class ChatHead(
         ViewCompat.setAccessibilityDelegate(this, object : androidx.core.view.AccessibilityDelegateCompat() {
             override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
                 super.onInitializeAccessibilityNodeInfo(host, info)
-                val semantics = chatHeads.host.settings.semantics
-                semantics.hint?.let { info.hintText = it }
-                info.addAction(
-                    AccessibilityNodeInfoCompat.AccessibilityActionCompat(
-                        AccessibilityNodeInfoCompat.ACTION_CLICK,
-                        if (chatHeads.expanded) semantics.collapseAction else semantics.expandAction
-                    )
-                )
-                info.addAction(
-                    AccessibilityNodeInfoCompat.AccessibilityActionCompat(
-                        AccessibilityNodeInfoCompat.ACTION_DISMISS,
-                        semantics.closeAction
-                    )
-                )
+                describeActions(info)
             }
+
+            override fun performAccessibilityAction(host: View, action: Int, args: Bundle?): Boolean =
+                performBubbleAction(action) || super.performAccessibilityAction(host, action, args)
         })
         ready = true
     }
@@ -308,6 +299,60 @@ internal class ChatHead(
         }
     }
 
+    /**
+     * Adds the hint and the actions TalkBack offers on this bubble to
+     * [info]: expand, or collapse while expanded, and close.
+     */
+    fun describeActions(info: AccessibilityNodeInfoCompat) {
+        val semantics = chatHeads.host.settings.semantics
+        semantics.hint?.let { info.hintText = it }
+        info.addAction(
+            AccessibilityNodeInfoCompat.AccessibilityActionCompat(
+                AccessibilityNodeInfoCompat.ACTION_CLICK,
+                if (chatHeads.expanded) semantics.collapseAction else semantics.expandAction
+            )
+        )
+        info.addAction(
+            AccessibilityNodeInfoCompat.AccessibilityActionCompat(
+                AccessibilityNodeInfoCompat.ACTION_DISMISS,
+                semantics.closeAction
+            )
+        )
+    }
+
+    /**
+     * Runs TalkBack's click or dismiss [action] on this bubble and
+     * returns true, or returns false for any other action.
+     */
+    fun performBubbleAction(action: Int): Boolean {
+        when (action) {
+            AccessibilityNodeInfoCompat.ACTION_CLICK -> {
+                if (chatHeads.expanded) selectOrCollapse() else chatHeads.performExpand()
+                return true
+            }
+            AccessibilityNodeInfoCompat.ACTION_DISMISS -> {
+                chatHeads.host.onAllChatHeadsClosed()
+                return true
+            }
+        }
+        return false
+    }
+
+    /**
+     * In the expanded row, collapses the panel when this bubble is the
+     * active one and shows this bubble's content otherwise. A tap and
+     * TalkBack's click action both end here.
+     */
+    private fun selectOrCollapse() {
+        if (isActive) {
+            chatHeads.collapse()
+            return
+        }
+        chatHeads.heads.find { it.isActive }?.isActive = false
+        isActive = true
+        chatHeads.changeContent()
+    }
+
     override fun onTouch(v: View?, event: MotionEvent?): Boolean {
         val currentChatHead = chatHeads.heads.find { it == v }!!
         when (event!!.actionMasked) {
@@ -321,14 +366,7 @@ internal class ChatHead(
             }
             MotionEvent.ACTION_UP -> {
                 if (!moving) {
-                    if (currentChatHead.isActive) {
-                        chatHeads.collapse()
-                    } else {
-                        val selectedChatHead = chatHeads.heads.find { it.isActive }
-                        selectedChatHead?.isActive = false
-                        currentChatHead.isActive = true
-                        chatHeads.changeContent()
-                    }
+                    currentChatHead.selectOrCollapse()
                 } else {
                     returnToRow()
                 }
