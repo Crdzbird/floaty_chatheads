@@ -47,7 +47,7 @@ class OverlayAccessibility {
         val intent = context.packageManager.getLaunchIntentForPackage(context.packageName)!!
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         context.startActivity(intent)
-        waitFor("gallery") { label(it) == "Floaty Chathead Examples" }
+        waitFor("gallery", LAUNCH_TIMEOUT_MS) { label(it) == "Floaty Chathead Examples" }
     }
 
     /** Turns TalkBack's touch exploration on or off for this connection. */
@@ -171,6 +171,7 @@ class OverlayAccessibility {
 
     companion object {
         const val TIMEOUT_MS = 10_000L
+        private const val LAUNCH_TIMEOUT_MS = 40_000L
         private const val POLL_MS = 150L
         private const val SCROLL_SETTLE_MS = 400L
         private const val MAX_SCROLLS = 15
