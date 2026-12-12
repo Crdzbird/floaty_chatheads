@@ -8,6 +8,8 @@ void main() {
   group('FloatyOverlay', () {
     setUp(FloatyOverlay.dispose);
 
+    tearDown(FloatyOverlay.dispose);
+
     test('API implementation onChatHeadTapped emits to stream', () async {
       final ids = <String>[];
       FloatyOverlay.onTapped.listen(ids.add);

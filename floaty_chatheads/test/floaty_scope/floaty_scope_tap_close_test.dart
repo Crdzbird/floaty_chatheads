@@ -13,6 +13,8 @@ void main() {
     FloatyConnectionState.setUp();
   });
 
+  tearDown(FloatyOverlay.dispose);
+
   group('FloatyScope', () {
     testWidgets('updates lastTappedId when tapped', (tester) async {
       FloatyScopeData? data;
