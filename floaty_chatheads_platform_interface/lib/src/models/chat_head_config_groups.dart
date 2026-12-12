@@ -10,6 +10,8 @@ abstract class _ChatHeadConfigGroups {
     this.notification,
     this.snap,
     this.keepEngineWarm,
+    this.semantics,
+    this.readyTimeout = const Duration(seconds: 10),
   });
 
   /// Optional badge, border, shadow, close tint and overlay palette colors.
@@ -31,4 +33,10 @@ abstract class _ChatHeadConfigGroups {
   /// showing the same entry point again within that time is instant. Null
   /// destroys the engine on close.
   final Duration? keepEngineWarm;
+
+  /// TalkBack and VoiceOver text; `null` keeps the built-in text.
+  final ChatHeadSemantics? semantics;
+
+  /// How long `showChatHead` waits for the overlay; zero skips the check.
+  final Duration readyTimeout;
 }
