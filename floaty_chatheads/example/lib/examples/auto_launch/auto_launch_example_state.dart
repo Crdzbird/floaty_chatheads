@@ -3,6 +3,7 @@ part of '../auto_launch_example.dart';
 final class _AutoLaunchExampleState extends State<AutoLaunchExample> {
   bool _autoLaunch = true;
   bool _persist = false;
+  bool _stayReady = false;
   bool _enabled = false;
   StreamSubscription<String>? _closeSub;
 
@@ -24,6 +25,7 @@ final class _AutoLaunchExampleState extends State<AutoLaunchExample> {
         contentHeight: 180,
         autoLaunchOnBackground: _autoLaunch,
         persistOnAppClose: _persist,
+        stayReadyInForeground: _autoLaunch && _stayReady,
       ),
     );
     await _closeSub?.cancel();
@@ -50,12 +52,16 @@ final class _AutoLaunchExampleState extends State<AutoLaunchExample> {
             AutoLaunchSwitches(
               autoLaunch: _autoLaunch,
               persist: _persist,
+              stayReady: _stayReady,
               onAutoLaunchChanged: _enabled
                   ? null
                   : (v) => setState(() => _autoLaunch = v),
               onPersistChanged: _enabled
                   ? null
                   : (v) => setState(() => _persist = v),
+              onStayReadyChanged: _enabled || !_autoLaunch
+                  ? null
+                  : (v) => setState(() => _stayReady = v),
             ),
             const SizedBox(height: 24),
             FilledButton.icon(

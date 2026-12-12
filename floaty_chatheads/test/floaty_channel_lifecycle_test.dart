@@ -25,6 +25,8 @@ void main() {
 
   setUp(FloatyChannel.reset);
 
+  tearDown(FloatyChannel.reset);
+
   test('answers the ready ping once listening', () async {
     FloatyChannel.ensureListening();
     final reply = await _deliver(<String, Object?>{

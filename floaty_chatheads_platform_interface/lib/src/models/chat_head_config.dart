@@ -5,9 +5,7 @@ part 'chat_head_config_groups.dart';
 part 'chat_head_config_props.dart';
 
 /// {@template chat_head_config}
-/// Configuration for showing a floating chathead.
-///
-/// Holds every option needed by `FloatyChatheadsPlatform.showChatHead`.
+/// Every option `FloatyChatheadsPlatform.showChatHead` takes.
 /// {@endtemplate}
 @immutable
 final class ChatHeadConfig extends _ChatHeadConfigGroups {
@@ -31,6 +29,8 @@ final class ChatHeadConfig extends _ChatHeadConfigGroups {
     SnapConfig? snap,
     Duration readyTimeout,
     Duration? keepEngineWarm,
+    ChatHeadSemantics? semantics,
+    bool stayReadyInForeground,
   }) = ChatHeadConfig._;
 
   const ChatHeadConfig._({
@@ -50,8 +50,10 @@ final class ChatHeadConfig extends _ChatHeadConfigGroups {
     super.assets,
     super.notification,
     super.snap,
-    this.readyTimeout = const Duration(seconds: 10),
+    super.readyTimeout,
     super.keepEngineWarm,
+    super.semantics,
+    super.stayReadyInForeground,
   });
 
   /// Name of the `vm:entry-point` function run in the overlay isolate.
@@ -86,9 +88,6 @@ final class ChatHeadConfig extends _ChatHeadConfigGroups {
 
   /// Whether the overlay survives after the main app process is killed.
   final bool persistOnAppClose;
-
-  /// How long `showChatHead` waits for the overlay; zero skips the check.
-  final Duration readyTimeout;
 
   @override
   bool operator ==(Object other) =>

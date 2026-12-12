@@ -5,7 +5,6 @@ final class _MiniPlayerOverlayState extends State<MiniPlayerOverlay> {
   String _artist = '';
   bool _isPlaying = false;
   late final StreamSubscription<Object?> _dataSub;
-  late final StreamSubscription<String> _tapSub;
 
   @override
   void initState() {
@@ -19,7 +18,6 @@ final class _MiniPlayerOverlayState extends State<MiniPlayerOverlay> {
         if (data['isPlaying'] is bool) _isPlaying = data['isPlaying'] as bool;
       });
     });
-    _tapSub = FloatyOverlay.onTapped.listen((_) => _sendAction('toggle'));
     unawaited(FloatyOverlay.shareData({'action': 'requestState'}));
   }
 
@@ -41,7 +39,6 @@ final class _MiniPlayerOverlayState extends State<MiniPlayerOverlay> {
   @override
   void dispose() {
     unawaited(_dataSub.cancel());
-    unawaited(_tapSub.cancel());
     FloatyOverlay.dispose();
     super.dispose();
   }

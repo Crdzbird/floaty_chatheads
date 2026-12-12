@@ -302,6 +302,105 @@ struct ChatHeadThemeMessage: Hashable, CustomStringConvertible {
   }
 }
 
+/// Text that VoiceOver reads for the chathead. A null field keeps the
+/// built-in text.
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct ChatHeadSemanticsMessage: Hashable, CustomStringConvertible {
+  var label: String? = nil
+  var hint: String? = nil
+  /// Badge text with `{count}` standing for the badge count.
+  var badge: String? = nil
+  var expandAction: String? = nil
+  var collapseAction: String? = nil
+  var closeAction: String? = nil
+  var closeTarget: String? = nil
+  var panel: String? = nil
+  var expandedAnnouncement: String? = nil
+  var collapsedAnnouncement: String? = nil
+  var dragAnnouncement: String? = nil
+  var closeTargetAnnouncement: String? = nil
+  var panelHiddenAnnouncement: String? = nil
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> ChatHeadSemanticsMessage? {
+    let label: String? = nilOrValue(pigeonVar_list[0])
+    let hint: String? = nilOrValue(pigeonVar_list[1])
+    let badge: String? = nilOrValue(pigeonVar_list[2])
+    let expandAction: String? = nilOrValue(pigeonVar_list[3])
+    let collapseAction: String? = nilOrValue(pigeonVar_list[4])
+    let closeAction: String? = nilOrValue(pigeonVar_list[5])
+    let closeTarget: String? = nilOrValue(pigeonVar_list[6])
+    let panel: String? = nilOrValue(pigeonVar_list[7])
+    let expandedAnnouncement: String? = nilOrValue(pigeonVar_list[8])
+    let collapsedAnnouncement: String? = nilOrValue(pigeonVar_list[9])
+    let dragAnnouncement: String? = nilOrValue(pigeonVar_list[10])
+    let closeTargetAnnouncement: String? = nilOrValue(pigeonVar_list[11])
+    let panelHiddenAnnouncement: String? = nilOrValue(pigeonVar_list[12])
+
+    return ChatHeadSemanticsMessage(
+      label: label,
+      hint: hint,
+      badge: badge,
+      expandAction: expandAction,
+      collapseAction: collapseAction,
+      closeAction: closeAction,
+      closeTarget: closeTarget,
+      panel: panel,
+      expandedAnnouncement: expandedAnnouncement,
+      collapsedAnnouncement: collapsedAnnouncement,
+      dragAnnouncement: dragAnnouncement,
+      closeTargetAnnouncement: closeTargetAnnouncement,
+      panelHiddenAnnouncement: panelHiddenAnnouncement
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      label,
+      hint,
+      badge,
+      expandAction,
+      collapseAction,
+      closeAction,
+      closeTarget,
+      panel,
+      expandedAnnouncement,
+      collapsedAnnouncement,
+      dragAnnouncement,
+      closeTargetAnnouncement,
+      panelHiddenAnnouncement,
+    ]
+  }
+  static func == (lhs: ChatHeadSemanticsMessage, rhs: ChatHeadSemanticsMessage) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return FloatyChatheadsApiPigeonInternal.deepEquals(lhs.label, rhs.label) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.hint, rhs.hint) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.badge, rhs.badge) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.expandAction, rhs.expandAction) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.collapseAction, rhs.collapseAction) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.closeAction, rhs.closeAction) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.closeTarget, rhs.closeTarget) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.panel, rhs.panel) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.expandedAnnouncement, rhs.expandedAnnouncement) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.collapsedAnnouncement, rhs.collapsedAnnouncement) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.dragAnnouncement, rhs.dragAnnouncement) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.closeTargetAnnouncement, rhs.closeTargetAnnouncement) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.panelHiddenAnnouncement, rhs.panelHiddenAnnouncement)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("ChatHeadSemanticsMessage")
+    FloatyChatheadsApiPigeonInternal.deepHash(value: label, hasher: &hasher)
+    FloatyChatheadsApiPigeonInternal.deepHash(value: hint, hasher: &hasher)
+    FloatyChatheadsApiPigeonInternal.deepHash(value: badge, hasher: &hasher)
+    FloatyChatheadsApiPigeonInternal.deepHash(value: expandAction, hasher: &hasher)
+    FloatyChatheadsApiPigeonInternal.deepHash(value: collapseAction, hasher: &hasher)
+    FloatyChatheadsApiPigeonInternal.deepHash(value: closeAction, hasher: &hasher)
+    FloatyChatheadsApiPigeonInternal.deepHash(value: closeTarget, hasher: &hasher)
+    FloatyChatheadsApiPigeonInternal.deepHash(value: panel, hasher: &hasher)
+    FloatyChatheadsApiPigeonInternal.deepHash(value: expandedAnnouncement, hasher: &hasher)
+    FloatyChatheadsApiPigeonInternal.deepHash(value: collapsedAnnouncement, hasher: &hasher)
+    FloatyChatheadsApiPigeonInternal.deepHash(value: dragAnnouncement, hasher: &hasher)
+    FloatyChatheadsApiPigeonInternal.deepHash(value: closeTargetAnnouncement, hasher: &hasher)
+    FloatyChatheadsApiPigeonInternal.deepHash(value: panelHiddenAnnouncement, hasher: &hasher)
+  }
+
+  public var description: String {
+    return "ChatHeadSemanticsMessage(label: \(String(describing: label)), hint: \(String(describing: hint)), badge: \(String(describing: badge)), expandAction: \(String(describing: expandAction)), collapseAction: \(String(describing: collapseAction)), closeAction: \(String(describing: closeAction)), closeTarget: \(String(describing: closeTarget)), panel: \(String(describing: panel)), expandedAnnouncement: \(String(describing: expandedAnnouncement)), collapsedAnnouncement: \(String(describing: collapsedAnnouncement)), dragAnnouncement: \(String(describing: dragAnnouncement)), closeTargetAnnouncement: \(String(describing: closeTargetAnnouncement)), panelHiddenAnnouncement: \(String(describing: panelHiddenAnnouncement)))"
+  }
+}
+
 /// Generated class from Pigeon that represents data sent in messages.
 struct ChatHeadConfig: Hashable, CustomStringConvertible {
   var entryPoint: String
@@ -341,6 +440,8 @@ struct ChatHeadConfig: Hashable, CustomStringConvertible {
   /// chathead closes so the next show of the same entry point is instant.
   /// Null or 0 destroys the engine on close.
   var keepEngineWarmMs: Int64? = nil
+  /// Optional VoiceOver text.
+  var semantics: ChatHeadSemanticsMessage? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
@@ -367,6 +468,7 @@ struct ChatHeadConfig: Hashable, CustomStringConvertible {
     let autoLaunchOnBackground = pigeonVar_list[19] as! Bool
     let persistOnAppClose = pigeonVar_list[20] as! Bool
     let keepEngineWarmMs: Int64? = nilOrValue(pigeonVar_list[21])
+    let semantics: ChatHeadSemanticsMessage? = nilOrValue(pigeonVar_list[22])
 
     return ChatHeadConfig(
       entryPoint: entryPoint,
@@ -390,7 +492,8 @@ struct ChatHeadConfig: Hashable, CustomStringConvertible {
       debugMode: debugMode,
       autoLaunchOnBackground: autoLaunchOnBackground,
       persistOnAppClose: persistOnAppClose,
-      keepEngineWarmMs: keepEngineWarmMs
+      keepEngineWarmMs: keepEngineWarmMs,
+      semantics: semantics
     )
   }
   func toList() -> [Any?] {
@@ -417,13 +520,14 @@ struct ChatHeadConfig: Hashable, CustomStringConvertible {
       autoLaunchOnBackground,
       persistOnAppClose,
       keepEngineWarmMs,
+      semantics,
     ]
   }
   static func == (lhs: ChatHeadConfig, rhs: ChatHeadConfig) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return FloatyChatheadsApiPigeonInternal.deepEquals(lhs.entryPoint, rhs.entryPoint) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.entryPointLibrary, rhs.entryPointLibrary) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.contentWidth, rhs.contentWidth) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.contentHeight, rhs.contentHeight) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.chatheadIconAsset, rhs.chatheadIconAsset) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.closeIconAsset, rhs.closeIconAsset) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.closeBackgroundAsset, rhs.closeBackgroundAsset) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.notificationTitle, rhs.notificationTitle) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.notificationIconAsset, rhs.notificationIconAsset) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.flag, rhs.flag) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.enableDrag, rhs.enableDrag) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.notificationVisibility, rhs.notificationVisibility) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.snapEdge, rhs.snapEdge) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.snapMargin, rhs.snapMargin) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.persistPosition, rhs.persistPosition) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.entranceAnimation, rhs.entranceAnimation) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.panelAnchor, rhs.panelAnchor) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.theme, rhs.theme) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.debugMode, rhs.debugMode) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.autoLaunchOnBackground, rhs.autoLaunchOnBackground) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.persistOnAppClose, rhs.persistOnAppClose) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.keepEngineWarmMs, rhs.keepEngineWarmMs)
+    return FloatyChatheadsApiPigeonInternal.deepEquals(lhs.entryPoint, rhs.entryPoint) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.entryPointLibrary, rhs.entryPointLibrary) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.contentWidth, rhs.contentWidth) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.contentHeight, rhs.contentHeight) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.chatheadIconAsset, rhs.chatheadIconAsset) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.closeIconAsset, rhs.closeIconAsset) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.closeBackgroundAsset, rhs.closeBackgroundAsset) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.notificationTitle, rhs.notificationTitle) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.notificationIconAsset, rhs.notificationIconAsset) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.flag, rhs.flag) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.enableDrag, rhs.enableDrag) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.notificationVisibility, rhs.notificationVisibility) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.snapEdge, rhs.snapEdge) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.snapMargin, rhs.snapMargin) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.persistPosition, rhs.persistPosition) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.entranceAnimation, rhs.entranceAnimation) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.panelAnchor, rhs.panelAnchor) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.theme, rhs.theme) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.debugMode, rhs.debugMode) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.autoLaunchOnBackground, rhs.autoLaunchOnBackground) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.persistOnAppClose, rhs.persistOnAppClose) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.keepEngineWarmMs, rhs.keepEngineWarmMs) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.semantics, rhs.semantics)
   }
 
   func hash(into hasher: inout Hasher) {
@@ -450,10 +554,11 @@ struct ChatHeadConfig: Hashable, CustomStringConvertible {
     FloatyChatheadsApiPigeonInternal.deepHash(value: autoLaunchOnBackground, hasher: &hasher)
     FloatyChatheadsApiPigeonInternal.deepHash(value: persistOnAppClose, hasher: &hasher)
     FloatyChatheadsApiPigeonInternal.deepHash(value: keepEngineWarmMs, hasher: &hasher)
+    FloatyChatheadsApiPigeonInternal.deepHash(value: semantics, hasher: &hasher)
   }
 
   public var description: String {
-    return "ChatHeadConfig(entryPoint: \(String(describing: entryPoint)), entryPointLibrary: \(String(describing: entryPointLibrary)), contentWidth: \(String(describing: contentWidth)), contentHeight: \(String(describing: contentHeight)), chatheadIconAsset: \(String(describing: chatheadIconAsset)), closeIconAsset: \(String(describing: closeIconAsset)), closeBackgroundAsset: \(String(describing: closeBackgroundAsset)), notificationTitle: \(String(describing: notificationTitle)), notificationIconAsset: \(String(describing: notificationIconAsset)), flag: \(String(describing: flag)), enableDrag: \(String(describing: enableDrag)), notificationVisibility: \(String(describing: notificationVisibility)), snapEdge: \(String(describing: snapEdge)), snapMargin: \(String(describing: snapMargin)), persistPosition: \(String(describing: persistPosition)), entranceAnimation: \(String(describing: entranceAnimation)), panelAnchor: \(String(describing: panelAnchor)), theme: \(String(describing: theme)), debugMode: \(String(describing: debugMode)), autoLaunchOnBackground: \(String(describing: autoLaunchOnBackground)), persistOnAppClose: \(String(describing: persistOnAppClose)), keepEngineWarmMs: \(String(describing: keepEngineWarmMs)))"
+    return "ChatHeadConfig(entryPoint: \(String(describing: entryPoint)), entryPointLibrary: \(String(describing: entryPointLibrary)), contentWidth: \(String(describing: contentWidth)), contentHeight: \(String(describing: contentHeight)), chatheadIconAsset: \(String(describing: chatheadIconAsset)), closeIconAsset: \(String(describing: closeIconAsset)), closeBackgroundAsset: \(String(describing: closeBackgroundAsset)), notificationTitle: \(String(describing: notificationTitle)), notificationIconAsset: \(String(describing: notificationIconAsset)), flag: \(String(describing: flag)), enableDrag: \(String(describing: enableDrag)), notificationVisibility: \(String(describing: notificationVisibility)), snapEdge: \(String(describing: snapEdge)), snapMargin: \(String(describing: snapMargin)), persistPosition: \(String(describing: persistPosition)), entranceAnimation: \(String(describing: entranceAnimation)), panelAnchor: \(String(describing: panelAnchor)), theme: \(String(describing: theme)), debugMode: \(String(describing: debugMode)), autoLaunchOnBackground: \(String(describing: autoLaunchOnBackground)), persistOnAppClose: \(String(describing: persistOnAppClose)), keepEngineWarmMs: \(String(describing: keepEngineWarmMs)), semantics: \(String(describing: semantics)))"
   }
 }
 
@@ -461,39 +566,45 @@ struct ChatHeadConfig: Hashable, CustomStringConvertible {
 struct AddChatHeadConfig: Hashable, CustomStringConvertible {
   var id: String
   var iconAsset: String? = nil
+  /// Label of this bubble. Unused on iOS, which shows a single bubble.
+  var label: String? = nil
 
 
   // swift-format-ignore: AlwaysUseLowerCamelCase
   static func fromList(_ pigeonVar_list: [Any?]) -> AddChatHeadConfig? {
     let id = pigeonVar_list[0] as! String
     let iconAsset: String? = nilOrValue(pigeonVar_list[1])
+    let label: String? = nilOrValue(pigeonVar_list[2])
 
     return AddChatHeadConfig(
       id: id,
-      iconAsset: iconAsset
+      iconAsset: iconAsset,
+      label: label
     )
   }
   func toList() -> [Any?] {
     return [
       id,
       iconAsset,
+      label,
     ]
   }
   static func == (lhs: AddChatHeadConfig, rhs: AddChatHeadConfig) -> Bool {
     if Swift.type(of: lhs) != Swift.type(of: rhs) {
       return false
     }
-    return FloatyChatheadsApiPigeonInternal.deepEquals(lhs.id, rhs.id) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.iconAsset, rhs.iconAsset)
+    return FloatyChatheadsApiPigeonInternal.deepEquals(lhs.id, rhs.id) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.iconAsset, rhs.iconAsset) && FloatyChatheadsApiPigeonInternal.deepEquals(lhs.label, rhs.label)
   }
 
   func hash(into hasher: inout Hasher) {
     hasher.combine("AddChatHeadConfig")
     FloatyChatheadsApiPigeonInternal.deepHash(value: id, hasher: &hasher)
     FloatyChatheadsApiPigeonInternal.deepHash(value: iconAsset, hasher: &hasher)
+    FloatyChatheadsApiPigeonInternal.deepHash(value: label, hasher: &hasher)
   }
 
   public var description: String {
-    return "AddChatHeadConfig(id: \(String(describing: id)), iconAsset: \(String(describing: iconAsset)))"
+    return "AddChatHeadConfig(id: \(String(describing: id)), iconAsset: \(String(describing: iconAsset)), label: \(String(describing: label)))"
   }
 }
 
@@ -533,8 +644,10 @@ private class FloatyChatheadsApiPigeonCodecReader: FlutterStandardReader {
     case 134:
       return ChatHeadThemeMessage.fromList(self.readValue() as! [Any?])
     case 135:
-      return ChatHeadConfig.fromList(self.readValue() as! [Any?])
+      return ChatHeadSemanticsMessage.fromList(self.readValue() as! [Any?])
     case 136:
+      return ChatHeadConfig.fromList(self.readValue() as! [Any?])
+    case 137:
       return AddChatHeadConfig.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -562,11 +675,14 @@ private class FloatyChatheadsApiPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? ChatHeadThemeMessage {
       super.writeByte(134)
       super.writeValue(value.toList())
-    } else if let value = value as? ChatHeadConfig {
+    } else if let value = value as? ChatHeadSemanticsMessage {
       super.writeByte(135)
       super.writeValue(value.toList())
-    } else if let value = value as? AddChatHeadConfig {
+    } else if let value = value as? ChatHeadConfig {
       super.writeByte(136)
+      super.writeValue(value.toList())
+    } else if let value = value as? AddChatHeadConfig {
+      super.writeByte(137)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)

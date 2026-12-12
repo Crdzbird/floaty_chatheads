@@ -84,7 +84,7 @@ internal class CollapsedDragController(private val root: ChatHeads) : View.OnTou
     private fun startDrag(top: ChatHead) {
         root.idle.wake()
         root.closeTarget.show()
-        root.announceForAccessibility("Dragging chat bubble")
+        root.announceForAccessibility(root.host.settings.semantics.dragAnnouncement)
         root.host.onChatHeadDragStart(top.id, top.springX.currentValue, top.springY.currentValue)
     }
 

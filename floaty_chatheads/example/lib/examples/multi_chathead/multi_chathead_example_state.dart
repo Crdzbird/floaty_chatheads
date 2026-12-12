@@ -36,9 +36,10 @@ final class _MultiChatheadExampleState extends State<MultiChatheadExample> {
   }
 
   Future<void> _addChatHead() async {
-    final id = 'chat_$_nextId';
+    final number = _nextId;
+    final id = 'chat_$number';
     _nextId++;
-    await Floaty.addChatHead(id: id);
+    await Floaty.addChatHead(id: id, label: 'Chat $number');
     setState(() => _chatIds.add(id));
   }
 

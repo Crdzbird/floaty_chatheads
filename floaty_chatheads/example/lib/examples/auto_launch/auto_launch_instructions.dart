@@ -26,7 +26,10 @@ final class AutoLaunchInstructions extends StatelessWidget {
               'With "Persist on app close" ON:\n'
               '- Force-stop the app: chathead survives.\n\n'
               'With "Persist on app close" OFF:\n'
-              '- Force-stop the app: chathead disappears.',
+              '- Force-stop the app: chathead disappears.\n\n'
+              'With "Stay ready in the foreground" ON:\n'
+              '- A notification shows while the app is open.\n'
+              '- Swipe the app away from Recents: chathead appears.',
             ),
           ],
         ),

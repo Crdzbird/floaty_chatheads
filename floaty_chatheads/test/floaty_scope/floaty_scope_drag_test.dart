@@ -13,6 +13,8 @@ void main() {
     FloatyConnectionState.setUp();
   });
 
+  tearDown(FloatyOverlay.dispose);
+
   group('FloatyScope', () {
     testWidgets('updates lastDragStart when drag starts', (tester) async {
       FloatyScopeData? data;

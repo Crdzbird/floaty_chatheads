@@ -1,5 +1,7 @@
 # Floaty Chatheads Widgets
 
+<p align="center"><img src="https://raw.githubusercontent.com/Crdzbird/floaty_chatheads/main/media/banner.png" alt="Floaty Chatheads: floating bubble overlays for Flutter on Android and iOS" /></p>
+
 [![style: very good analysis][very_good_analysis_badge]][very_good_analysis_link]
 [![License: MIT][license_badge]][license_link]
 
@@ -13,7 +15,10 @@ as the overlay of a chathead, or use it inside your own panel.
 | `FloatyNotificationCard` | A toast-style card with a leading icon, title, body, a dismiss button and `FloatyNotificationAction` buttons. |
 
 Both widgets were part of `floaty_chatheads` until 3.3.0 and moved here
-in 4.0.0 without API changes.
+in 4.0.0 without API changes. Version 4.0.0 works with every
+`floaty_chatheads` 4.x release, 4.1.0 included.
+
+<img src="https://raw.githubusercontent.com/Crdzbird/floaty_chatheads/main/media/demo_player.gif" width="220" alt="A mini player overlay that stays in sync with the app" />
 
 ## Install
 

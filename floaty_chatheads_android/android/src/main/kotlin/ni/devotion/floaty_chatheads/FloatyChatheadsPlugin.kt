@@ -205,7 +205,7 @@ class FloatyChatheadsPlugin :
         val appContext = context ?: return callback(Result.success(Unit))
         scope.launch {
             val icon = IconLoadUseCase.loadBubbleIcon(appContext, config.iconSource)
-            OverlaySession.controller?.addChatHead(config.id, icon)
+            OverlaySession.controller?.addChatHead(config.id, icon, config.label)
             callback(Result.success(Unit))
         }
     }

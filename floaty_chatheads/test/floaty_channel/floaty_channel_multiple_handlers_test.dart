@@ -16,6 +16,8 @@ void main() {
     ProxyRequestIds.reset();
   });
 
+  tearDown(FloatyChannel.reset);
+
   group('FloatyChannel', () {
     test('multiple handlers can coexist', () async {
       final stateReceived = <Map<String, dynamic>>[];
