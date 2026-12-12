@@ -36,6 +36,7 @@ jobs:
 
   android:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     defaults:
       run:
@@ -90,6 +91,7 @@ jobs:
 
   ios:
     runs-on: macos-latest
+    timeout-minutes: 30
 
     defaults:
       run:
