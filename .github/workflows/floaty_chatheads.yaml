@@ -85,7 +85,7 @@ jobs:
           script: |
             flutter test integration_test/app_test.dart -d emulator-5554
             flutter build apk --debug
-            cd android && ./gradlew :app:connectedDebugAndroidTest
+            cd android && ./gradlew :app:connectedDebugAndroidTest || (grep -h -A8 '<failure' ../build/app/outputs/androidTest-results/connected/debug/*.xml; exit 1)
           working-directory: floaty_chatheads/example
 
   ios:
